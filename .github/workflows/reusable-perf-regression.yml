@@ -1,0 +1,319 @@
+name: Reusable Interleaved A/B Performance Benchmark
+
+on:
+  workflow_call:
+    inputs:
+      apt-packages:
+        description: 'Space-separated Ubuntu apt packages to install'
+        required: false
+        type: string
+        default: 'cmake ninja-build g++ libbenchmark-dev'
+      setup-cmd:
+        description: 'Optional one-time shell command run before A/B builds (e.g. install sibling deps)'
+        required: false
+        type: string
+        default: ''
+      build-cmd:
+        description: 'Shell command run inside the repo root to build benchmarks (uses $BUILD_DIR)'
+        required: true
+        type: string
+      run-cmd:
+        description: 'Shell command run inside the repo root to execute benchmarks and write JSON to $PERF_OUT'
+        required: true
+        type: string
+      repetitions:
+        description: 'Number of interleaved A/B rounds'
+        required: false
+        type: number
+        default: 5
+      threshold-pct:
+        description: 'Wall-clock median regression threshold percentage'
+        required: false
+        type: number
+        default: 10
+      det-threshold-pct:
+        description: 'Deterministic counter regression threshold percentage'
+        required: false
+        type: number
+        default: 2
+      noise-cv-pct:
+        description: 'Coefficient of variation (%) above which a benchmark is marked noisy'
+        required: false
+        type: number
+        default: 15
+      runner:
+        description: 'GitHub-hosted runner label'
+        required: false
+        type: string
+        default: 'ubuntu-24.04'
+      timeout-minutes:
+        description: 'Job timeout in minutes'
+        required: false
+        type: number
+        default: 30
+      comment-title:
+        description: 'Heading used in PR comment and step summary'
+        required: false
+        type: string
+        default: 'Performance A/B Report'
+      submodules:
+        description: 'Checkout submodules mode (false, true, or recursive)'
+        required: false
+        type: string
+        default: 'false'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  perf-ab:
+    name: ${{ inputs.comment-title }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+
+    steps:
+      - name: Checkout head
+        uses: actions/checkout@v4
+        with:
+          path: work-head
+          submodules: ${{ inputs.submodules }}
+
+      - name: Checkout base (PR A/B)
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: work-base
+          submodules: ${{ inputs.submodules }}
+
+      - name: Checkout kcenon perf harness
+        if: github.repository != 'kcenon/common_system'
+        uses: actions/checkout@v4
+        with:
+          repository: kcenon/common_system
+          ref: main
+          path: .perf-harness
+          sparse-checkout: |
+            ci/perf
+          sparse-checkout-cone-mode: false
+
+      - name: Resolve perf harness path
+        id: harness
+        shell: bash
+        run: |
+          if [ "${{ github.repository }}" = "kcenon/common_system" ]; then
+            echo "dir=$PWD/work-head/ci/perf" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=$PWD/.perf-harness/ci/perf" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install apt dependencies
+        if: inputs.apt-packages != ''
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ${{ inputs.apt-packages }}
+
+      - name: One-time setup
+        if: inputs.setup-cmd != ''
+        shell: bash
+        env:
+          PERF_HARNESS_DIR: ${{ steps.harness.outputs.dir }}
+          WORKSPACE_ROOT: ${{ github.workspace }}
+          SETUP_CMD: ${{ inputs.setup-cmd }}
+        run: |
+          bash -euo pipefail -c "$SETUP_CMD"
+
+      - name: Build head benchmarks
+        shell: bash
+        env:
+          BUILD_DIR: ${{ github.workspace }}/build-head
+          PERF_HARNESS_DIR: ${{ steps.harness.outputs.dir }}
+          WORKSPACE_ROOT: ${{ github.workspace }}
+          BUILD_CMD: ${{ inputs.build-cmd }}
+        run: |
+          cd work-head
+          bash -euo pipefail -c "$BUILD_CMD"
+
+      - name: Build base benchmarks (PR A/B)
+        if: github.event_name == 'pull_request'
+        id: build_base
+        continue-on-error: true
+        shell: bash
+        env:
+          BUILD_DIR: ${{ github.workspace }}/build-base
+          PERF_HARNESS_DIR: ${{ steps.harness.outputs.dir }}
+          WORKSPACE_ROOT: ${{ github.workspace }}
+          BUILD_CMD: ${{ inputs.build-cmd }}
+        run: |
+          cd work-base
+          bash -euo pipefail -c "$BUILD_CMD"
+
+      - name: Run interleaved A/B benchmarks (PR)
+        if: github.event_name == 'pull_request' && steps.build_base.outcome == 'success'
+        id: run_ab
+        continue-on-error: true
+        shell: bash
+        env:
+          PERF_HARNESS_DIR: ${{ steps.harness.outputs.dir }}
+          WORKSPACE_ROOT: ${{ github.workspace }}
+          REPS: ${{ inputs.repetitions }}
+          RUN_CMD: ${{ inputs.run-cmd }}
+        run: |
+          set -euo pipefail
+          RESULTS_DIR="$WORKSPACE_ROOT/perf-results"
+          mkdir -p "$RESULTS_DIR"
+
+          run_side() {
+            local side="$1"
+            local out="$2"
+            (
+              export BUILD_DIR="$WORKSPACE_ROOT/build-$side"
+              export PERF_OUT="$out"
+              cd "$WORKSPACE_ROOT/work-$side"
+              bash -euo pipefail -c "$RUN_CMD"
+            )
+          }
+
+          echo "=== Warmup (discarded) ==="
+          run_side base "$RESULTS_DIR/warmup_base.json"
+          run_side head "$RESULTS_DIR/warmup_head.json"
+          rm -f "$RESULTS_DIR/warmup_base.json" "$RESULTS_DIR/warmup_head.json"
+
+          for i in $(seq 1 "$REPS"); do
+            echo "=== Interleaved round $i / $REPS ==="
+            if [ $((i % 2)) -eq 1 ]; then
+              run_side base "$RESULTS_DIR/base_${i}.json"
+              run_side head "$RESULTS_DIR/head_${i}.json"
+            else
+              run_side head "$RESULTS_DIR/head_${i}.json"
+              run_side base "$RESULTS_DIR/base_${i}.json"
+            fi
+          done
+
+      - name: Run baseline snapshot benchmarks (non-PR or base unavailable)
+        if: github.event_name != 'pull_request' || steps.build_base.outcome != 'success' || steps.run_ab.outcome != 'success'
+        shell: bash
+        env:
+          PERF_HARNESS_DIR: ${{ steps.harness.outputs.dir }}
+          WORKSPACE_ROOT: ${{ github.workspace }}
+          REPS: ${{ inputs.repetitions }}
+          RUN_CMD: ${{ inputs.run-cmd }}
+        run: |
+          set -euo pipefail
+          RESULTS_DIR="$WORKSPACE_ROOT/perf-results"
+          rm -rf "$RESULTS_DIR"
+          mkdir -p "$RESULTS_DIR"
+
+          run_head() {
+            local out="$1"
+            (
+              export BUILD_DIR="$WORKSPACE_ROOT/build-head"
+              export PERF_OUT="$out"
+              cd "$WORKSPACE_ROOT/work-head"
+              bash -euo pipefail -c "$RUN_CMD"
+            )
+          }
+
+          echo "=== Warmup (discarded) ==="
+          run_head "$RESULTS_DIR/warmup_head.json"
+          rm -f "$RESULTS_DIR/warmup_head.json"
+
+          for i in $(seq 1 "$REPS"); do
+            echo "=== Baseline round $i / $REPS ==="
+            run_head "$RESULTS_DIR/head_${i}.json"
+          done
+
+      - name: Analyze A/B comparison (PR)
+        if: github.event_name == 'pull_request' && steps.build_base.outcome == 'success' && steps.run_ab.outcome == 'success'
+        id: compare
+        shell: bash
+        env:
+          PERF_HARNESS_DIR: ${{ steps.harness.outputs.dir }}
+          WORKSPACE_ROOT: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          python3 "$PERF_HARNESS_DIR/compare_benchmarks.py" \
+            --base "$WORKSPACE_ROOT/perf-results/base_*.json" \
+            --head "$WORKSPACE_ROOT/perf-results/head_*.json" \
+            --threshold-pct "${{ inputs.threshold-pct }}" \
+            --det-threshold-pct "${{ inputs.det-threshold-pct }}" \
+            --noise-cv-pct "${{ inputs.noise-cv-pct }}" \
+            --repetitions "${{ inputs.repetitions }}" \
+            --runner "${{ inputs.runner }}" \
+            --title "${{ inputs.comment-title }}" \
+            --markdown-out "$WORKSPACE_ROOT/perf-results/perf-report.md" \
+            --json-out "$WORKSPACE_ROOT/perf-results/perf-summary.json" \
+            --github-output "$GITHUB_OUTPUT"
+
+          cat "$WORKSPACE_ROOT/perf-results/perf-report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Emit soft-gate warning annotation
+        if: github.event_name == 'pull_request' && steps.compare.outputs.regression_count != '' && steps.compare.outputs.regression_count != '0'
+        shell: bash
+        run: |
+          echo "::warning title=Performance Regression Warning::Detected ${{ steps.compare.outputs.regression_count }} potential performance regression(s). Merge is not blocked (soft gate)."
+
+      - name: Summarize baseline snapshot (non-PR or base unavailable)
+        if: github.event_name != 'pull_request' || steps.build_base.outcome != 'success' || steps.run_ab.outcome != 'success'
+        shell: bash
+        env:
+          PERF_HARNESS_DIR: ${{ steps.harness.outputs.dir }}
+          WORKSPACE_ROOT: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          python3 "$PERF_HARNESS_DIR/compare_benchmarks.py" \
+            --summarize "$WORKSPACE_ROOT/perf-results/head_*.json" \
+            --repetitions "${{ inputs.repetitions }}" \
+            --runner "${{ inputs.runner }}" \
+            --title "${{ inputs.comment-title }}" \
+            --markdown-out "$WORKSPACE_ROOT/perf-results/perf-report.md"
+
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            sed -i '1i <!-- kcenon-perf-report -->\n> [!NOTE]\n> Base branch could not run this benchmark suite (e.g. newly added benchmark). Showing head baseline snapshot; subsequent PRs will run full interleaved A/B comparison.\n' "$WORKSPACE_ROOT/perf-results/perf-report.md"
+          fi
+
+          cat "$WORKSPACE_ROOT/perf-results/perf-report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post or update sticky PR comment
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('perf-results/perf-report.md', 'utf8');
+            const marker = '<!-- kcenon-perf-report -->';
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number,
+            });
+            const existing = comments.find(c => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body,
+              });
+            }
+
+      - name: Upload benchmark artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-results-${{ github.run_id }}
+          path: perf-results
+          retention-days: 90
+          if-no-files-found: ignore
