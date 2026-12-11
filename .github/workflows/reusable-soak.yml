@@ -1,0 +1,170 @@
+name: Reusable Diagnostic Soak Test
+
+on:
+  workflow_call:
+    inputs:
+      apt-packages:
+        description: 'Space-separated Ubuntu apt packages to install'
+        required: false
+        type: string
+        default: 'cmake ninja-build g++'
+      setup-cmd:
+        description: 'Optional setup command before build'
+        required: false
+        type: string
+        default: ''
+      build-cmd:
+        description: 'Build command executed in repository root'
+        required: true
+        type: string
+      target-cmd:
+        description: 'Target binary command line monitored by soak_harness.py'
+        required: true
+        type: string
+      workload-cmd:
+        description: 'Optional external workload command line'
+        required: false
+        type: string
+        default: ''
+      config-path:
+        description: 'Optional path to soak-config.json inside caller repository'
+        required: false
+        type: string
+        default: ''
+      duration-seconds:
+        description: 'Diagnostic soak duration in seconds (recommended 1800-3600 for CI)'
+        required: false
+        type: number
+        default: 1800
+      warmup-seconds:
+        description: 'Warmup period in seconds excluded from leak slope calculations'
+        required: false
+        type: number
+        default: 120
+      allow-early-exit:
+        description: 'Allow target command to exit cleanly before duration ends'
+        required: false
+        type: boolean
+        default: false
+      shadow-mode:
+        description: 'Shadow mode records results in summary/artifacts without failing the job'
+        required: false
+        type: boolean
+        default: true
+      timeout-minutes:
+        description: 'Job timeout in minutes'
+        required: false
+        type: number
+        default: 90
+      artifact-name:
+        description: 'Artifact name for soak logs and summary JSON'
+        required: false
+        type: string
+        default: 'soak-diagnostic-results'
+
+permissions:
+  contents: read
+
+jobs:
+  soak-diagnostic:
+    name: Diagnostic Soak (${{ inputs.duration-seconds }}s)
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+
+    steps:
+      - name: Checkout caller repository
+        uses: actions/checkout@v6
+        with:
+          path: repo
+
+      - name: Checkout common_system soak harness
+        uses: actions/checkout@v6
+        with:
+          repository: kcenon/common_system
+          ref: main
+          path: common_system_harness
+          sparse-checkout: |
+            tools/soak
+
+      - name: Install build dependencies
+        if: inputs.apt-packages != ''
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ${{ inputs.apt-packages }}
+
+      - name: Run optional setup
+        if: inputs.setup-cmd != ''
+        working-directory: repo
+        run: ${{ inputs.setup-cmd }}
+
+      - name: Build soak target
+        working-directory: repo
+        run: ${{ inputs.build-cmd }}
+
+      - name: Run soak harness
+        id: soak
+        working-directory: repo
+        run: |
+          set +e
+          ARGS=(
+            "--target-cmd" "${{ inputs.target-cmd }}"
+            "--duration" "${{ inputs.duration-seconds }}"
+            "--warmup" "${{ inputs.warmup-seconds }}"
+            "--output" "${{ github.workspace }}/soak_output"
+          )
+          if [ -n "${{ inputs.workload-cmd }}" ]; then
+            ARGS+=("--workload-cmd" "${{ inputs.workload-cmd }}")
+          fi
+          if [ -n "${{ inputs.config-path }}" ]; then
+            ARGS+=("--config" "${{ inputs.config-path }}")
+          fi
+          if [ "${{ inputs.allow-early-exit }}" = "true" ]; then
+            ARGS+=("--allow-early-exit")
+          fi
+
+          python3 "${{ github.workspace }}/common_system_harness/tools/soak/soak_harness.py" "${ARGS[@]}"
+          RC=$?
+          echo "exit_code=${RC}" >> "$GITHUB_OUTPUT"
+          if [ "${RC}" -eq 0 ] || [ "${RC}" -eq 3 ]; then
+            exit 0
+          fi
+          if [ "${{ inputs.shadow-mode }}" = "true" ]; then
+            echo "::warning::Soak harness detected violations (exit ${RC}), suppressed by shadow-mode=true"
+            exit 0
+          fi
+          exit "${RC}"
+
+      - name: Write step summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          summary_path = Path(os.environ["GITHUB_WORKSPACE"]) / "soak_output" / "soak-summary.json"
+          gh_summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          if not summary_path.exists():
+              gh_summary.write_text("## Soak Test Summary\n\nNo summary JSON generated.\n", encoding="utf-8")
+              raise SystemExit(0)
+          data = json.loads(summary_path.read_text(encoding="utf-8"))
+          m = data.get("measured", {})
+          lines = [
+              f"## Soak Test Summary (`{data.get('status')}` / `{data.get('mode')}`)",
+              "",
+              f"- Ran: `{data.get('ran_seconds')}s` (warmup `{data.get('warmup_seconds')}s`, samples `{data.get('samples')}`)",
+              f"- RSS growth: `{m.get('rss_growth_mb_after_warmup')} MB` (slope `{m.get('rss_slope_mb_per_hour')} MB/hr`)",
+              f"- FD growth: `{m.get('fd_growth_after_warmup')}` (slope `{m.get('fd_slope_per_hour')} FD/hr`), CLOSE_WAIT growth: `{m.get('close_wait_growth')}`",
+              f"- Violations: `{data.get('violations')}`",
+              f"- Warnings: `{data.get('warnings')}`",
+          ]
+          with gh_summary.open("a", encoding="utf-8") as handle:
+              handle.write("\n".join(lines) + "\n")
+          PY
+
+      - name: Upload soak artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ github.workspace }}/soak_output
+          retention-days: 30
+          if-no-files-found: ignore
