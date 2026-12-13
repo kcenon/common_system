@@ -217,6 +217,10 @@ def _count_linux_close_wait(pids: list[int]) -> int:
 
     close_wait = 0
     net_pid = pids[0]
+    for candidate in pids:
+        if Path(f"/proc/{candidate}/net/tcp").exists():
+            net_pid = candidate
+            break
     for proto in ("tcp", "tcp6"):
         path = Path(f"/proc/{net_pid}/net/{proto}")
         if not path.exists():
@@ -314,15 +318,34 @@ def sample_process(pid: int, elapsed: float) -> Sample | None:
     )
     if lsof.returncode == 0:
         lines = lsof.stdout.splitlines()[1:]
-        fds = len(lines)
+        # Count only real file descriptors (FD column starts with a digit),
+        # excluding memory/text/cwd mappings such as txt, mem, cwd, rtd.
+        fd_count = 0
+        for ln in lines:
+            cols = ln.split()
+            if len(cols) >= 4 and cols[3] and cols[3][0].isdigit():
+                fd_count += 1
+        fds = fd_count
         close_wait = sum(1 for ln in lines if "CLOSE_WAIT" in ln)
+
+    threads = len(pids)
+    ps_thr = subprocess.run(
+        ["ps", "-M", "-p", pid_arg],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if ps_thr.returncode == 0:
+        thr_lines = [ln for ln in ps_thr.stdout.splitlines()[1:] if ln.strip()]
+        if thr_lines:
+            threads = len(thr_lines)
 
     return Sample(
         at=elapsed,
         rss_mb=rss_kb / 1024.0,
         rss_anon_mb=rss_kb / 1024.0,
         fds=fds,
-        threads=len(pids),
+        threads=threads,
         close_wait=close_wait,
     )
 
@@ -417,12 +440,14 @@ def judge_samples(
             else:
                 warnings.append(msg)
 
+        # RSS slope: hard-fail on >=30m runs (1800s+) or full runs; warning on short smoke runs
+        rss_slope_hard = full_run or (ran_seconds >= 1800.0)
         if rss_slope is not None and rss_slope > limits["rss_slope_mb_per_hour"]:
             msg = (
                 f"rss_slope_mb_per_hour {rss_slope:.4f} > "
                 f"{limits['rss_slope_mb_per_hour']}"
             )
-            if full_run:
+            if rss_slope_hard:
                 violations.append(msg)
             else:
                 warnings.append(msg)

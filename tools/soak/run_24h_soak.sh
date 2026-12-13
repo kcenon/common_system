@@ -52,7 +52,7 @@ fi
 
 if [[ "${USE_DOCKER}" -eq 1 ]]; then
   IMAGE="kcenon-soak-runner:local"
-  docker build -t "${IMAGE}" "${SCRIPT_DIR}"
+  docker build -f "${SCRIPT_DIR}/Dockerfile" -t "${IMAGE}" "${SCRIPT_DIR}/../.."
   docker run --rm \
     -v "${PWD}:/workspace" \
     -v "${OUTPUT_DIR}:/soak-out" \

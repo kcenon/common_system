@@ -10,7 +10,20 @@ services:
       PACS_TLS_CA: /certs/ca/ca.crt
       PACS_DICOM_PORT: "11112"
       SOAK_DURATION_SECONDS: "${SOAK_DURATION_SECONDS:-86400}"
+      SOAK_WARMUP_SECONDS: "${SOAK_WARMUP_SECONDS:-3600}"
+    command:
+      - "--target-cmd"
+      - "${PACS_SERVER_CMD:-/workspace/pacs_system/build/bin/pacs_scp_server --port 11112 --tls-cert /certs/current/server.crt --tls-key /certs/current/server.key --tls-ca /certs/ca/ca.crt}"
+      - "--duration"
+      - "${SOAK_DURATION_SECONDS:-86400}"
+      - "--warmup"
+      - "${SOAK_WARMUP_SECONDS:-3600}"
+      - "--config"
+      - "/e2e/soak-e2e-config.json"
+      - "--output"
+      - "/reports/pacs-system"
     volumes:
+      - .:/e2e:ro
       - soak-certs:/certs:ro
       - soak-reports:/reports
       - "${KCENON_WORKSPACE:-../../../..}:/workspace:ro"
@@ -25,6 +38,7 @@ services:
     container_name: kcenon-soak-pacs-bridge
     depends_on:
       - pacs-system
+      - tls-rotator
     environment:
       BRIDGE_MLLP_PORT: "2575"
       BRIDGE_FHIR_PORT: "8080"
@@ -34,7 +48,20 @@ services:
       PACS_HOST: pacs-system
       PACS_PORT: "11112"
       SOAK_DURATION_SECONDS: "${SOAK_DURATION_SECONDS:-86400}"
+      SOAK_WARMUP_SECONDS: "${SOAK_WARMUP_SECONDS:-3600}"
+    command:
+      - "--target-cmd"
+      - "${BRIDGE_SERVER_CMD:-/workspace/pacs_bridge/build/bin/pacs_bridge_server --mllp-port 2575 --pacs-host pacs-system --pacs-port 11112 --tls-cert /certs/current/server.crt --tls-key /certs/current/server.key --tls-ca /certs/ca/ca.crt}"
+      - "--duration"
+      - "${SOAK_DURATION_SECONDS:-86400}"
+      - "--warmup"
+      - "${SOAK_WARMUP_SECONDS:-3600}"
+      - "--config"
+      - "/e2e/soak-e2e-config.json"
+      - "--output"
+      - "/reports/pacs-bridge"
     volumes:
+      - .:/e2e:ro
       - soak-certs:/certs:ro
       - soak-reports:/reports
       - "${KCENON_WORKSPACE:-../../../..}:/workspace:ro"
@@ -50,6 +77,7 @@ services:
       CERT_DIR: /certs
       ROTATE_INTERVAL_SECONDS: "${CERT_ROTATE_INTERVAL_SECONDS:-14400}"
       SOAK_DURATION_SECONDS: "${SOAK_DURATION_SECONDS:-86400}"
+      VERIFY_ENDPOINTS: "${TLS_VERIFY_ENDPOINTS:-}"
     volumes:
       - soak-certs:/certs
       - ./rotate_certs.sh:/scripts/rotate_certs.sh:ro
@@ -71,11 +99,23 @@ services:
       SOAK_DURATION_SECONDS: "${SOAK_DURATION_SECONDS:-86400}"
       SOAK_WARMUP_SECONDS: "${SOAK_WARMUP_SECONDS:-3600}"
       REPORT_DIR: /reports
+    command:
+      - "--target-cmd"
+      - "${E2E_WORKLOAD_CMD:-/workspace/pacs_bridge/build/bin/pacs_stress_test --host pacs-bridge --port 2575 --duration 86400}"
+      - "--duration"
+      - "${SOAK_DURATION_SECONDS:-86400}"
+      - "--warmup"
+      - "${SOAK_WARMUP_SECONDS:-3600}"
+      - "--config"
+      - "/e2e/soak-e2e-config.json"
+      - "--output"
+      - "/reports/orchestrator"
     volumes:
       - .:/e2e:ro
       - ..:/soak-tools:ro
       - soak-certs:/certs:ro
       - soak-reports:/reports
+      - "${KCENON_WORKSPACE:-../../../..}:/workspace:ro"
     networks:
       - hospital-net
     restart: "no"
