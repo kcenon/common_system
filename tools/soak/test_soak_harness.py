@@ -101,6 +101,52 @@ class SoakHarnessUnitTests(unittest.TestCase):
             self.assertGreaterEqual(summary["samples"], 2)
             self.assertTrue((out_dir / "samples.csv").exists())
 
+    def test_sample_process_aggregates_child_tree_memory(self) -> None:
+        import os
+        import signal
+        import subprocess
+        import time
+
+        child_code = (
+            "import time; "
+            "buf = bytearray(32 * 1024 * 1024); "
+            "buf[0::4096] = b'x' * (len(buf) // 4096); "
+            "time.sleep(10)"
+        )
+        wrapper = subprocess.Popen(
+            ["/bin/sh", "-c", f'"{sys.executable}" -c "{child_code}"; true'],
+            start_new_session=True,
+        )
+        try:
+            sample = None
+            for _ in range(20):
+                pids = sh.collect_process_tree(wrapper.pid)
+                if len(pids) >= 2:
+                    sample = sh.sample_process(wrapper.pid, 0.5)
+                    if sample is not None and sample.rss_mb >= 25.0:
+                        break
+                time.sleep(0.15)
+            self.assertIsNotNone(sample)
+            assert sample is not None
+            self.assertGreaterEqual(
+                sample.rss_mb,
+                25.0,
+                f"Expected aggregated tree RSS >= 25 MB, got {sample.rss_mb:.2f} MB",
+            )
+        finally:
+            try:
+                os.killpg(wrapper.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            try:
+                wrapper.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(wrapper.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                wrapper.wait(timeout=3)
+
 
 if __name__ == "__main__":
     unittest.main()

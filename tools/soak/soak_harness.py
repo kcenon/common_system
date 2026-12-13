@@ -88,27 +88,137 @@ def linear_slope_per_hour(xs_seconds: list[float], ys: list[float]) -> float | N
     return slope_per_sec * 3600.0
 
 
-def _count_linux_close_wait(pid: int) -> int:
-    """Count TCP sockets in CLOSE_WAIT (state 08) for a process on Linux."""
-    fd_dir = Path(f"/proc/{pid}/fd")
-    socket_inodes: set[str] = set()
+def _collect_linux_process_tree(root_pid: int) -> list[int]:
+    """Return root_pid and all descendant PIDs on Linux."""
+    if not Path(f"/proc/{root_pid}").exists():
+        return []
+
+    visited: set[int] = {root_pid}
+    queue: list[int] = [root_pid]
+    used_task_children = False
+
+    while queue:
+        pid = queue.pop(0)
+        task_dir = Path(f"/proc/{pid}/task")
+        try:
+            for tid_entry in task_dir.iterdir():
+                children_file = tid_entry / "children"
+                try:
+                    text = children_file.read_text(encoding="utf-8", errors="ignore")
+                    used_task_children = True
+                except OSError:
+                    continue
+                for tok in text.split():
+                    if tok.isdigit():
+                        child = int(tok)
+                        if child not in visited:
+                            visited.add(child)
+                            queue.append(child)
+        except OSError:
+            continue
+
+    if used_task_children:
+        return list(visited)
+
+    # Fallback when CONFIG_PROC_CHILDREN is unavailable: scan /proc/[pid]/stat
+    children_map: dict[int, list[int]] = {}
+    proc_root = Path("/proc")
     try:
-        for entry in fd_dir.iterdir():
+        for entry in proc_root.iterdir():
+            if not entry.name.isdigit():
+                continue
             try:
-                target = os.readlink(entry)
-                if target.startswith("socket:[") and target.endswith("]"):
-                    socket_inodes.add(target[8:-1])
+                stat_text = (entry / "stat").read_text(encoding="utf-8", errors="ignore")
             except OSError:
                 continue
+            rparen = stat_text.rfind(")")
+            if rparen == -1:
+                continue
+            fields = stat_text[rparen + 2 :].split()
+            if len(fields) >= 2 and fields[1].isdigit():
+                children_map.setdefault(int(fields[1]), []).append(int(entry.name))
     except OSError:
-        return 0
+        return [root_pid]
+
+    queue = [root_pid]
+    while queue:
+        pid = queue.pop(0)
+        for child in children_map.get(pid, ()):
+            if child not in visited:
+                visited.add(child)
+                queue.append(child)
+    return list(visited)
+
+
+def _collect_posix_process_tree(root_pid: int) -> list[int]:
+    """Return root_pid and all descendant PIDs using ps on macOS/POSIX."""
+    ps = subprocess.run(
+        ["ps", "-eo", "pid=,ppid="],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if ps.returncode != 0:
+        return [root_pid]
+
+    present: set[int] = set()
+    children_map: dict[int, list[int]] = {}
+    for line in ps.stdout.splitlines():
+        parts = line.split()
+        if len(parts) != 2:
+            continue
+        try:
+            pid = int(parts[0])
+            ppid = int(parts[1])
+        except ValueError:
+            continue
+        present.add(pid)
+        children_map.setdefault(ppid, []).append(pid)
+
+    if root_pid not in present:
+        return []
+
+    visited: set[int] = {root_pid}
+    queue: list[int] = [root_pid]
+    while queue:
+        pid = queue.pop(0)
+        for child in children_map.get(pid, ()):
+            if child not in visited:
+                visited.add(child)
+                queue.append(child)
+    return list(visited)
+
+
+def collect_process_tree(root_pid: int) -> list[int]:
+    """Return root_pid and all descendant PIDs (cross-platform)."""
+    if platform.system() == "Linux":
+        return _collect_linux_process_tree(root_pid)
+    return _collect_posix_process_tree(root_pid)
+
+
+def _count_linux_close_wait(pids: list[int]) -> int:
+    """Count TCP sockets in CLOSE_WAIT (state 08) across a process tree on Linux."""
+    socket_inodes: set[str] = set()
+    for pid in pids:
+        fd_dir = Path(f"/proc/{pid}/fd")
+        try:
+            for entry in fd_dir.iterdir():
+                try:
+                    target = os.readlink(entry)
+                    if target.startswith("socket:[") and target.endswith("]"):
+                        socket_inodes.add(target[8:-1])
+                except OSError:
+                    continue
+        except OSError:
+            continue
 
     if not socket_inodes:
         return 0
 
     close_wait = 0
+    net_pid = pids[0]
     for proto in ("tcp", "tcp6"):
-        path = Path(f"/proc/{pid}/net/{proto}")
+        path = Path(f"/proc/{net_pid}/net/{proto}")
         if not path.exists():
             continue
         try:
@@ -127,28 +237,44 @@ def _count_linux_close_wait(pid: int) -> int:
 
 
 def sample_process(pid: int, elapsed: float) -> Sample | None:
-    """Collect a resource snapshot for pid (Linux /proc primary, macOS fallback)."""
+    """Collect an aggregated resource snapshot for pid and all descendants."""
     if platform.system() == "Linux":
-        status_path = Path(f"/proc/{pid}/status")
-        fd_dir = Path(f"/proc/{pid}/fd")
-        try:
-            status_text = status_path.read_text(encoding="utf-8", errors="ignore")
-            fds = len(os.listdir(fd_dir))
-        except OSError:
+        pids = _collect_linux_process_tree(pid)
+        if not pids:
             return None
 
         rss_kb = 0
         rss_anon_kb = 0
+        fds = 0
         threads = 0
-        for line in status_text.splitlines():
-            if line.startswith("VmRSS:"):
-                rss_kb = int(line.split()[1])
-            elif line.startswith("RssAnon:"):
-                rss_anon_kb = int(line.split()[1])
-            elif line.startswith("Threads:"):
-                threads = int(line.split()[1])
+        root_alive = False
 
-        close_wait = _count_linux_close_wait(pid)
+        for cur_pid in pids:
+            status_path = Path(f"/proc/{cur_pid}/status")
+            fd_dir = Path(f"/proc/{cur_pid}/fd")
+            try:
+                status_text = status_path.read_text(encoding="utf-8", errors="ignore")
+                cur_fds = len(os.listdir(fd_dir))
+            except OSError:
+                if cur_pid == pid:
+                    return None
+                continue
+
+            if cur_pid == pid:
+                root_alive = True
+            fds += cur_fds
+            for line in status_text.splitlines():
+                if line.startswith("VmRSS:"):
+                    rss_kb += int(line.split()[1])
+                elif line.startswith("RssAnon:"):
+                    rss_anon_kb += int(line.split()[1])
+                elif line.startswith("Threads:"):
+                    threads += int(line.split()[1])
+
+        if not root_alive:
+            return None
+
+        close_wait = _count_linux_close_wait(pids)
         return Sample(
             at=elapsed,
             rss_mb=rss_kb / 1024.0,
@@ -158,24 +284,30 @@ def sample_process(pid: int, elapsed: float) -> Sample | None:
             close_wait=close_wait,
         )
 
-    # macOS / POSIX fallback using ps and lsof
+    # macOS / POSIX fallback using ps and lsof across the process tree
+    pids = _collect_posix_process_tree(pid)
+    if not pids:
+        return None
+    pid_arg = ",".join(str(p) for p in pids)
+
     ps = subprocess.run(
-        ["ps", "-p", str(pid), "-o", "rss="],
+        ["ps", "-p", pid_arg, "-o", "rss="],
         capture_output=True,
         text=True,
         check=False,
     )
     if ps.returncode != 0 or not ps.stdout.strip():
         return None
-    try:
-        rss_kb = int(ps.stdout.strip())
-    except ValueError:
-        return None
+    rss_kb = 0
+    for line in ps.stdout.splitlines():
+        tok = line.strip()
+        if tok.isdigit():
+            rss_kb += int(tok)
 
     fds = 0
     close_wait = 0
     lsof = subprocess.run(
-        ["lsof", "-n", "-P", "-p", str(pid)],
+        ["lsof", "-n", "-P", "-p", pid_arg],
         capture_output=True,
         text=True,
         check=False,
@@ -190,7 +322,7 @@ def sample_process(pid: int, elapsed: float) -> Sample | None:
         rss_mb=rss_kb / 1024.0,
         rss_anon_mb=rss_kb / 1024.0,
         fds=fds,
-        threads=1,
+        threads=len(pids),
         close_wait=close_wait,
     )
 
