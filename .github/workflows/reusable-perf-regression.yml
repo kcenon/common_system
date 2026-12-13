@@ -61,6 +61,11 @@ on:
         required: false
         type: string
         default: 'false'
+      fail-on-regression:
+        description: 'Fail the job when a performance regression or A/B harness failure occurs (hard gate)'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -249,11 +254,22 @@ jobs:
 
           cat "$WORKSPACE_ROOT/perf-results/perf-report.md" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Emit soft-gate warning annotation
+      - name: Evaluate regression gate
         if: github.event_name == 'pull_request' && steps.compare.outputs.regression_count != '' && steps.compare.outputs.regression_count != '0'
         shell: bash
         run: |
+          if [ "${{ inputs.fail-on-regression }}" = "true" ]; then
+            echo "::error title=Performance Regression Gate Failed::Detected ${{ steps.compare.outputs.regression_count }} performance regression(s) (hard gate)."
+            exit 1
+          fi
           echo "::warning title=Performance Regression Warning::Detected ${{ steps.compare.outputs.regression_count }} potential performance regression(s). Merge is not blocked (soft gate)."
+
+      - name: Fail if A/B harness failed under hard gate
+        if: github.event_name == 'pull_request' && inputs.fail-on-regression == true && (steps.build_base.outcome != 'success' || steps.run_ab.outcome != 'success')
+        shell: bash
+        run: |
+          echo "::error title=Performance A/B Harness Failed::Base build or interleaved A/B execution failed under fail-on-regression=true."
+          exit 1
 
       - name: Summarize baseline snapshot (non-PR or base unavailable)
         if: github.event_name != 'pull_request' || steps.build_base.outcome != 'success' || steps.run_ab.outcome != 'success'
