@@ -1,0 +1,89 @@
+services:
+  pacs-system:
+    build:
+      context: ../../..
+      dockerfile: tools/soak/Dockerfile
+    container_name: kcenon-soak-pacs-system
+    environment:
+      PACS_TLS_CERT: /certs/current/server.crt
+      PACS_TLS_KEY: /certs/current/server.key
+      PACS_TLS_CA: /certs/ca/ca.crt
+      PACS_DICOM_PORT: "11112"
+      SOAK_DURATION_SECONDS: "${SOAK_DURATION_SECONDS:-86400}"
+    volumes:
+      - soak-certs:/certs:ro
+      - soak-reports:/reports
+      - "${KCENON_WORKSPACE:-../../../..}:/workspace:ro"
+    networks:
+      - hospital-net
+    restart: "no"
+
+  pacs-bridge:
+    build:
+      context: ../../..
+      dockerfile: tools/soak/Dockerfile
+    container_name: kcenon-soak-pacs-bridge
+    depends_on:
+      - pacs-system
+    environment:
+      BRIDGE_MLLP_PORT: "2575"
+      BRIDGE_FHIR_PORT: "8080"
+      BRIDGE_TLS_CERT: /certs/current/server.crt
+      BRIDGE_TLS_KEY: /certs/current/server.key
+      BRIDGE_TLS_CA: /certs/ca/ca.crt
+      PACS_HOST: pacs-system
+      PACS_PORT: "11112"
+      SOAK_DURATION_SECONDS: "${SOAK_DURATION_SECONDS:-86400}"
+    volumes:
+      - soak-certs:/certs:ro
+      - soak-reports:/reports
+      - "${KCENON_WORKSPACE:-../../../..}:/workspace:ro"
+    networks:
+      - hospital-net
+    restart: "no"
+
+  tls-rotator:
+    image: alpine:3.20
+    container_name: kcenon-soak-tls-rotator
+    entrypoint: ["/bin/sh", "/scripts/rotate_certs.sh"]
+    environment:
+      CERT_DIR: /certs
+      ROTATE_INTERVAL_SECONDS: "${CERT_ROTATE_INTERVAL_SECONDS:-14400}"
+      SOAK_DURATION_SECONDS: "${SOAK_DURATION_SECONDS:-86400}"
+    volumes:
+      - soak-certs:/certs
+      - ./rotate_certs.sh:/scripts/rotate_certs.sh:ro
+    networks:
+      - hospital-net
+    restart: "no"
+
+  soak-orchestrator:
+    build:
+      context: ../../..
+      dockerfile: tools/soak/Dockerfile
+    container_name: kcenon-soak-orchestrator
+    depends_on:
+      - pacs-bridge
+      - pacs-system
+      - tls-rotator
+    environment:
+      SOAK_CONFIG: /e2e/soak-e2e-config.json
+      SOAK_DURATION_SECONDS: "${SOAK_DURATION_SECONDS:-86400}"
+      SOAK_WARMUP_SECONDS: "${SOAK_WARMUP_SECONDS:-3600}"
+      REPORT_DIR: /reports
+    volumes:
+      - .:/e2e:ro
+      - ..:/soak-tools:ro
+      - soak-certs:/certs:ro
+      - soak-reports:/reports
+    networks:
+      - hospital-net
+    restart: "no"
+
+networks:
+  hospital-net:
+    driver: bridge
+
+volumes:
+  soak-certs:
+  soak-reports:
