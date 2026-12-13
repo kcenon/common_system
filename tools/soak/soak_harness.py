@@ -521,6 +521,13 @@ def run_soak(args: argparse.Namespace) -> int:
     started = time.monotonic()
     target: subprocess.Popen[Any] | None = None
     workload: subprocess.Popen[Any] | None = None
+    stop_requested = [False]
+
+    def _on_abort_signal(_signum: int, _frame: Any) -> None:
+        stop_requested[0] = True
+
+    prev_sigterm = signal.signal(signal.SIGTERM, _on_abort_signal)
+    prev_sigint = signal.signal(signal.SIGINT, _on_abort_signal)
 
     try:
         target = subprocess.Popen(
@@ -542,7 +549,7 @@ def run_soak(args: argparse.Namespace) -> int:
 
         started = time.monotonic()
         next_sample = 0.0
-        while True:
+        while not stop_requested[0]:
             elapsed = time.monotonic() - started
             if elapsed >= duration:
                 break
