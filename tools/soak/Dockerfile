@@ -16,7 +16,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace
-COPY soak_harness.py /usr/local/bin/soak_harness.py
+COPY tools/soak/soak_harness.py /usr/local/bin/soak_harness.py
 RUN chmod +x /usr/local/bin/soak_harness.py
 
 ENTRYPOINT ["python3", "/usr/local/bin/soak_harness.py"]
