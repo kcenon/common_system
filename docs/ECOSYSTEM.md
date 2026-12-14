@@ -2,39 +2,51 @@
 
 ## Position in kcenon Ecosystem
 
-**common_system** is the foundation layer of the kcenon ecosystem. It provides core interfaces, design patterns, and shared utilities that all other systems depend on. No other system is required to use common_system.
+- **Tier:** 0 (Foundation)
+- **Lifecycle Status:** `active`
+- **Role:** Header-only C++20 foundation providing shared interfaces (`IExecutor`, `ILogger`, `IMonitor`), `Result<T>` error handling, DI container, event bus, and resilience patterns.
 
 ## Dependencies
 
-| System | Relationship |
-|--------|-------------|
-| (none) | common_system has no ecosystem dependencies — it is the root |
+| System | Requirement | Purpose |
+|--------|-------------|---------|
+| *(none)* | — | Root foundation with no ecosystem dependencies |
 
 ## Dependent Systems
 
-| System | How It Uses common_system |
-|--------|--------------------------|
-| thread_system | Core interfaces for thread management and scheduling |
-| logger_system | Base patterns for logging infrastructure |
-| container_system | Shared utilities for type-safe containers |
-| monitoring_system | Foundation interfaces for metrics and tracing |
-| database_system | Core patterns for database abstraction |
-| network_system | Base interfaces for networking protocols |
-| pacs_system | All foundation types and utilities |
+| System | Relationship | How It Uses `common_system` |
+|--------|--------------|-----------------------------|
+| [thread_system](https://github.com/kcenon/thread_system) | Required | `IExecutor` / `IJob` interfaces, `Result<T>` error handling |
+| [container_system](https://github.com/kcenon/container_system) | Required | `Result<T>` error codes and shared patterns |
+| [logger_system](https://github.com/kcenon/logger_system) | Required | `ILogger` interface, `Result<T>` |
+| [monitoring_system](https://github.com/kcenon/monitoring_system) | Required | `IMonitor`, event bus, `Result<T>` |
+| [database_system](https://github.com/kcenon/database_system) | Required | `Result<T>`, shared interfaces |
+| [network_system](https://github.com/kcenon/network_system) | Required | `IExecutor`, `Result<T>`, shared interfaces |
+| [messaging_system](https://github.com/kcenon/messaging_system) | Required | Core interfaces, `Result<T>`, health & resilience patterns |
+| [file_trans_system](https://github.com/kcenon/file_trans_system) | Required | `Result<T>`, shared interfaces |
+| [pacs_system](https://github.com/kcenon/pacs_system) | Required | Foundation interfaces, `Result<T>`, error categories |
+| [pacs_bridge](https://github.com/kcenon/pacs_bridge) | Integrated mode | Core interfaces, event bus, `Result<T>` |
+| [dicom_viewer](https://github.com/kcenon/dicom_viewer) | Transitive (`pacs_system`) | Foundation interfaces via `pacs_system` |
 
 ## All Ecosystem Systems
 
-| System | Description | Docs |
-|--------|------------|------|
-| common_system | Foundation — interfaces, patterns, utilities | [Docs](https://kcenon.github.io/common_system/) |
-| thread_system | High-performance thread pool, DAG scheduling | [Docs](https://kcenon.github.io/thread_system/) |
-| logger_system | Async logging, decorators, OpenTelemetry | [Docs](https://kcenon.github.io/logger_system/) |
-| container_system | Type-safe containers, SIMD serialization | [Docs](https://kcenon.github.io/container_system/) |
-| monitoring_system | Metrics, tracing, alerts, plugins | [Docs](https://kcenon.github.io/monitoring_system/) |
-| database_system | Multi-backend DB (PostgreSQL, SQLite, MongoDB, Redis) | [Docs](https://kcenon.github.io/database_system/) |
-| network_system | TCP/UDP/WebSocket/HTTP2/QUIC/gRPC networking | [Docs](https://kcenon.github.io/network_system/) |
-| pacs_system | DICOM medical imaging (12 libraries) | [Docs](https://kcenon.github.io/pacs_system/) |
+| Tier | System | Status | Description | Repository |
+|------|--------|--------|-------------|------------|
+| 0 | **common_system** *(Current)* | `active` | Foundation interfaces, `Result<T>`, DI, resilience | [Repo](https://github.com/kcenon/common_system) |
+| 1 | thread_system | `active` | Thread pools, DAG scheduling, lock-free queues | [Repo](https://github.com/kcenon/thread_system) |
+| 1 | container_system | `active` | Type-safe containers and serialization | [Repo](https://github.com/kcenon/container_system) |
+| 2 | logger_system | `active` | Async logging, pluggable writers, encryption | [Repo](https://github.com/kcenon/logger_system) |
+| 3 | monitoring_system | `active` | Metrics, distributed tracing, health monitoring | [Repo](https://github.com/kcenon/monitoring_system) |
+| 3 | database_system | `active` | Multi-backend DAL (PostgreSQL, MySQL, SQLite, MongoDB, Redis) | [Repo](https://github.com/kcenon/database_system) |
+| 4 | network_system | `active` | Zero-Asio C++20 networking (TCP/TLS, UDP/DTLS, QUIC, HTTP/1–3, WebSocket, gRPC) | [Repo](https://github.com/kcenon/network_system) |
+| 5 | messaging_system | `experimental` | Pub/sub, request/reply, event streaming, pipelines | [Repo](https://github.com/kcenon/messaging_system) |
+| 5 | file_trans_system | `active` | Chunk-based streaming file transfer with LZ4 & AES-256-GCM | [Repo](https://github.com/kcenon/file_trans_system) |
+| 5 | pacs_system | `active` | Native C++20 DICOM PACS (DIMSE, DICOMweb, codecs, IHE) | [Repo](https://github.com/kcenon/pacs_system) |
+| 6 | pacs_bridge | `active` | HIS/RIS HL7 v2 / FHIR R4 gateway for PACS | [Repo](https://github.com/kcenon/pacs_bridge) |
+| 6 | dicom_viewer | `active` | Headless DICOM server + web viewer (3D/MPR, PACS integration) | [Repo](https://github.com/kcenon/dicom_viewer) |
+| Infra | vcpkg-registry | `active` | Public vcpkg custom registry for Core 8 packages | [Repo](https://github.com/kcenon/vcpkg-registry) |
+| Infra | dcmtk-docker | `active` | Dockerized DCMTK PACS integration test environment | [Repo](https://github.com/kcenon/dcmtk-docker) |
 
 ## Ecosystem Overview
 
-See the [Ecosystem Overview](https://kcenon.github.io/common_system/) in common_system for the complete dependency map and system selection guide.
+See [ECOSYSTEM_OVERVIEW.md](ECOSYSTEM_OVERVIEW.md) for the complete dependency graph, version compatibility matrix, and vcpkg baseline guide.

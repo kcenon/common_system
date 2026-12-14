@@ -16,118 +16,133 @@ category: "ARCH"
 
 ## 개요
 
-이 문서는 7개의 핵심 시스템 아키텍처와 시스템 간 통합 방법을 설명합니다.
+이 문서는 14개 저장소로 구성된 kcenon C++20 생태계(Tier 0-6 및 지원 인프라)의 아키텍처와 시스템 간 통합 구조를 설명합니다. 최신 버전 기준선과 전체 저장소 목록은 [ECOSYSTEM_OVERVIEW.md](./ECOSYSTEM_OVERVIEW.md)를 참조하세요.
 
 ## 레이어 아키텍처
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                   Application Layer                         │
-│            (messaging_system, custom applications)          │
-└─────────────────────────────────────────────────────────────┘
-                              │
-┌─────────────────────────────────────────────────────────────┐
-│                Layer 3: Integration Systems                 │
-│  ┌───────────────────────────────────────────────────────┐  │
-│  │               network_system                          │  │
-│  │  (TCP/IP communication, asynchronous messaging)       │  │
-│  └───────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────┘
-                              │
-┌─────────────────────────────────────────────────────────────┐
-│                Layer 2: Service Systems                     │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
-│  │logger_system │  │monitoring_   │  │database_     │      │
-│  │   (logging)  │  │   system     │  │  system      │      │
-│  │              │  │  (metrics)   │  │(persistence) │      │
-│  └──────────────┘  └──────────────┘  └──────────────┘      │
-└─────────────────────────────────────────────────────────────┘
-                              │
-┌─────────────────────────────────────────────────────────────┐
-│                Layer 1: Core Systems                        │
-│  ┌──────────────────┐      ┌──────────────────┐            │
-│  │  thread_system   │      │ container_system │            │
-│  │   (execution,    │      │  (data storage,  │            │
-│  │  job scheduling) │      │  serialization)  │            │
-│  └──────────────────┘      └──────────────────┘            │
-└─────────────────────────────────────────────────────────────┘
-                              │
-┌─────────────────────────────────────────────────────────────┐
-│              Layer 0: Foundation (common_system)            │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │  Standard Interfaces:                               │   │
-│  │  • ILogger      - Logging interface                 │   │
-│  │  • IMonitor     - Monitoring interface              │   │
-│  │  • IExecutor    - Execution interface               │   │
-│  │  • Result<T>    - Type-safe error handling          │   │
-│  │  • VoidResult   - Error handling for void ops       │   │
-│  └─────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────┘
++-------------------------------------------------------------+
+|     Tier 6: 의료 애플리케이션 및 게이트웨이                  |
+|     (pacs_bridge, dicom_viewer)                             |
++-------------------------------------------------------------+
+                              |
++-------------------------------------------------------------+
+|     Tier 5: 도메인 서비스 및 메시징                          |
+|     (pacs_system, file_trans_system,                        |
+|      messaging_system [experimental])                       |
++-------------------------------------------------------------+
+                              |
++-------------------------------------------------------------+
+|     Tier 4: 네트워킹 (Zero-Asio)                            |
+|     (network_system -- kqueue/epoll/IOCP + OpenSSL)         |
++-------------------------------------------------------------+
+                              |
++-------------------------------------------------------------+
+|     Tier 3: 관측성 및 데이터                                 |
+|     (monitoring_system, database_system)                    |
++-------------------------------------------------------------+
+                              |
++-------------------------------------------------------------+
+|     Tier 2: 로깅                                            |
+|     (logger_system)                                         |
++-------------------------------------------------------------+
+                              |
++-------------------------------------------------------------+
+|     Tier 1: 핵심 시스템                                     |
+|     (thread_system, container_system)                       |
++-------------------------------------------------------------+
+                              |
++-------------------------------------------------------------+
+|     Tier 0: 기반 계층 (common_system)                       |
+|     - ILogger, IMonitor, IExecutor                          |
+|     - Result<T>, VoidResult, service_container, event_bus   |
++-------------------------------------------------------------+
+
+지원 인프라: vcpkg-registry, dcmtk-docker
 ```
 
 ## 시스템 의존성
 
 ### 의존성 그래프
 
+실선 화살표는 필수 생태계 의존성, 점선 화살표는 선택적 또는 통합 모드 의존성을 나타냅니다.
+
 ```mermaid
 graph TD
-    common[common_system<br/>Foundation]
+    common["Tier 0: common_system"]
+    thread["Tier 1: thread_system"]
+    container["Tier 1: container_system"]
+    logger["Tier 2: logger_system"]
+    monitoring["Tier 3: monitoring_system"]
+    database["Tier 3: database_system"]
+    network["Tier 4: network_system (Zero-Asio)"]
+    messaging["Tier 5: messaging_system (experimental)"]
+    file_trans["Tier 5: file_trans_system"]
+    pacs["Tier 5: pacs_system"]
+    bridge["Tier 6: pacs_bridge"]
+    viewer["Tier 6: dicom_viewer"]
 
-    thread[thread_system<br/>Execution]
-    container[container_system<br/>Data Storage]
-
-    logger[logger_system<br/>Logging]
-    monitoring[monitoring_system<br/>Metrics]
-    database[database_system<br/>Persistence]
-
-    network[network_system<br/>Communication]
-
-    messaging[messaging_system<br/>Application]
-
-    common --> thread
-    common --> container
-    common --> logger
-    common --> monitoring
-    common --> database
-
-    thread --> logger
-    thread --> monitoring
-    thread --> network
-    container --> network
-    logger --> network
-
-    common --> network
-
-    thread --> messaging
-    container --> messaging
-    logger --> messaging
-    database --> messaging
-    network --> messaging
-
-    style common fill:#e1f5ff
-    style thread fill:#fff4e1
-    style container fill:#fff4e1
-    style logger fill:#e8f5e9
-    style monitoring fill:#e8f5e9
-    style database fill:#e8f5e9
-    style network fill:#f3e5f5
-    style messaging fill:#fce4ec
+    thread --> common
+    container --> common
+    logger --> common
+    logger -.-> thread
+    monitoring --> common
+    monitoring --> thread
+    monitoring -.-> logger
+    monitoring -.-> network
+    database --> common
+    database -.-> thread
+    database -.-> container
+    database -.-> logger
+    database -.-> monitoring
+    network --> common
+    network --> thread
+    messaging --> common
+    messaging --> thread
+    messaging --> container
+    messaging -.-> network
+    messaging -.-> logger
+    messaging -.-> monitoring
+    messaging -.-> database
+    file_trans --> common
+    file_trans --> thread
+    file_trans --> container
+    file_trans --> network
+    file_trans -.-> logger
+    pacs --> common
+    pacs --> thread
+    pacs --> container
+    pacs --> logger
+    pacs --> network
+    pacs -.-> database
+    pacs -.-> monitoring
+    bridge -.-> pacs
+    bridge -.-> messaging
+    bridge -.-> network
+    viewer --> pacs
 ```
 
 ### 의존성 상세
 
-> **정식 출처**: 각 시스템의 `CMakeLists.txt` 헤더 코멘트가 정식 의존성 목록을 정의합니다.
-> 현재 세부 사항은 각 시스템 문서를 참조하세요:
+> **정식 출처**: 각 시스템의 `CMakeLists.txt`와 `vcpkg.json`이 정식 의존성 목록을 정의합니다.
+> 전체 14개 저장소 통합 표는 [ECOSYSTEM_OVERVIEW.md](./ECOSYSTEM_OVERVIEW.md)를 참조하세요:
 >
-> | 시스템 | 문서 |
-> |--------|------|
-> | [common_system](https://github.com/kcenon/common_system) | 기반 — 의존성 없음 |
-> | [thread_system](https://github.com/kcenon/thread_system) | `CMakeLists.txt` 및 `docs/ARCHITECTURE.md` 참조 |
-> | [container_system](https://github.com/kcenon/container_system) | `CMakeLists.txt` 및 `docs/ARCHITECTURE.md` 참조 |
-> | [logger_system](https://github.com/kcenon/logger_system) | `CMakeLists.txt` 및 `docs/ARCHITECTURE.md` 참조 |
-> | [monitoring_system](https://github.com/kcenon/monitoring_system) | `CMakeLists.txt` 및 `docs/ARCHITECTURE.md` 참조 |
-> | [database_system](https://github.com/kcenon/database_system) | `CMakeLists.txt` 및 `docs/ARCHITECTURE.md` 참조 |
-> | [network_system](https://github.com/kcenon/network_system) | `CMakeLists.txt` 및 `docs/ARCHITECTURE.md` 참조 |
+> | Tier | 시스템 | 상태 | 의존성 |
+> |------|--------|------|--------|
+> | 0 | [common_system](https://github.com/kcenon/common_system) | `active` | 기반 계층 -- 생태계 의존성 없음 |
+> | 1 | [thread_system](https://github.com/kcenon/thread_system) | `active` | 필수: `common_system` |
+> | 1 | [container_system](https://github.com/kcenon/container_system) | `active` | 필수: `common_system` |
+> | 2 | [logger_system](https://github.com/kcenon/logger_system) | `active` | 필수: `common_system`; 선택: `thread_system` |
+> | 3 | [monitoring_system](https://github.com/kcenon/monitoring_system) | `active` | 필수: `common_system`, `thread_system`; 선택: `logger`, `network` |
+> | 3 | [database_system](https://github.com/kcenon/database_system) | `active` | 필수: `common_system`; 선택: `thread`, `container`, `logger`, `monitoring` |
+> | 4 | [network_system](https://github.com/kcenon/network_system) | `active` | Zero-Asio; 필수: `common_system`, `thread_system` |
+> | 5 | [messaging_system](https://github.com/kcenon/messaging_system) | `experimental` | 필수: `common`, `thread`, `container`; 선택: `network`, `logger`, `monitoring`, `database` |
+> | 5 | [file_trans_system](https://github.com/kcenon/file_trans_system) | `active` | 필수: `common`, `thread`, `container`, `network`; 선택: `logger` |
+> | 5 | [pacs_system](https://github.com/kcenon/pacs_system) | `active` | 필수: `common`, `thread`, `container`, `logger`, `network`; 선택: `database`, `monitoring` |
+> | 6 | [pacs_bridge](https://github.com/kcenon/pacs_bridge) | `active` | 기본 standalone; 통합 모드: Core + `messaging_system` + `pacs_system` |
+> | 6 | [dicom_viewer](https://github.com/kcenon/dicom_viewer) | `active` | 필수: `pacs_system` (및 전이적 Core 스택) |
+> | Infra | [vcpkg-registry](https://github.com/kcenon/vcpkg-registry) | `active` | Core 8 패키지용 공개 vcpkg 레지스트리 |
+> | Infra | [dcmtk-docker](https://github.com/kcenon/dcmtk-docker) | `active` | Docker 기반 DCMTK PACS 통합 테스트 환경 |
 
 ## 데이터 흐름 예제
 
@@ -335,19 +350,29 @@ graph TD
         network[kcenon.network]
     end
 
-    subgraph "Tier 5 - 애플리케이션"
-        messaging[kcenon.messaging]
+    subgraph "Tier 5 - 도메인 서비스 및 메시징"
+        pacs[kcenon.pacs]
+        messaging["kcenon.messaging (experimental)"]
     end
 
-    common --> thread
-    common --> container
-    thread --> logger
-    container --> logger
-    logger --> database
-    logger --> monitoring
-    monitoring --> network
-    database --> network
-    network --> messaging
+    thread --> common
+    container --> common
+    logger --> common
+    logger -.-> thread
+    monitoring --> common
+    monitoring --> thread
+    database --> common
+    network --> common
+    network --> thread
+    pacs --> common
+    pacs --> thread
+    pacs --> container
+    pacs --> logger
+    pacs --> network
+    messaging --> common
+    messaging --> thread
+    messaging --> container
+    messaging -.-> network
 
     style common fill:#e1f5ff
     style thread fill:#fff4e1
@@ -356,6 +381,7 @@ graph TD
     style database fill:#e8f5e9
     style monitoring fill:#e8f5e9
     style network fill:#f3e5f5
+    style pacs fill:#fce4ec
     style messaging fill:#fce4ec
 ```
 
@@ -384,8 +410,7 @@ target_link_libraries(your_app PRIVATE kcenon::common_modules)
 
 ## 참고 자료
 
+- [ECOSYSTEM_OVERVIEW.md](./ECOSYSTEM_OVERVIEW.md) - 14개 생태계 저장소 개요 및 버전 기준선
 - [INTEGRATION_POLICY.md](./guides/INTEGRATION_POLICY.md) - 통합 정책
 - [INTEGRATION.md](./guides/INTEGRATION.md) - 통합 예제
-<!-- TODO: target file does not exist -->
-- [NEED_TO_FIX.md](./NEED_TO_FIX.md) - 개선 추적
 - [모듈 마이그레이션 가이드](guides/MODULE_MIGRATION.kr.md) - C++20 모듈 마이그레이션
