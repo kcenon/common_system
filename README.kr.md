@@ -177,7 +177,8 @@ Unix에서는 `build/Release/common_example`을 실행하세요.
 
 ## 통합
 
-[생태계 개요](docs/ECOSYSTEM_OVERVIEW.md)는 하위 소비 시스템의 관계를 보여 줍니다.
+[생태계 개요](docs/ECOSYSTEM_OVERVIEW.md)는 14개 kcenon 생태계 저장소의 계층,
+의존성 및 상태를 정리합니다([docs/ECOSYSTEM.md](docs/ECOSYSTEM.md) 참고).
 호환되는 포트 버전을 선택할 때 [버전 기준선](docs/ECOSYSTEM_OVERVIEW.md#versions)을
 사용하고 의존성 중 가장 높은 컴파일러 요구사항을 적용하세요.
 
