@@ -16,20 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-15
+
 ### Added
 
 - Add reusable ecosystem soak harness, 24h Docker runner, `SOAK-E2E` hospital pipeline suite, process-tree RSS/FD/CLOSE_WAIT aggregation, and SIGTERM/SIGINT graceful summary writing ([#774](https://github.com/kcenon/common_system/pull/774), [#775](https://github.com/kcenon/common_system/pull/775), [#776](https://github.com/kcenon/common_system/pull/776), [#777](https://github.com/kcenon/common_system/pull/777), [#779](https://github.com/kcenon/common_system/pull/779)).
 - Add reusable interleaved A/B performance benchmark harness with `fail-on-regression` hard-gate option ([#773](https://github.com/kcenon/common_system/pull/773), [#778](https://github.com/kcenon/common_system/pull/778)).
-
-### Changed
-
-- Unify 14-repository ecosystem hub (`docs/ECOSYSTEM_OVERVIEW.md`), tier graph, and version matrix ([#780](https://github.com/kcenon/common_system/pull/780)).
-- Pin `aquasecurity/trivy-action` to full commit SHA (`v0.36.0`) in `cve-scan.yml` per Decision D6 (`#766`).
-
-## [1.0.0] - 2026-12-07
-
-### Added
-
 - Add strict coherence validators (`conformance`, `version-drift`, `tag-reality`) and canonical sibling dependency option aliases; template 1.4.0 adds `dependency_options.cmake` ([#701](https://github.com/kcenon/common_system/issues/701))
 - `cmake/template/safety.cmake`: new module hosting defensive build-config guards. Provides `kcenon_template_forbid_in_release(<flag_var> [REASON <text>])` for the "prohibit a mock-only flag in Release builds" idiom. Multi-config-aware (skips the configure-time check when `CMAKE_BUILD_TYPE` is empty). Template VERSION bumped to 1.3.0 ([#669](https://github.com/kcenon/common_system/issues/669))
 - `cmake/template/targets.cmake`: `kcenon_template_add_build_interface_includes(<target> <visibility> <dir>...)` helper for attaching `BUILD_INTERFACE`-only include directories without pairing with `INSTALL_INTERFACE`. Template VERSION bumped to 1.1.0 ([#667](https://github.com/kcenon/common_system/issues/667))
@@ -39,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Unify 14-repository ecosystem hub (`docs/ECOSYSTEM_OVERVIEW.md`), tier graph, and version matrix ([#780](https://github.com/kcenon/common_system/pull/780)).
+- Pin `aquasecurity/trivy-action` to full commit SHA (`v0.36.0`) in `cve-scan.yml` and codify D2 branch-reconciliation and D4 SSH-signed annotated release tag procedures in `CONTRIBUTING.md` and `docs/RELEASING.md` ([#700](https://github.com/kcenon/common_system/issues/700), [#766](https://github.com/kcenon/common_system/issues/766)).
 - Opt in to cross-repo dispatch via `ECOSYSTEM_DISPATCH_ENABLED` and run weekly pull-based ecosystem head checks ([#767](https://github.com/kcenon/common_system/pull/767))
 - Pin Doxygen version to 1.12.0 in reusable CI workflow for reproducible documentation builds ([#590](https://github.com/kcenon/common_system/issues/590))
 - Enable `WARN_NO_PARAMDOC` in Doxyfile for stricter parameter documentation checks ([#590](https://github.com/kcenon/common_system/issues/590))
