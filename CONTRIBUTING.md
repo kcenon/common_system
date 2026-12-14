@@ -23,7 +23,7 @@ Thank you for considering contributing to Common System\! This document provides
 
 ### Prerequisites
 
-- C++20 compatible compiler (GCC 13+, Clang 16+, MSVC 2022+)
+- C++20 compatible compiler (GCC 11+, Clang 14+, Apple Clang 14+, MSVC 2022+)
 - CMake 3.20 or higher
 - Git
 - vcpkg (recommended)
@@ -47,12 +47,12 @@ ctest --output-on-failure
 ## Development Workflow
 
 1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/your-feature`)
+2. Create a feature branch from `develop` (`git checkout -b feature/your-feature develop`)
 3. Make your changes
 4. Run tests and ensure they pass
 5. Commit your changes (see commit message guidelines below)
 6. Push to your fork (`git push origin feature/your-feature`)
-7. Open a Pull Request
+7. Open a Pull Request targeting `develop` (or `main` for release-promotion / hotfix PRs; branch synchronization and promotion between `develop` and `main` use merge commits per `common_system#766` Decision D2)
 
 ### Commit Message Guidelines
 
@@ -161,8 +161,7 @@ Before submitting a PR, ensure:
 
 ## Getting Help
 
-- Check [existing issues](https://github.com/kcenon/common_system/issues)
-- Open a [discussion](https://github.com/kcenon/common_system/discussions) for questions
+- Check [existing issues](https://github.com/kcenon/common_system/issues) or open a new issue for questions
 
 ## License
 
