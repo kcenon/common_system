@@ -16,6 +16,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add reusable ecosystem soak harness, 24h Docker runner, `SOAK-E2E` hospital pipeline suite, process-tree RSS/FD/CLOSE_WAIT aggregation, and SIGTERM/SIGINT graceful summary writing ([#774](https://github.com/kcenon/common_system/pull/774), [#775](https://github.com/kcenon/common_system/pull/775), [#776](https://github.com/kcenon/common_system/pull/776), [#777](https://github.com/kcenon/common_system/pull/777), [#779](https://github.com/kcenon/common_system/pull/779)).
+- Add reusable interleaved A/B performance benchmark harness with `fail-on-regression` hard-gate option ([#773](https://github.com/kcenon/common_system/pull/773), [#778](https://github.com/kcenon/common_system/pull/778)).
+
+### Changed
+
+- Unify 14-repository ecosystem hub (`docs/ECOSYSTEM_OVERVIEW.md`), tier graph, and version matrix ([#780](https://github.com/kcenon/common_system/pull/780)).
+- Pin `aquasecurity/trivy-action` to full commit SHA (`v0.36.0`) in `cve-scan.yml` per Decision D6 (`#766`).
+
 ## [1.0.0] - 2026-12-07
 
 ### Added
