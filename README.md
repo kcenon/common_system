@@ -179,7 +179,8 @@ Application configuration is covered by the [configuration guide](docs/CONFIG_GU
 
 ## Integration
 
-The [ecosystem overview](docs/ECOSYSTEM_OVERVIEW.md) maps downstream consumers.
+The [ecosystem overview](docs/ECOSYSTEM_OVERVIEW.md) maps all 14 kcenon ecosystem
+repositories, tiers, and dependencies (see also [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md)).
 Use its [version baseline](docs/ECOSYSTEM_OVERVIEW.md#versions) when choosing
 compatible port versions and the highest compiler requirement in your dependency chain.
 
