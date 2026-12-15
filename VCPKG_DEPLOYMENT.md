@@ -23,71 +23,67 @@ lower tiers never depend on higher ones.
 
 ```
 Tier 0 (Foundation)
-  common_system ................. Result<T>, interfaces, utilities
+  common_system ................. Result<T>, interfaces, DI, event bus, resilience
 
-Tier 1 (Core Services)
-  thread_system ................. Multithreading framework
-  logger_system ................. Async logging, file rotation
-  container_system .............. Thread-safe serializable containers
+Tier 1 (Core)
+  thread_system ................. Multithreading framework, DAG scheduling, lock-free queues
+  container_system .............. Type-safe serializable containers
 
-Tier 2 (Infrastructure)
-  monitoring_system ............. Metrics, tracing, alerting
-  network_system ................ Async network messaging
-  database_system ............... Multi-backend database layer
+Tier 2 (Logging)
+  logger_system ................. Async logging, pluggable writers, encryption
 
-Tier 3 (Messaging)
-  messaging_system .............. Pub/sub, request/reply, event streaming
+Tier 3 (Observability & Data)
+  monitoring_system ............. Metrics, distributed tracing, health monitoring
+  database_system ............... Multi-backend DAL, ORM, connection pooling
 
-Tier 4 (Domain)
-  pacs_system ................... DICOM medical imaging
+Tier 4 (Networking)
+  network_system ................ Zero-Asio C++20 async networking (TCP/TLS/UDP/DTLS/QUIC/HTTP/gRPC)
 
-Tier 5 (Applications)
-  pacs_bridge ................... HL7-DICOM bridge
+Tier 5 (Domain Services & Messaging)
+  messaging_system .............. [experimental] Pub/sub, request/reply, event streaming
+  file_trans_system ............. Chunked streaming file transfer (LZ4, AES-256-GCM)
+  pacs_system ................... Native C++20 DICOM PACS
+
+Tier 6 (Medical Applications & Bridges)
+  pacs_bridge ................... HIS/RIS HL7 v2 / FHIR R4 gateway
+  dicom_viewer .................. Headless DICOM server + web viewer (3D/MPR)
+
+Supporting Infrastructure
+  vcpkg-registry ................ Public vcpkg custom registry for Core 8 packages
+  dcmtk-docker .................. Dockerized DCMTK PACS integration test peer
 ```
 
 ### Project Directory
 
-| Tier | Project | Package Name | Version | Description |
-|------|---------|-------------|---------|-------------|
-| 0 | common_system | `kcenon-common-system` | 0.2.0 | Foundation library |
-| 1 | thread_system | `kcenon-thread-system` | 0.3.1 | Multithreading framework |
-| 1 | logger_system | `kcenon-logger-system` | 0.1.3 | Async logging library |
-| 1 | container_system | `kcenon-container-system` | 0.1.0 | Thread-safe containers |
-| 2 | monitoring_system | `kcenon-monitoring-system` | 0.1.0 | Monitoring and tracing |
-| 2 | network_system | `kcenon-network-system` | 0.1.1 | Network messaging |
-| 2 | database_system | `kcenon-database-system` | 0.1.0 | Database abstraction |
-| 3 | messaging_system | `kcenon-messaging-system` | 1.0.0 | Messaging infrastructure |
-| 4 | pacs_system | `kcenon-pacs-system` | 0.1.0 | DICOM PACS |
-| 5 | pacs_bridge | `pacs-bridge` | 0.2.0 | HL7-DICOM bridge |
+| Tier | Project | Status | Registry Package (`6ad6c4bb7d`) | Description |
+|------|---------|--------|---------------------------------|-------------|
+| 0 | common_system | `active` | `kcenon-common-system` `0.2.0#3` | Foundation library |
+| 1 | thread_system | `active` | `kcenon-thread-system` `0.3.2#3` | Multithreading framework |
+| 1 | container_system | `active` | `kcenon-container-system` `1.0.0#1` | Type-safe containers |
+| 2 | logger_system | `active` | `kcenon-logger-system` `0.1.3#10` | Async logging library |
+| 3 | monitoring_system | `active` | `kcenon-monitoring-system` `0.1.0#8` | Monitoring and tracing |
+| 3 | database_system | `active` | `kcenon-database-system` `0.1.1#4` | Database abstraction |
+| 4 | network_system | `active` | `kcenon-network-system` `0.1.1#10` | Zero-Asio networking (`1.0.0` on `main`) |
+| 5 | messaging_system | `experimental` | *(not yet in registry; build via CMake)* | Messaging infrastructure |
+| 5 | file_trans_system | `active` | *(not yet in registry; build via CMake)* | Streaming file transfer |
+| 5 | pacs_system | `active` | `kcenon-pacs-system` `0.1.0#11` | DICOM PACS |
+| 6 | pacs_bridge | `active` | *(not yet in registry; build via CMake)* | HL7/FHIR-DICOM bridge |
+| 6 | dicom_viewer | `active` | *(not yet in registry; build via CMake)* | Headless DICOM server + web viewer |
 
 ### Dependency Graph
 
+See [docs/ECOSYSTEM_OVERVIEW.md](docs/ECOSYSTEM_OVERVIEW.md) for the complete Mermaid dependency graph (required vs. optional edges). Core build order:
+
 ```
-common_system (Tier 0)
-  |
-  +-- thread_system (Tier 1)
-  |     |
-  |     +-- monitoring_system (Tier 2)
-  |     +-- network_system (Tier 2)
-  |
-  +-- logger_system (Tier 1)
-  |
-  +-- container_system (Tier 1)
-  |     |
-  |     +-- network_system (Tier 2)
-  |     +-- pacs_system (Tier 4)
-  |
-  +-- network_system (Tier 2)
-  |     |
-  |     +-- pacs_system (Tier 4)
-  |
-  +-- database_system (Tier 2)
-  |
-  +-- messaging_system (Tier 3)
-  |
-  +-- pacs_system (Tier 4)
-        |
-        +-- pacs_bridge (Tier 5)
+Tier 0: common_system
+  +-- Tier 1: thread_system, container_system
+  +-- Tier 2: logger_system (optional: thread_system)
+  +-- Tier 3: monitoring_system (+ thread_system), database_system
+  +-- Tier 4: network_system (+ thread_system; Zero-Asio on main)
+  +-- Tier 5: messaging_system (+ thread, container), file_trans_system (+ thread, container, network),
+              pacs_system (+ thread, container, logger, network)
+  +-- Tier 6: pacs_bridge (standalone default; integrated: Core + messaging + pacs),
+              dicom_viewer (+ pacs_system)
 ```
 
 ---
@@ -109,7 +105,7 @@ Every project in the ecosystem MUST use the following `vcpkg-configuration.json`
     {
       "kind": "git",
       "repository": "https://github.com/kcenon/vcpkg-registry.git",
-      "baseline": "1be52cbd3f11369cf9eb983c02c4404df3155cc3",
+      "baseline": "6ad6c4bb7dcd0007036c9569ad92c80f82b161c5",
       "packages": [
         "kcenon-*"
       ]
@@ -147,7 +143,7 @@ All projects MUST share the same two baselines:
 | Registry | Baseline | Purpose |
 |----------|----------|---------|
 | `builtin` (microsoft/vcpkg) | `d90a9b159c08169f39adcd1b0f1ac0ca12c4b96c` | Pins third-party package versions |
-| `kcenon/vcpkg-registry` | `1be52cbd3f11369cf9eb983c02c4404df3155cc3` | Pins ecosystem package versions |
+| `kcenon/vcpkg-registry` | `6ad6c4bb7dcd0007036c9569ad92c80f82b161c5` | Pins ecosystem package versions (Core 8) |
 
 Mismatched baselines across projects will cause version conflicts in CI and local builds.
 
@@ -179,6 +175,8 @@ packaging was updated three times (e.g., portfile fixes, dependency adjustments)
 
 All projects pin specific versions via the `"overrides"` array in `vcpkg.json`.
 The table below shows every overridden package and which projects use it.
+
+> **Note (Zero-Asio migration):** `network_system` (`1.0.0` on `main`) and `database_system` (`main`) have removed `asio`, `zlib`, `lz4`, `grpc`, `protobuf`, and `simdutf` from their source manifests; the legacy entries below apply only to older published `v0.1.x` registry ports and `pacs_system` Crow REST support.
 
 | Package | Version | common | thread | logger | container | monitoring | network | database | messaging | pacs | pacs_bridge |
 |---------|---------|--------|--------|--------|-----------|------------|---------|----------|-----------|------|-------------|
@@ -247,10 +245,8 @@ The table below shows every overridden package and which projects use it.
 
 10. Merge the `common_system` baseline update first.
 11. Publish the updated `common_system` port to `kcenon/vcpkg-registry` if needed.
-12. Proceed to Tier 1 projects (`thread_system`, `logger_system`, `container_system`).
-    Each project gets the same baseline update + any override adjustments.
-13. Continue through Tier 2, 3, 4, 5 in order.
-14. At each tier, wait for CI to pass before moving to the next tier.
+12. Proceed through Tier 1 (`thread_system`, `container_system`), Tier 2 (`logger_system`), Tier 3 (`monitoring_system`, `database_system`), Tier 4 (`network_system`), Tier 5 (`pacs_system`), and downstream Tier 5–6 repositories in order.
+13. At each tier, wait for CI to pass before moving to the next tier.
 
 #### Phase 4: Verification
 

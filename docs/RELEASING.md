@@ -88,23 +88,50 @@ Move items from `[Unreleased]` to a versioned section:
 - ...
 ```
 
-### 4. Create the Release Commit
+### 4. Merge Release Preparation via Pull Request
+
+Never push directly to protected `main` or `develop`. Open a release-merge PR
+(`develop` -> `main` using a merge commit per Decision D2, or a release-prep PR
+for version/CHANGELOG updates) and wait for all required CI gates to pass.
+
+### 5. Create and Verify an SSH-Signed Annotated Tag (Decision D4)
+
+All ecosystem release tags (`refs/tags/v*`) must be **SSH-signed annotated tags**
+and protected against deletion or movement by the repository `Protect release tags`
+ruleset.
 
 ```bash
-git add CMakeLists.txt vcpkg.json docs/CHANGELOG.md
-git commit -m "chore(release): prepare v0.2.0"
-git push origin main
-```
+# One-time signing configuration (ed25519 signing key registered on GitHub as a Signing Key)
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/kcenon_signing_ed25519.pub
+git config --global tag.gpgSign true
 
-### 5. Tag and Publish
+# Create signed annotated tag on the verified release-merge HEAD of main
+git checkout main && git pull --ff-only origin main
+git tag -s -a v1.0.0 -m "Release v1.0.0"
 
-```bash
-# Create annotated tag
-git tag -a v0.2.0 -m "Release v0.2.0"
+# Verify signature locally before pushing (requires allowed_signers entry)
+git verify-tag v1.0.0
 
 # Push tag
-git push origin v0.2.0
+git push origin v1.0.0
 ```
+
+#### Public-Key Verification and Key Backup
+
+1. **Public-key verification:** Consumers verify signed tags by registering the
+   maintainer's GitHub signing public key in an SSH `allowed_signers` file
+   (`git config gpg.ssh.allowedSignersFile ~/.config/git/allowed_signers` with
+   `kcenon@naver.com namespaces="git" ssh-ed25519 <PUBKEY>`) and running
+   `git verify-tag vX.Y.Z` (or checking the **Verified** badge on GitHub).
+2. **Key backup and rotation:** Store the encrypted private signing key in an
+   offline password manager / encrypted hardware backup separate from the
+   workstation. Never reuse an authentication-only key without passphrase
+   protection; on rotation, keep the previous public key in `allowed_signers`
+   with `valid-before` so historical tags remain verifiable.
+3. **Tag protection:** Every release repository enforces a `Protect release tags`
+   GitHub tag ruleset covering `refs/tags/v*` with `deletion` and `update`
+   blocked (no bypass actors).
 
 ### 6. Create GitHub Release
 

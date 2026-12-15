@@ -16,10 +16,10 @@ does not use that dependency.
 |-----------|---------|:------:|:------:|:------:|:---------:|:----------:|:--------:|:-------:|:------------------:|
 | GTest | BSD-3-Clause | 1.17.0 | 1.17.0 | 1.17.0 | 1.17.0 | 1.17.0 | 1.17.0 | 1.17.0 | **1.17.0** |
 | Benchmark | Apache-2.0 | 1.9.5 | 1.9.5 | 1.9.5 | 1.9.5 | — | 1.9.5 | 1.9.5 | **1.9.5** |
-| ASIO | BSL-1.0 | — | — | — | — | — | 1.30.2 | 1.30.2 | **1.30.2** |
-| OpenSSL | Apache-2.0 | — | — | 3.4.1 | — | — | 3.4.1 | 3.4.1 | **3.4.1** |
-| zlib | zlib | — | — | — | — | — | — | 1.3.1 | **1.3.1** |
-| LZ4 | BSD-2-Clause | — | — | — | — | — | — | 1.9.4 | **1.9.4** |
+| ASIO | BSL-1.0 | — | — | — | — | — | — *(removed on main)* | — *(Zero-Asio on main; 1.30.2 in v0.1.1 port)* | **Removed in Core** *(Crow-only in pacs/viewer)* |
+| OpenSSL | Apache-2.0 | — | — | 3.4.1 | — | — | 3.4.1 | 3.5+ / 4.x *(Zero-Asio main; 3.4.1 in v0.1.1 port)* | **3.5 LTS+** (`network` main) / **3.4.1** (legacy overrides) |
+| zlib | zlib | — | — | — | — | — | — | — *(removed in Zero-Asio main; 1.3.1 in v0.1.1 port)* | **Removed from `network_system` main** |
+| LZ4 | BSD-2-Clause | — | — | — | — | — | — | — *(removed on main)* | **1.9.4** (`file_trans_system`) |
 | spdlog | MIT | — | 1.15.3 | 1.15.3 | — | — | 1.15.3 | — | **1.15.3** |
 | gRPC | Apache-2.0 | — | — | 1.60.0 | — | 1.60.0 | — | — | **1.60.0** |
 | Protobuf | BSD-3-Clause | — | — | 4.25.1 | — | 4.25.1 | — | — | **4.25.1** |
@@ -37,10 +37,10 @@ Version requirements from `vcpkg.json` dependencies and `CMakeLists.txt` find_pa
 
 | Dependency | common | thread | logger | container | monitoring | database | network |
 |-----------|:------:|:------:|:------:|:---------:|:----------:|:--------:|:-------:|
-| CMake | >= 3.28 | >= 3.16 | >= 3.16 | >= 3.16 | >= 3.20 | >= 3.16 | >= 3.16 |
+| CMake | >= 3.20 (3.28 modules) | >= 3.20 | >= 3.20 | >= 3.20 | >= 3.20 | >= 3.20 | >= 3.24 |
 | C++ Standard | C++20 | C++20 | C++20 | C++20 | C++20 | C++20 | C++20 |
-| ASIO | — | — | — | — | — | >= 1.29.0 | >= 1.30.2 |
-| OpenSSL | — | — | >= 3.0 | — | — | >= 3.0.0 | >= 3.0.0 |
+| ASIO | — | — | — | — | — | — *(removed)* | — *(Zero-Asio main)* |
+| OpenSSL | — | — | >= 3.0 | — | — | >= 3.0.0 | >= 3.5 LTS / 4.x |
 | GTest | >= 1.14.0 | — | — | — | — | — | — |
 | Benchmark | — | >= 1.8.0 | — | — | — | — | — |
 | gRPC | — | — | >= 1.51.1 | — | >= 1.51.1 | — | — |
@@ -60,10 +60,10 @@ How each dependency is used across the ecosystem.
 |-----------|------|---------------|
 | GTest | Test | All 7 systems |
 | Benchmark | Test | common, thread, logger, container, database, network |
-| ASIO | Core | database, network |
-| OpenSSL | Core/Optional | network (core); logger, database (optional) |
-| zlib | Core | network |
-| LZ4 | Optional | network |
+| ASIO | Legacy/REST | `pacs_system`, `dicom_viewer` (Crow REST API only) and published v0.1.1 vcpkg ports; removed from `network_system` & `database_system` `main` |
+| OpenSSL | Core/Optional | `network_system` (optional TLS, default ON); `logger_system`, `database_system`, `file_trans_system`, `pacs_system`, `pacs_bridge` |
+| zlib | Optional | `dicom_viewer` / `pacs_system` codecs; removed from `network_system` Zero-Asio `main` |
+| LZ4 | Optional | `file_trans_system` (chunk compression) |
 | spdlog | Optional | thread, logger, database |
 | gRPC | Optional | logger (OTLP), container, monitoring |
 | Protobuf | Optional | logger (OTLP), container, monitoring |
@@ -100,22 +100,30 @@ Issues identified during SBOM analysis that require resolution.
 
 ## Ecosystem Internal Dependencies
 
-Tier-based dependency graph of kcenon systems.
+Tier-based dependency graph of all 14 kcenon ecosystem repositories. See [docs/ECOSYSTEM_OVERVIEW.md](./docs/ECOSYSTEM_OVERVIEW.md) for full details and lifecycle status.
 
 ```
-Tier 0: common_system           (no third-party production deps)
+Tier 0: common_system           (no ecosystem or third-party production deps)
    |
 Tier 1: thread_system           -> common_system
          container_system        -> common_system
    |
-Tier 2: logger_system           -> common_system, thread_system (optional)
+Tier 2: logger_system           -> common_system (+ optional thread_system)
    |
-Tier 3: monitoring_system       -> common_system, thread_system
-         database_system        -> common_system + DB backends
+Tier 3: monitoring_system       -> common_system, thread_system (+ optional logger_system, network_system)
+         database_system        -> common_system (+ optional thread, container, logger, monitoring)
    |
-Tier 4: network_system          -> common_system, thread_system, container_system
+Tier 4: network_system          -> common_system, thread_system (Zero-Asio; optional OpenSSL 3.5+/4.x)
    |
-Tier 5: pacs_system             -> common_system, container_system, network_system
+Tier 5: messaging_system        -> common_system, thread_system, container_system (+ optional network, logger, monitoring, database) [experimental]
+         file_trans_system      -> common_system, thread_system, container_system, network_system (+ optional logger_system)
+         pacs_system            -> common_system, thread_system, container_system, logger_system, network_system (+ optional database, monitoring)
+   |
+Tier 6: pacs_bridge             -> standalone default; integrated mode: Core + messaging_system + pacs_system
+         dicom_viewer           -> pacs_system (+ transitive Core stack)
+
+Infra:  vcpkg-registry          -> public vcpkg custom registry hosting Core 8 packages
+         dcmtk-docker           -> standalone Docker DCMTK PACS test peer
 ```
 
 ## vcpkg Baseline Tracking
@@ -154,20 +162,25 @@ All dependencies are compatible with the project's BSD-3-Clause license.
 Pinned versions of internal ecosystem libraries used by downstream consumers.
 All references must use tagged versions — never `main` branch. See [VERSIONING.md](./VERSIONING.md).
 
-| Library | Latest Release | FetchContent GIT_TAG | vcpkg REF |
-|---------|---------------|----------------------|-----------|
-| common_system | `v0.2.0` | `v0.2.0` | `v0.2.0` |
-| thread_system | `v1.0.0` | `v1.0.0` | `v1.0.0` |
-| container_system | `v1.0.0` | `v1.0.0` | `v1.0.0` |
-| logger_system | `v0.1.3` | `v0.1.3` | `v0.1.3` |
-| monitoring_system | `v0.1.0` | `v0.1.0` | `v0.1.0` |
-| database_system | `v1.0.0` | `v1.0.0` | `v1.0.0` |
-| network_system | `v0.1.1` | `v0.1.1` | `v0.1.1` |
-| pacs_system | `v0.1.0` | `v0.1.0` | `v0.1.0` |
+| Library | Status | Source (`main`) | Latest Release Tag | `vcpkg-registry` (`6ad6c4bb7d`) |
+|---------|--------|-----------------|--------------------|---------------------------------|
+| common_system | `active` | `1.0.0` *(untagged)* | `v0.2.0` | `0.2.0#3` |
+| thread_system | `active` | `1.0.0` | `v1.0.0` | `0.3.2#3` |
+| container_system | `active` | `1.0.0` | `v1.0.0` | `1.0.0#1` |
+| logger_system | `active` | `1.0.0` *(untagged)* | `v0.1.3` | `0.1.3#10` |
+| monitoring_system | `active` | `1.0.0` *(untagged)* | `v0.1.0` | `0.1.0#8` |
+| database_system | `active` | `1.0.0` *(2.0.0 planned)* | `v1.0.0` | `0.1.1#4` |
+| network_system | `active` | `1.0.0` *(untagged, Zero-Asio)* | `v0.1.1` | `0.1.1#10` |
+| messaging_system | `experimental` | `1.0.0` *(untagged)* | *(none)* | *(not published)* |
+| file_trans_system | `active` | `0.2.0.0` *(untagged)* | *(none)* | *(not published)* |
+| pacs_system | `active` | `0.1.0` | `v0.1.0` | `0.1.0#11` |
+| pacs_bridge | `active` | `0.2.0.0` *(untagged)* | *(none)* | *(not published)* |
+| dicom_viewer | `active` | `0.3.0` *(untagged)* | *(none)* | *(not published)* |
+| dcmtk-docker | `active` | `0.3.0` | `v0.3.0` | *(Docker image)* |
 
-> Update this table after each tagged release per [VERSIONING.md § Ecosystem Compatibility Matrix](./VERSIONING.md).
+> Update this table after each tagged release per [VERSIONING.md § Ecosystem Compatibility Matrix](./VERSIONING.md) and [docs/ECOSYSTEM_OVERVIEW.md](./docs/ECOSYSTEM_OVERVIEW.md).
 > Tracking issue: [#401](https://github.com/kcenon/common_system/issues/401)
-> Verified against GitHub releases/tags on 2026-06-13 (Asia/Seoul); reflects current vcpkg.json overrides + git tags.
+> Verified against GitHub releases/tags and `kcenon/vcpkg-registry` (`6ad6c4bb7d`) on 2026-12-14.
 
 ## Maintenance
 

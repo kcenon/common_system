@@ -4,6 +4,7 @@
 
 #include <benchmark/benchmark.h>
 #include <kcenon/common/utils/object_pool.h>
+#include <array>
 #include <memory>
 #include <string>
 #include <vector>

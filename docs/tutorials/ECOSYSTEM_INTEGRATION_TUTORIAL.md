@@ -46,29 +46,37 @@ This tutorial walks through integrating common_system, thread_system, logger_sys
 
 ```mermaid
 graph TB
-    common[common_system<br/>Tier 0<br/>Result, DI, EventBus]
-    thread[thread_system<br/>Tier 1<br/>Thread Pool]
-    container[container_system<br/>Tier 1<br/>Message Types]
-    logger[logger_system<br/>Tier 2<br/>Structured Logging]
-    database[database_system<br/>Tier 3<br/>Persistence]
-    monitoring[monitoring_system<br/>Tier 4<br/>Metrics & Tracing]
-    network[network_system<br/>Tier 4<br/>TCP/HTTP/gRPC]
-    pacs[pacs_system<br/>Tier 5<br/>DICOM]
+    common["common_system (Tier 0: Result, DI, EventBus)"]
+    thread["thread_system (Tier 1: Thread Pool)"]
+    container["container_system (Tier 1: Serialization)"]
+    logger["logger_system (Tier 2: Structured Logging)"]
+    database["database_system (Tier 3: Persistence)"]
+    monitoring["monitoring_system (Tier 3: Metrics & Tracing)"]
+    network["network_system (Tier 4: Zero-Asio TCP/HTTP/QUIC/gRPC)"]
+    pacs["pacs_system (Tier 5: DICOM)"]
 
     thread --> common
     container --> common
     logger --> common
     database --> common
     monitoring --> common
+    monitoring --> thread
     network --> common
+    network --> thread
 
     logger -.optional.-> thread
+    monitoring -.optional.-> logger
+    monitoring -.optional.-> network
     database -.optional.-> thread
+    database -.optional.-> container
     database -.optional.-> monitoring
-    network --> thread
-    network -.optional.-> container
+    pacs --> common
+    pacs --> thread
+    pacs --> container
+    pacs --> logger
     pacs --> network
-    pacs --> database
+    pacs -.optional.-> database
+    pacs -.optional.-> monitoring
 ```
 
 The tiered architecture ensures each system depends only on lower tiers, preventing circular dependencies.

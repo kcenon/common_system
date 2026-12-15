@@ -22,118 +22,134 @@ category: "ARCH"
 > [Best Practices](./BEST_PRACTICES.md) — Coding conventions and patterns
 > [Cross-Reference Guide](./CROSS_REFERENCE_GUIDE.md) — Ecosystem cross-reference convention
 
-This document describes the architecture of the 7 core systems and how they integrate with each other.
+This document describes the architecture of the 14-repository kcenon C++20 ecosystem (Tiers 0-6 plus supporting infrastructure) and how its libraries integrate. See [ECOSYSTEM_OVERVIEW.md](./ECOSYSTEM_OVERVIEW.md) for the live version baseline and repository directory.
 
 ## Layer Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                   Application Layer                         │
-│            (messaging_system, custom applications)          │
-└─────────────────────────────────────────────────────────────┘
-                              │
-┌─────────────────────────────────────────────────────────────┐
-│                Layer 3: Integration Systems                 │
-│  ┌───────────────────────────────────────────────────────┐  │
-│  │               network_system                          │  │
-│  │  (TCP/IP communication, asynchronous messaging)       │  │
-│  └───────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────┘
-                              │
-┌─────────────────────────────────────────────────────────────┐
-│                Layer 2: Service Systems                     │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
-│  │logger_system │  │monitoring_   │  │database_     │      │
-│  │   (logging)  │  │   system     │  │  system      │      │
-│  │              │  │  (metrics)   │  │(persistence) │      │
-│  └──────────────┘  └──────────────┘  └──────────────┘      │
-└─────────────────────────────────────────────────────────────┘
-                              │
-┌─────────────────────────────────────────────────────────────┐
-│                Layer 1: Core Systems                        │
-│  ┌──────────────────┐      ┌──────────────────┐            │
-│  │  thread_system   │      │ container_system │            │
-│  │   (execution,    │      │  (data storage,  │            │
-│  │  job scheduling) │      │  serialization)  │            │
-│  └──────────────────┘      └──────────────────┘            │
-└─────────────────────────────────────────────────────────────┘
-                              │
-┌─────────────────────────────────────────────────────────────┐
-│              Layer 0: Foundation (common_system)            │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │  Standard Interfaces:                               │   │
-│  │  • ILogger      - Logging interface                 │   │
-│  │  • IMonitor     - Monitoring interface              │   │
-│  │  • IExecutor    - Execution interface               │   │
-│  │  • Result<T>    - Type-safe error handling          │   │
-│  │  • VoidResult   - Error handling for void ops       │   │
-│  └─────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────┘
++-------------------------------------------------------------+
+|     Tier 6: Medical Applications & Gateways                 |
+|     (pacs_bridge, dicom_viewer)                             |
++-------------------------------------------------------------+
+                              |
++-------------------------------------------------------------+
+|     Tier 5: Domain Services & Messaging                     |
+|     (pacs_system, file_trans_system,                        |
+|      messaging_system [experimental])                       |
++-------------------------------------------------------------+
+                              |
++-------------------------------------------------------------+
+|     Tier 4: Networking (Zero-Asio)                          |
+|     (network_system -- native kqueue/epoll/IOCP + OpenSSL)  |
++-------------------------------------------------------------+
+                              |
++-------------------------------------------------------------+
+|     Tier 3: Observability & Data                            |
+|     (monitoring_system, database_system)                    |
++-------------------------------------------------------------+
+                              |
++-------------------------------------------------------------+
+|     Tier 2: Logging                                         |
+|     (logger_system)                                         |
++-------------------------------------------------------------+
+                              |
++-------------------------------------------------------------+
+|     Tier 1: Core Systems                                    |
+|     (thread_system, container_system)                       |
++-------------------------------------------------------------+
+                              |
++-------------------------------------------------------------+
+|     Tier 0: Foundation (common_system)                      |
+|     - ILogger, IMonitor, IExecutor                          |
+|     - Result<T>, VoidResult, service_container, event_bus   |
++-------------------------------------------------------------+
+
+Supporting Infrastructure: vcpkg-registry, dcmtk-docker
 ```
 
 ## System Dependencies
 
 ### Dependency Graph
 
+Solid arrows indicate required ecosystem dependencies; dashed arrows indicate optional or integration-mode dependencies.
+
 ```mermaid
 graph TD
-    common[common_system<br/>Foundation]
+    common["Tier 0: common_system"]
+    thread["Tier 1: thread_system"]
+    container["Tier 1: container_system"]
+    logger["Tier 2: logger_system"]
+    monitoring["Tier 3: monitoring_system"]
+    database["Tier 3: database_system"]
+    network["Tier 4: network_system (Zero-Asio)"]
+    messaging["Tier 5: messaging_system (experimental)"]
+    file_trans["Tier 5: file_trans_system"]
+    pacs["Tier 5: pacs_system"]
+    bridge["Tier 6: pacs_bridge"]
+    viewer["Tier 6: dicom_viewer"]
 
-    thread[thread_system<br/>Execution]
-    container[container_system<br/>Data Storage]
-
-    logger[logger_system<br/>Logging]
-    monitoring[monitoring_system<br/>Metrics]
-    database[database_system<br/>Persistence]
-
-    network[network_system<br/>Communication]
-
-    messaging[messaging_system<br/>Application]
-
-    common --> thread
-    common --> container
-    common --> logger
-    common --> monitoring
-    common --> database
-
-    thread --> logger
-    thread --> monitoring
-    thread --> network
-    container --> network
-    logger --> network
-
-    common --> network
-
-    thread --> messaging
-    container --> messaging
-    logger --> messaging
-    database --> messaging
-    network --> messaging
-
-    style common fill:#e1f5ff
-    style thread fill:#fff4e1
-    style container fill:#fff4e1
-    style logger fill:#e8f5e9
-    style monitoring fill:#e8f5e9
-    style database fill:#e8f5e9
-    style network fill:#f3e5f5
-    style messaging fill:#fce4ec
+    thread --> common
+    container --> common
+    logger --> common
+    logger -.-> thread
+    monitoring --> common
+    monitoring --> thread
+    monitoring -.-> logger
+    monitoring -.-> network
+    database --> common
+    database -.-> thread
+    database -.-> container
+    database -.-> logger
+    database -.-> monitoring
+    network --> common
+    network --> thread
+    messaging --> common
+    messaging --> thread
+    messaging --> container
+    messaging -.-> network
+    messaging -.-> logger
+    messaging -.-> monitoring
+    messaging -.-> database
+    file_trans --> common
+    file_trans --> thread
+    file_trans --> container
+    file_trans --> network
+    file_trans -.-> logger
+    pacs --> common
+    pacs --> thread
+    pacs --> container
+    pacs --> logger
+    pacs --> network
+    pacs -.-> database
+    pacs -.-> monitoring
+    bridge -.-> pacs
+    bridge -.-> messaging
+    bridge -.-> network
+    viewer --> pacs
 ```
 
 ### Dependency Details
 
-> **Authoritative source**: Each system's `CMakeLists.txt` header comments define the
-> canonical dependency list. Refer to per-system documentation for current details:
+> **Authoritative source**: Each system's `CMakeLists.txt` and `vcpkg.json` define its
+> canonical dependency list. See [ECOSYSTEM_OVERVIEW.md](./ECOSYSTEM_OVERVIEW.md) for
+> the consolidated 14-repository matrix:
 >
-> | System | Documentation |
-> |--------|--------------|
-> | [common_system](https://github.com/kcenon/common_system) | Foundation — no dependencies |
-> | [thread_system](https://github.com/kcenon/thread_system) | See `CMakeLists.txt` and `docs/ARCHITECTURE.md` |
-> | [container_system](https://github.com/kcenon/container_system) | See `CMakeLists.txt` and `docs/ARCHITECTURE.md` |
-> | [logger_system](https://github.com/kcenon/logger_system) | See `CMakeLists.txt` and `docs/ARCHITECTURE.md` |
-> | [monitoring_system](https://github.com/kcenon/monitoring_system) | See `CMakeLists.txt` and `docs/ARCHITECTURE.md` |
-> | [database_system](https://github.com/kcenon/database_system) | See `CMakeLists.txt` and `docs/ARCHITECTURE.md` |
-> | [network_system](https://github.com/kcenon/network_system) | See `CMakeLists.txt` and `docs/ARCHITECTURE.md` |
+> | Tier | System | Status | Dependencies |
+> |------|--------|--------|--------------|
+> | 0 | [common_system](https://github.com/kcenon/common_system) | `active` | Foundation -- no ecosystem dependencies |
+> | 1 | [thread_system](https://github.com/kcenon/thread_system) | `active` | Required: `common_system` |
+> | 1 | [container_system](https://github.com/kcenon/container_system) | `active` | Required: `common_system` |
+> | 2 | [logger_system](https://github.com/kcenon/logger_system) | `active` | Required: `common_system`; Optional: `thread_system` |
+> | 3 | [monitoring_system](https://github.com/kcenon/monitoring_system) | `active` | Required: `common_system`, `thread_system`; Optional: `logger`, `network` |
+> | 3 | [database_system](https://github.com/kcenon/database_system) | `active` | Required: `common_system`; Optional: `thread`, `container`, `logger`, `monitoring` |
+> | 4 | [network_system](https://github.com/kcenon/network_system) | `active` | Zero-Asio; Required: `common_system`, `thread_system` |
+> | 5 | [messaging_system](https://github.com/kcenon/messaging_system) | `experimental` | Required: `common`, `thread`, `container`; Optional: `network`, `logger`, `monitoring`, `database` |
+> | 5 | [file_trans_system](https://github.com/kcenon/file_trans_system) | `active` | Required: `common`, `thread`, `container`, `network`; Optional: `logger` |
+> | 5 | [pacs_system](https://github.com/kcenon/pacs_system) | `active` | Required: `common`, `thread`, `container`, `logger`, `network`; Optional: `database`, `monitoring` |
+> | 6 | [pacs_bridge](https://github.com/kcenon/pacs_bridge) | `active` | Standalone default; integrated mode: Core + `messaging_system` + `pacs_system` |
+> | 6 | [dicom_viewer](https://github.com/kcenon/dicom_viewer) | `active` | Required: `pacs_system` (and transitive Core stack) |
+> | Infra | [vcpkg-registry](https://github.com/kcenon/vcpkg-registry) | `active` | Public vcpkg custom registry for Core 8 packages |
+> | Infra | [dcmtk-docker](https://github.com/kcenon/dcmtk-docker) | `active` | Dockerized DCMTK PACS integration test peer |
 
 ## Data Flow Examples
 
@@ -341,19 +357,29 @@ graph TD
         network[kcenon.network]
     end
 
-    subgraph "Tier 5 - Application"
-        messaging[kcenon.messaging]
+    subgraph "Tier 5 - Domain Services & Messaging"
+        pacs[kcenon.pacs]
+        messaging["kcenon.messaging (experimental)"]
     end
 
-    common --> thread
-    common --> container
-    thread --> logger
-    container --> logger
-    logger --> database
-    logger --> monitoring
-    monitoring --> network
-    database --> network
-    network --> messaging
+    thread --> common
+    container --> common
+    logger --> common
+    logger -.-> thread
+    monitoring --> common
+    monitoring --> thread
+    database --> common
+    network --> common
+    network --> thread
+    pacs --> common
+    pacs --> thread
+    pacs --> container
+    pacs --> logger
+    pacs --> network
+    messaging --> common
+    messaging --> thread
+    messaging --> container
+    messaging -.-> network
 
     style common fill:#e1f5ff
     style thread fill:#fff4e1
@@ -362,6 +388,7 @@ graph TD
     style database fill:#e8f5e9
     style monitoring fill:#e8f5e9
     style network fill:#f3e5f5
+    style pacs fill:#fce4ec
     style messaging fill:#fce4ec
 ```
 
@@ -390,38 +417,27 @@ For detailed migration instructions, see the [Module Migration Guide](guides/MOD
 
 ## Ecosystem Dependencies
 
-common_system is the **Tier 0 foundation** of the kcenon ecosystem. All other projects depend on it.
-
-```mermaid
-graph TD
-    A[common_system] --> B[thread_system]
-    A --> C[container_system]
-    B --> D[logger_system]
-    B --> E[monitoring_system]
-    D --> F[database_system]
-    E --> F
-    F --> G[network_system]
-    G --> H[pacs_system]
-
-    style A fill:#f9f,stroke:#333,stroke-width:3px
-```
+`common_system` is the **Tier 0 foundation** of the 14-repository kcenon ecosystem. All C++20 ecosystem libraries depend on it directly or transitively. See [ECOSYSTEM_OVERVIEW.md](./ECOSYSTEM_OVERVIEW.md) for the complete dependency graph and version baseline.
 
 > **Ecosystem reference**:
-> [thread_system](https://github.com/kcenon/thread_system) — Tier 1: Implements IExecutor interface
-> [container_system](https://github.com/kcenon/container_system) — Tier 1: Uses Result&lt;T&gt; for serialization errors
-> [logger_system](https://github.com/kcenon/logger_system) — Tier 2: Uses ILogger, Result&lt;T&gt;
-> [monitoring_system](https://github.com/kcenon/monitoring_system) — Tier 3: Uses event bus, IMonitor
-> [database_system](https://github.com/kcenon/database_system) — Tier 3: Uses Result&lt;T&gt;, IExecutor
-> [network_system](https://github.com/kcenon/network_system) — Tier 4: Uses IExecutor, Result&lt;T&gt;
-> [pacs_system](https://github.com/kcenon/pacs_system) — Tier 5: Full ecosystem consumer
+> [thread_system](https://github.com/kcenon/thread_system) — Tier 1 (`active`): Implements `IExecutor` interface
+> [container_system](https://github.com/kcenon/container_system) — Tier 1 (`active`): Uses `Result<T>` for serialization errors
+> [logger_system](https://github.com/kcenon/logger_system) — Tier 2 (`active`): Implements `ILogger`, uses `Result<T>`
+> [monitoring_system](https://github.com/kcenon/monitoring_system) — Tier 3 (`active`): Uses event bus, `IMonitor`, `thread_system`
+> [database_system](https://github.com/kcenon/database_system) — Tier 3 (`active`): Uses `Result<T>` and optional ecosystem integrations
+> [network_system](https://github.com/kcenon/network_system) — Tier 4 (`active`): Zero-Asio networking on `common_system` + `thread_system`
+> [messaging_system](https://github.com/kcenon/messaging_system) — Tier 5 (`experimental`): Pub/sub and event pipelines
+> [file_trans_system](https://github.com/kcenon/file_trans_system) — Tier 5 (`active`): Chunked file transfer over `network_system`
+> [pacs_system](https://github.com/kcenon/pacs_system) — Tier 5 (`active`): Native C++20 DICOM PACS
+> [pacs_bridge](https://github.com/kcenon/pacs_bridge) — Tier 6 (`active`): HIS/RIS HL7 v2 / FHIR R4 gateway
+> [dicom_viewer](https://github.com/kcenon/dicom_viewer) — Tier 6 (`active`): Headless DICOM server + web viewer on `pacs_system`
 
 ---
 
 ## References
 
+- [ECOSYSTEM_OVERVIEW.md](./ECOSYSTEM_OVERVIEW.md) - 14-repository ecosystem hub and version baseline
 - [INTEGRATION_POLICY.md](./guides/INTEGRATION_POLICY.md) - Integration policy
 - [INTEGRATION.md](./guides/INTEGRATION.md) - Integration examples
-<!-- TODO: target file does not exist -->
-- [NEED_TO_FIX.md](./NEED_TO_FIX.md) - Improvement tracking
 - [Module Migration Guide](guides/MODULE_MIGRATION.md) - C++20 module migration
 - [Cross-Reference Guide](./CROSS_REFERENCE_GUIDE.md) - Ecosystem cross-reference convention

@@ -1,0 +1,15 @@
+{
+  "name": "kcenon_hospital_e2e",
+  "description": "24h full E2E hospital pipeline soak (HL7 MLLP/FHIR -> pacs_bridge -> pacs_system DICOM SCP + periodic TLS rotation)",
+  "duration_seconds": 86400,
+  "warmup_seconds": 3600,
+  "sample_interval_seconds": 10,
+  "shadow_mode": false,
+  "thresholds": {
+    "max_rss_growth_mb": 64.0,
+    "max_rss_slope_mb_per_hour": 1.0,
+    "max_fd_growth": 16,
+    "max_fd_slope_per_hour": 0.2,
+    "max_close_wait_growth": 0
+  }
+}

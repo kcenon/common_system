@@ -4,8 +4,10 @@ This document defines the semantic versioning policy, release process, and consu
 guidance for the kcenon unified_system ecosystem.
 
 > **Maintained in**: `common_system` (Tier 0, ecosystem root)
-> **Applies to**: common_system, thread_system, container_system, logger_system,
-> monitoring_system, network_system, database_system
+> **Applies to**: Core 8 (`common_system`, `thread_system`, `container_system`,
+> `logger_system`, `monitoring_system`, `database_system`, `network_system`,
+> `pacs_system`) and companion ecosystem repositories; see
+> [docs/ECOSYSTEM_OVERVIEW.md](docs/ECOSYSTEM_OVERVIEW.md) for the full 14-repository map.
 
 ## Version Format
 
@@ -215,12 +217,12 @@ not permitted in production builds or CI release workflows.
 | thread_system | common_system | v0.2.0 |
 | container_system | common_system | v0.2.0 |
 | logger_system | common_system | v0.2.0 |
-| monitoring_system | common_system | v0.2.0 |
+| monitoring_system | common_system, thread_system | v0.2.0 / v0.3.2 |
 | database_system | common_system | v0.2.0 |
-| network_system | common_system | v0.2.0 |
+| network_system | common_system, thread_system | v0.2.0 / v0.3.2 |
+| pacs_system | common_system, thread_system, container_system, logger_system, network_system | v0.2.0 / v0.3.2 / v0.1.0 / v0.1.3 / v0.1.1 |
 
-Update this table in `DEPENDENCY_MATRIX.md` after each release that downstream projects
-adopt.
+See [docs/ECOSYSTEM_OVERVIEW.md](docs/ECOSYSTEM_OVERVIEW.md#versions) and `DEPENDENCY_MATRIX.md` for all 14 ecosystem repositories and current `vcpkg-registry` pins.
 
 ## Deprecation Policy
 
