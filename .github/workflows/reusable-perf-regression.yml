@@ -79,14 +79,14 @@ jobs:
 
     steps:
       - name: Checkout head
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: work-head
           submodules: ${{ inputs.submodules }}
 
       - name: Checkout base (PR A/B)
         if: github.event_name == 'pull_request'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: work-base
@@ -94,7 +94,7 @@ jobs:
 
       - name: Checkout kcenon perf harness
         if: github.repository != 'kcenon/common_system'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: kcenon/common_system
           ref: main
@@ -327,7 +327,7 @@ jobs:
 
       - name: Upload benchmark artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: perf-results-${{ github.run_id }}
           path: perf-results

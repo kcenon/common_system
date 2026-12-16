@@ -3,47 +3,47 @@
   "status": "accepted",
   "profile": "ubuntu-24.04-gcc13",
   "repositories": {
-    "common_system": "6ff5f41f591473a9222a6ac5d0a174f888823e9f",
-    "thread_system": "f00f4b747c8c8a705048c84d3ba0be9630424931",
-    "container_system": "04c659ef26322c45d15fcb638aff805fae00ebea",
-    "logger_system": "3d97c7839ba3eb4315f83493067a695f873b84ef",
-    "network_system": "a0dd33d0e8812590c6324c1d0f1565baac9f087f",
-    "monitoring_system": "46ac9f47c730007e11df9aa025b7e71b6b910ddd",
-    "database_system": "7d2fa0cf90b98bbb399437bfedb4c232ffaa49f3",
-    "pacs_system": "a8806bdd1735edac4fcfcf0c9f895bf9ab5acfc5"
+    "common_system": "03ebd140467149d312418e6a71ca59f394ac1b93",
+    "thread_system": "cbfba9288313e39c0188d846f328edcfded1267b",
+    "container_system": "831d2f9c7955ef7cbdab71d48f057274bb984d27",
+    "logger_system": "9e0d8bc509d4f31e17b6f9a1e3f3578fd9100416",
+    "network_system": "eec0954a25453cda6f5f2cf47b0d398aa0a5ba96",
+    "monitoring_system": "31dd204000eb3410f822380bfa162a48699579f0",
+    "database_system": "c956ec845880483cfb10f03049a1f341d3b3a49b",
+    "pacs_system": "194999c597b0d6c9588f5a8906b4dce02e5b4133"
   },
-  "registry_sha": "40632164c62b2256579a27eda228c48b057cbee9",
+  "registry_sha": "d7581bc0caa5e7a515f78afff7e9cc2ad19ce9cd",
   "validation": {
     "schema_version": 1,
     "profile": "ubuntu-24.04-gcc13",
     "repositories": {
-      "common_system": "6ff5f41f591473a9222a6ac5d0a174f888823e9f",
-      "thread_system": "f00f4b747c8c8a705048c84d3ba0be9630424931",
-      "container_system": "04c659ef26322c45d15fcb638aff805fae00ebea",
-      "logger_system": "3d97c7839ba3eb4315f83493067a695f873b84ef",
-      "network_system": "a0dd33d0e8812590c6324c1d0f1565baac9f087f",
-      "monitoring_system": "46ac9f47c730007e11df9aa025b7e71b6b910ddd",
-      "database_system": "7d2fa0cf90b98bbb399437bfedb4c232ffaa49f3",
-      "pacs_system": "a8806bdd1735edac4fcfcf0c9f895bf9ab5acfc5"
+      "common_system": "03ebd140467149d312418e6a71ca59f394ac1b93",
+      "thread_system": "cbfba9288313e39c0188d846f328edcfded1267b",
+      "container_system": "831d2f9c7955ef7cbdab71d48f057274bb984d27",
+      "logger_system": "9e0d8bc509d4f31e17b6f9a1e3f3578fd9100416",
+      "network_system": "eec0954a25453cda6f5f2cf47b0d398aa0a5ba96",
+      "monitoring_system": "31dd204000eb3410f822380bfa162a48699579f0",
+      "database_system": "c956ec845880483cfb10f03049a1f341d3b3a49b",
+      "pacs_system": "194999c597b0d6c9588f5a8906b4dce02e5b4133"
     },
-    "registry_sha": "40632164c62b2256579a27eda228c48b057cbee9",
+    "registry_sha": "d7581bc0caa5e7a515f78afff7e9cc2ad19ce9cd",
     "toolchain": {
-      "compiler": "g++-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+      "compiler": "g++-13 (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
       "cmake": "cmake version 3.31.6\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).",
       "ninja": "1.13.2",
-      "platform": "Linux-6.17.0-1022-azure-x86_64-with-glibc2.39",
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
       "asio": {
         "version": "1.30.2",
         "sha": "12e0ce9e0500bf0f247dbd1ae894272656456079",
         "source": "https://github.com/chriskohlhoff/asio"
       }
     },
-    "run_url": "https://github.com/kcenon/common_system/actions/runs/37237034780",
-    "orchestrator_sha": "33728eb0a68ecf857ab786a16edc545a914b6880",
+    "run_url": "https://github.com/kcenon/common_system/actions/runs/49760693831",
+    "orchestrator_sha": "03ebd140467149d312418e6a71ca59f394ac1b93",
     "exploratory": false,
     "results": {
       "common_system": {
-        "sha": "6ff5f41f591473a9222a6ac5d0a174f888823e9f",
+        "sha": "03ebd140467149d312418e6a71ca59f394ac1b93",
         "worktree_changes": false,
         "checks": {
           "conformance": 0,
@@ -55,7 +55,7 @@
         "dependencies": {}
       },
       "thread_system": {
-        "sha": "f00f4b747c8c8a705048c84d3ba0be9630424931",
+        "sha": "cbfba9288313e39c0188d846f328edcfded1267b",
         "worktree_changes": false,
         "checks": {
           "conformance": 0,
@@ -65,11 +65,11 @@
           "consumer": 0
         },
         "dependencies": {
-          "common_system": "6ff5f41f591473a9222a6ac5d0a174f888823e9f"
+          "common_system": "03ebd140467149d312418e6a71ca59f394ac1b93"
         }
       },
       "container_system": {
-        "sha": "04c659ef26322c45d15fcb638aff805fae00ebea",
+        "sha": "831d2f9c7955ef7cbdab71d48f057274bb984d27",
         "worktree_changes": false,
         "checks": {
           "conformance": 0,
@@ -79,11 +79,11 @@
           "consumer": 0
         },
         "dependencies": {
-          "common_system": "6ff5f41f591473a9222a6ac5d0a174f888823e9f"
+          "common_system": "03ebd140467149d312418e6a71ca59f394ac1b93"
         }
       },
       "logger_system": {
-        "sha": "3d97c7839ba3eb4315f83493067a695f873b84ef",
+        "sha": "9e0d8bc509d4f31e17b6f9a1e3f3578fd9100416",
         "worktree_changes": false,
         "checks": {
           "conformance": 0,
@@ -93,12 +93,12 @@
           "consumer": 0
         },
         "dependencies": {
-          "common_system": "6ff5f41f591473a9222a6ac5d0a174f888823e9f",
-          "thread_system": "f00f4b747c8c8a705048c84d3ba0be9630424931"
+          "common_system": "03ebd140467149d312418e6a71ca59f394ac1b93",
+          "thread_system": "cbfba9288313e39c0188d846f328edcfded1267b"
         }
       },
       "network_system": {
-        "sha": "a0dd33d0e8812590c6324c1d0f1565baac9f087f",
+        "sha": "eec0954a25453cda6f5f2cf47b0d398aa0a5ba96",
         "worktree_changes": false,
         "checks": {
           "conformance": 0,
@@ -108,13 +108,13 @@
           "consumer": 0
         },
         "dependencies": {
-          "common_system": "6ff5f41f591473a9222a6ac5d0a174f888823e9f",
-          "thread_system": "f00f4b747c8c8a705048c84d3ba0be9630424931",
-          "container_system": "04c659ef26322c45d15fcb638aff805fae00ebea"
+          "common_system": "03ebd140467149d312418e6a71ca59f394ac1b93",
+          "thread_system": "cbfba9288313e39c0188d846f328edcfded1267b",
+          "container_system": "831d2f9c7955ef7cbdab71d48f057274bb984d27"
         }
       },
       "monitoring_system": {
-        "sha": "46ac9f47c730007e11df9aa025b7e71b6b910ddd",
+        "sha": "31dd204000eb3410f822380bfa162a48699579f0",
         "worktree_changes": false,
         "checks": {
           "conformance": 0,
@@ -124,12 +124,12 @@
           "consumer": 0
         },
         "dependencies": {
-          "common_system": "6ff5f41f591473a9222a6ac5d0a174f888823e9f",
-          "thread_system": "f00f4b747c8c8a705048c84d3ba0be9630424931"
+          "common_system": "03ebd140467149d312418e6a71ca59f394ac1b93",
+          "thread_system": "cbfba9288313e39c0188d846f328edcfded1267b"
         }
       },
       "database_system": {
-        "sha": "7d2fa0cf90b98bbb399437bfedb4c232ffaa49f3",
+        "sha": "c956ec845880483cfb10f03049a1f341d3b3a49b",
         "worktree_changes": false,
         "checks": {
           "conformance": 0,
@@ -139,14 +139,14 @@
           "consumer": 0
         },
         "dependencies": {
-          "common_system": "6ff5f41f591473a9222a6ac5d0a174f888823e9f",
-          "thread_system": "f00f4b747c8c8a705048c84d3ba0be9630424931",
-          "container_system": "04c659ef26322c45d15fcb638aff805fae00ebea",
-          "monitoring_system": "46ac9f47c730007e11df9aa025b7e71b6b910ddd"
+          "common_system": "03ebd140467149d312418e6a71ca59f394ac1b93",
+          "thread_system": "cbfba9288313e39c0188d846f328edcfded1267b",
+          "container_system": "831d2f9c7955ef7cbdab71d48f057274bb984d27",
+          "monitoring_system": "31dd204000eb3410f822380bfa162a48699579f0"
         }
       },
       "pacs_system": {
-        "sha": "a8806bdd1735edac4fcfcf0c9f895bf9ab5acfc5",
+        "sha": "194999c597b0d6c9588f5a8906b4dce02e5b4133",
         "worktree_changes": false,
         "checks": {
           "conformance": 0,
@@ -156,13 +156,13 @@
           "consumer": 0
         },
         "dependencies": {
-          "common_system": "6ff5f41f591473a9222a6ac5d0a174f888823e9f",
-          "thread_system": "f00f4b747c8c8a705048c84d3ba0be9630424931",
-          "container_system": "04c659ef26322c45d15fcb638aff805fae00ebea",
-          "logger_system": "3d97c7839ba3eb4315f83493067a695f873b84ef",
-          "network_system": "a0dd33d0e8812590c6324c1d0f1565baac9f087f",
-          "monitoring_system": "46ac9f47c730007e11df9aa025b7e71b6b910ddd",
-          "database_system": "7d2fa0cf90b98bbb399437bfedb4c232ffaa49f3"
+          "common_system": "03ebd140467149d312418e6a71ca59f394ac1b93",
+          "thread_system": "cbfba9288313e39c0188d846f328edcfded1267b",
+          "container_system": "831d2f9c7955ef7cbdab71d48f057274bb984d27",
+          "logger_system": "9e0d8bc509d4f31e17b6f9a1e3f3578fd9100416",
+          "network_system": "eec0954a25453cda6f5f2cf47b0d398aa0a5ba96",
+          "monitoring_system": "31dd204000eb3410f822380bfa162a48699579f0",
+          "database_system": "c956ec845880483cfb10f03049a1f341d3b3a49b"
         }
       }
     }

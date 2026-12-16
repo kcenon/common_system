@@ -3,7 +3,7 @@
 Single source of truth for the **14-repository kcenon C++20 ecosystem** — tier hierarchy, dependency graph, lifecycle status, documentation links, and `kcenon/vcpkg-registry` baseline.
 
 > **Maintained in:** `common_system` (Tier 0, ecosystem foundation)  
-> **Last verified:** 2026-12-14 against repository `CMakeLists.txt`, `vcpkg.json`, GitHub releases/tags, and `kcenon/vcpkg-registry` (`6ad6c4bb7d`).
+> **Last verified:** 2026-12-16 against repository `CMakeLists.txt`, `vcpkg.json`, GitHub releases/tags, and `kcenon/vcpkg-registry` (`d7581bc0ca`).
 
 ## Tier Hierarchy & System Map
 
@@ -146,18 +146,18 @@ The Core 8 C++20 libraries are packaged through [`kcenon/vcpkg-registry`](https:
 
 ### Version matrix
 
-| Tier | Repository | Source Version (`main`) | Latest Git Tag | `vcpkg-registry` Port (`6ad6c4bb7d`) | Required Ecosystem Deps (Source) |
+| Tier | Repository | Source Version (`main`) | Latest Git Tag | `vcpkg-registry` Port (`d7581bc0ca`) | Required Ecosystem Deps (Source) |
 |------|------------|-------------------------|----------------|--------------------------------------|----------------------------------|
 | 0 | `common_system` | `1.0.0` *(untagged)* | `v0.2.0` | `kcenon-common-system` `0.2.0#3` | — |
 | 1 | `thread_system` | `1.0.0` | `v1.0.0` | `kcenon-thread-system` `0.3.2#3` | `common_system` |
 | 1 | `container_system` | `1.0.0` | `v1.0.0` | `kcenon-container-system` `1.0.0#1` | `common_system` |
 | 2 | `logger_system` | `1.0.0` *(untagged)* | `v0.1.3` | `kcenon-logger-system` `0.1.3#10` | `common_system` |
 | 3 | `monitoring_system` | `1.0.0` *(untagged)* | `v0.1.0` | `kcenon-monitoring-system` `0.1.0#8` | `common_system`, `thread_system` |
-| 3 | `database_system` | `1.0.0` *(2.0.0 planned)* | `v1.0.0` | `kcenon-database-system` `0.1.1#4` | `common_system` |
+| 3 | `database_system` | `2.0.0` *(untagged)* | `v1.0.0` | `kcenon-database-system` `0.1.1#4` | `common_system` |
 | 4 | `network_system` | `1.0.0` *(untagged, Zero-Asio)* | `v0.1.1` | `kcenon-network-system` `0.1.1#10` | `common_system`, `thread_system` |
 | 5 | `messaging_system` | `1.0.0` *(untagged)* | *(none)* | *(not published)* | `common_system`, `thread_system`, `container_system` |
 | 5 | `file_trans_system` | `0.2.0.0` *(untagged)* | *(none)* | *(not published)* | `common_system`, `thread_system`, `container_system`, `network_system` |
-| 5 | `pacs_system` | `0.1.0` | `v0.1.0` | `kcenon-pacs-system` `0.1.0#11` | `common_system`, `thread_system`, `container_system`, `logger_system`, `network_system` |
+| 5 | `pacs_system` | `0.1.0` | `v0.1.0` | `kcenon-pacs-system` `0.1.0#12` | `common_system`, `thread_system`, `container_system`, `logger_system`, `network_system` |
 | 6 | `pacs_bridge` | `0.2.0.0` *(untagged)* | *(none)* | *(not published)* | Standalone default; integrated: Core + `messaging_system` + `pacs_system` |
 | 6 | `dicom_viewer` | `0.3.0` *(untagged)* | *(none)* | *(not published)* | `pacs_system` *(and transitive Core stack)* |
 | Infra | `dcmtk-docker` | `0.3.0` | `v0.3.0` | *(Docker image)* | — |
@@ -166,7 +166,7 @@ The Core 8 C++20 libraries are packaged through [`kcenon/vcpkg-registry`](https:
 
 ### Baseline SHA
 
-Pin the registry to commit [`6ad6c4bb7d`](https://github.com/kcenon/vcpkg-registry/commit/6ad6c4bb7dcd0007036c9569ad92c80f82b161c5) (2026-10-05) for the published Core 8 port versions above. Newer SHAs may bump port versions — audit the delta before advancing.
+Pin the registry to commit [`d7581bc0ca`](https://github.com/kcenon/vcpkg-registry/commit/d7581bc0caa5e7a515f78afff7e9cc2ad19ce9cd) (2026-12-16) for the published Core 8 port versions above. Newer SHAs may bump port versions — audit the delta before advancing.
 
 ### Reproducing the ecosystem baseline
 
@@ -183,7 +183,7 @@ Add the registry and pin it in your `vcpkg-configuration.json`:
     {
       "kind": "git",
       "repository": "https://github.com/kcenon/vcpkg-registry",
-      "baseline": "6ad6c4bb7dcd0007036c9569ad92c80f82b161c5",
+      "baseline": "d7581bc0caa5e7a515f78afff7e9cc2ad19ce9cd",
       "packages": [
         "kcenon-*"
       ]
