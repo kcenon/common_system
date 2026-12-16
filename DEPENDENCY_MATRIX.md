@@ -130,16 +130,16 @@ Infra:  vcpkg-registry          -> public vcpkg custom registry hosting Core 8 p
 
 | System | Baseline Hash | Registry |
 |--------|-------------|----------|
-| common_system | `c4af3593e1f1aa9e14a560a09e45ea2cb0dfd74d` | builtin |
-| thread_system | `50c0cb48a0cf2f6fc5c7b2c0d2bafbe26d0a7ca2` | git (microsoft/vcpkg) |
-| logger_system | `c4af3593e1f1aa9e14a560a09e45ea2cb0dfd74d` | builtin |
-| container_system | `c4af3593e1f1aa9e14a560a09e45ea2cb0dfd74d` | builtin |
-| monitoring_system | `c4af3593e1f1aa9e14a560a09e45ea2cb0dfd74d` | builtin |
-| database_system | `c4af3593e1f1aa9e14a560a09e45ea2cb0dfd74d` | builtin |
-| network_system | `c4af3593e1f1aa9e14a560a09e45ea2cb0dfd74d` | builtin |
+| common_system | `d90a9b159c08169f39adcd1b0f1ac0ca12c4b96c` | builtin |
+| thread_system | `d90a9b159c08169f39adcd1b0f1ac0ca12c4b96c` | builtin |
+| logger_system | `d90a9b159c08169f39adcd1b0f1ac0ca12c4b96c` | builtin |
+| container_system | `d90a9b159c08169f39adcd1b0f1ac0ca12c4b96c` | builtin |
+| monitoring_system | `d90a9b159c08169f39adcd1b0f1ac0ca12c4b96c` | builtin |
+| database_system | `d90a9b159c08169f39adcd1b0f1ac0ca12c4b96c` | builtin |
+| network_system | `d90a9b159c08169f39adcd1b0f1ac0ca12c4b96c` | builtin |
+| pacs_system | `33f8517b96502c15c69b22512bbd7797195f24fc` | builtin |
 
-> **Note**: thread_system uses a different baseline and registry type. Consider aligning
-> to the shared builtin baseline for consistency.
+> **Note**: Core 7 systems share the `d90a9b15...` builtin baseline, while `pacs_system` uses `33f8517b...` for newer OpenJPH port support.
 
 ## License Compatibility Summary
 
@@ -162,25 +162,25 @@ All dependencies are compatible with the project's BSD-3-Clause license.
 Pinned versions of internal ecosystem libraries used by downstream consumers.
 All references must use tagged versions — never `main` branch. See [VERSIONING.md](./VERSIONING.md).
 
-| Library | Status | Source (`main`) | Latest Release Tag | `vcpkg-registry` (`6ad6c4bb7d`) |
+| Library | Status | Source (`main`) | Latest Release Tag | `vcpkg-registry` (`d7581bc0ca`) |
 |---------|--------|-----------------|--------------------|---------------------------------|
 | common_system | `active` | `1.0.0` *(untagged)* | `v0.2.0` | `0.2.0#3` |
 | thread_system | `active` | `1.0.0` | `v1.0.0` | `0.3.2#3` |
 | container_system | `active` | `1.0.0` | `v1.0.0` | `1.0.0#1` |
 | logger_system | `active` | `1.0.0` *(untagged)* | `v0.1.3` | `0.1.3#10` |
 | monitoring_system | `active` | `1.0.0` *(untagged)* | `v0.1.0` | `0.1.0#8` |
-| database_system | `active` | `1.0.0` *(2.0.0 planned)* | `v1.0.0` | `0.1.1#4` |
+| database_system | `active` | `2.0.0` *(untagged)* | `v1.0.0` | `0.1.1#4` |
 | network_system | `active` | `1.0.0` *(untagged, Zero-Asio)* | `v0.1.1` | `0.1.1#10` |
 | messaging_system | `experimental` | `1.0.0` *(untagged)* | *(none)* | *(not published)* |
 | file_trans_system | `active` | `0.2.0.0` *(untagged)* | *(none)* | *(not published)* |
-| pacs_system | `active` | `0.1.0` | `v0.1.0` | `0.1.0#11` |
+| pacs_system | `active` | `0.1.0` | `v0.1.0` | `0.1.0#12` |
 | pacs_bridge | `active` | `0.2.0.0` *(untagged)* | *(none)* | *(not published)* |
 | dicom_viewer | `active` | `0.3.0` *(untagged)* | *(none)* | *(not published)* |
 | dcmtk-docker | `active` | `0.3.0` | `v0.3.0` | *(Docker image)* |
 
 > Update this table after each tagged release per [VERSIONING.md § Ecosystem Compatibility Matrix](./VERSIONING.md) and [docs/ECOSYSTEM_OVERVIEW.md](./docs/ECOSYSTEM_OVERVIEW.md).
 > Tracking issue: [#401](https://github.com/kcenon/common_system/issues/401)
-> Verified against GitHub releases/tags and `kcenon/vcpkg-registry` (`6ad6c4bb7d`) on 2026-12-14.
+> Verified against GitHub releases/tags and `kcenon/vcpkg-registry` (`d7581bc0ca`) on 2026-12-16.
 
 ## Maintenance
 
