@@ -37,7 +37,13 @@ CONSUMERS = {
     "thread_system": "kcenon::thread::thread_pool pool; if (pool.enqueue(std::make_unique<kcenon::thread::thread_worker>()).is_err()) return 1; if (pool.start().is_err()) return 1; return pool.stop().is_ok() ? 0 : 1;",
     "container_system": "kcenon::container::value_container container; container.set(\"answer\", 42); return container.get<int>(\"answer\").value() == 42 ? 0 : 1;",
     "logger_system": "kcenon::logger::logger logger(false); return 0;",
-    "network_system": "kcenon::network::facade::tcp_facade facade; return facade.create_client({}).is_err() ? 0 : 1;",
+    "network_system": (
+        "\n#if __has_include(<kcenon/network/transport_security.h>)\n"
+        "  kcenon::network::facade::tcp_facade facade; auto res = facade.create_client({}); return (res.is_ok() && res.value() != nullptr) ? 0 : 1;\n"
+        "#else\n"
+        "  kcenon::network::facade::tcp_facade facade; return facade.create_client({}).is_err() ? 0 : 1;\n"
+        "#endif\n"
+    ),
     "monitoring_system": "kcenon::monitoring::performance_monitor monitor; return monitor.get_name().empty() ? 1 : 0;",
     # Accepted historical releases use ::database; reconciled sources use
     # kcenon::database. Unqualified lookup after this directive supports both
@@ -60,7 +66,9 @@ OPTIONS = {
     "network_system": {"BUILD_TESTS": False, "BUILD_SAMPLES": False, "BUILD_EXAMPLES": False,
                        "NETWORK_BUILD_INTEGRATION_TESTS": False, "NETWORK_BUILD_BENCHMARKS": False,
                        "KCENON_WITH_COMMON_SYSTEM": True, "KCENON_WITH_THREAD_SYSTEM": True,
-                       "KCENON_WITH_CONTAINER_SYSTEM": True, "KCENON_WITH_LOGGER_SYSTEM": False},
+                       "KCENON_WITH_CONTAINER_SYSTEM": True, "KCENON_WITH_LOGGER_SYSTEM": False,
+                       "KCENON_NETWORK_ENABLE_TLS": False, "KCENON_NETWORK_BUILD_TESTS": False,
+                       "KCENON_NETWORK_BUILD_EXAMPLES": False, "KCENON_NETWORK_STRICT_DEPS": True},
     "monitoring_system": {"MONITORING_BUILD_TESTS": False, "MONITORING_BUILD_EXAMPLES": False,
                           "MONITORING_BUILD_INTEGRATION_TESTS": False, "MONITORING_BUILD_BENCHMARKS": False,
                           "KCENON_WITH_COMMON_SYSTEM": True, "KCENON_WITH_THREAD_SYSTEM": True,
