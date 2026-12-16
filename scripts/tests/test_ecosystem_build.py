@@ -23,6 +23,9 @@ class EcosystemBuildTests(unittest.TestCase):
         self.assertTrue(build.OPTIONS["database_system"]["USE_SQLITE"])
         self.assertFalse(build.OPTIONS["network_system"]["BUILD_SAMPLES"])
         self.assertFalse(build.OPTIONS["network_system"]["BUILD_EXAMPLES"])
+        self.assertFalse(build.OPTIONS["network_system"]["KCENON_NETWORK_ENABLE_TLS"])
+        self.assertFalse(build.OPTIONS["network_system"]["KCENON_NETWORK_BUILD_TESTS"])
+        self.assertTrue(build.OPTIONS["network_system"]["KCENON_NETWORK_STRICT_DEPS"])
         self.assertEqual(build.TARGETS["pacs_system"], "pacs_system::storage")
 
     @unittest.skipUnless(shutil.which("c++"), "C++ compiler is required")
