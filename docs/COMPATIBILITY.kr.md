@@ -300,4 +300,4 @@ void verify_compatibility() {
 
 ## 라이선스
 
-이 문서는 KCENON 에코시스템의 일부이며 BSD 3-Clause 라이선스에 따라 라이선스가 부여됩니다.
+이 문서는 KCENON 에코시스템의 일부이며 Apache-2.0 WITH LLVM-exception 라이선스에 따라 라이선스가 부여됩니다.

@@ -172,7 +172,7 @@ common_system/
 │   └── clean.bat              # Windows 정리 스크립트
 │
 ├── CMakeLists.txt              # 루트 CMake 설정
-├── LICENSE                     # BSD 3-Clause 라이선스
+├── LICENSE                     # Apache-2.0 WITH LLVM-exception 라이선스
 ├── README.md                   # 메인 프로젝트 README
 ├── README.kr.md                # 한국어 README
 ├── CONTRIBUTING.md             # 기여 가이드라인

@@ -181,4 +181,4 @@ int main(int argc, char** argv) {
 
 **Version**: 1.0.0
 **Last Updated**: 2026-02-08
-**License**: BSD 3-Clause (see LICENSE file)
+**License**: Apache-2.0 WITH LLVM-exception (see LICENSE file)

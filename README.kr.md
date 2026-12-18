@@ -227,4 +227,4 @@ sanitizer로 테스트를 실행합니다. [워크플로 정의](.github/workflo
 
 ## 라이선스
 
-Common System은 [BSD 3-Clause 라이선스](LICENSE)를 사용합니다.
+Common System은 [Apache-2.0 WITH LLVM-exception 라이선스](LICENSE)를 사용합니다.
