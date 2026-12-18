@@ -4,7 +4,7 @@
   "port-version": 8,
   "description": "Advanced C++20 Container System with Thread-Safe Operations and Messaging Integration",
   "homepage": "https://github.com/kcenon/container_system",
-  "license": "BSD-3-Clause",
+  "license": "Apache-2.0 WITH LLVM-exception",
   "supports": "!(uwp | xbox)",
   "dependencies": [
     "kcenon-common-system",

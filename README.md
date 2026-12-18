@@ -229,4 +229,4 @@ see [VERSIONING.md](VERSIONING.md).
 
 ## License
 
-Common System uses the [BSD 3-Clause License](LICENSE).
+Common System uses the [Apache-2.0 WITH LLVM-exception](LICENSE).
