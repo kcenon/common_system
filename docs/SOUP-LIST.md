@@ -20,8 +20,8 @@ category: "PROJ"
 
 ## Ecosystem Overview
 
-All kcenon projects are licensed under **BSD-3-Clause**. Third-party dependencies
-must be license-compatible with BSD-3-Clause.
+All kcenon projects are licensed under **Apache-2.0 WITH LLVM-exception**. Third-party dependencies
+must be license-compatible with Apache-2.0 WITH LLVM-exception.
 
 | Project | Repository | Core SOUP | Optional SOUP |
 |---------|-----------|-----------|---------------|
@@ -53,7 +53,7 @@ unavailability.
 | Projects | network_system (ssl feature), database_system (postgresql feature), logger_system (encryption feature) |
 | Purpose | TLS/SSL encryption for secure network communication |
 | Linking | Dynamic (shared library) |
-| BSD-3 Compatible | Yes |
+| Project Compatible | Yes |
 | Risk Classification | **Critical** |
 | Anomaly Impact | Loss of encryption → data exposure; certificate validation failure → MITM attacks |
 | Notes | OpenSSL 1.1.1 reached EOL 2023-09-11. Only 3.x is supported. |
@@ -73,7 +73,7 @@ features.
 | Projects | network_system (core), database_system (core) |
 | Purpose | Asynchronous I/O, networking, timers |
 | Linking | Header-only |
-| BSD-3 Compatible | Yes |
+| Project Compatible | Yes |
 | Risk Classification | **High** |
 | Anomaly Impact | Network I/O failure → complete communication breakdown |
 | Notes | network_system pins to 1.30.2 (FetchContent fallback tag: asio-1-30-2). Boost.ASIO is NOT compatible (different include path). |
@@ -87,7 +87,7 @@ features.
 | Projects | database_system (mysql feature) |
 | Purpose | MySQL/MariaDB database connectivity (wire-compatible MySQL replacement) |
 | Linking | **Dynamic only** (LGPL compliance) |
-| BSD-3 Compatible | Yes (dynamic linking) |
+| Project Compatible | Yes (dynamic linking) |
 | Risk Classification | **High** |
 | Anomaly Impact | Database connection failure → data unavailability |
 | LGPL Policy | Must be dynamically linked. Static linking requires providing object files for re-linking. See database_system LICENSE-THIRD-PARTY. |
@@ -102,7 +102,7 @@ features.
 | Projects | database_system (postgresql feature) |
 | Purpose | PostgreSQL database connectivity |
 | Linking | Dynamic |
-| BSD-3 Compatible | Yes |
+| Project Compatible | Yes |
 | Risk Classification | **High** |
 | Anomaly Impact | Database connection failure → data unavailability |
 
@@ -116,7 +116,7 @@ features.
 | Projects | database_system (mongodb feature) |
 | Purpose | MongoDB database connectivity |
 | Linking | Dynamic |
-| BSD-3 Compatible | Yes |
+| Project Compatible | Yes |
 | Risk Classification | **High** |
 | Anomaly Impact | Database connection failure → data unavailability |
 | Notes | Pulls in libbson 1.26.2 and mongo-c-driver 1.26.2 transitively. mongo-c-driver further depends on zlib and OpenSSL on non-Windows/non-Apple builds. |
@@ -131,7 +131,7 @@ features.
 | Projects | container_system (grpc module), logger_system (otlp feature), monitoring_system (grpc feature), network_system (network-grpc / official gRPC mode) |
 | Purpose | High-performance RPC framework for container RPC, telemetry export, and monitoring |
 | Linking | Dynamic |
-| BSD-3 Compatible | Yes |
+| Project Compatible | Yes |
 | Risk Classification | **High** |
 | Anomaly Impact | Telemetry/monitoring data loss; observability degradation |
 | Notes | Pulls in protobuf, OpenSSL, and zlib directly plus abseil 20240116.1, c-ares 1.28.1, re2 2024-04-01, and upb 2022-06-21 transitively from the pinned vcpkg baseline. |
@@ -151,7 +151,7 @@ core operations.
 | Projects | network_system (core) |
 | Purpose | HTTP compression support |
 | Linking | Dynamic |
-| BSD-3 Compatible | Yes |
+| Project Compatible | Yes |
 | Risk Classification | **Medium** |
 | Anomaly Impact | Compression failure → degraded network performance |
 
@@ -165,7 +165,7 @@ core operations.
 | Projects | container_system (grpc module), logger_system (otlp feature), monitoring_system (grpc feature), network_system (network-grpc / official gRPC mode) |
 | Purpose | Serialization format for container RPC, gRPC, and telemetry |
 | Linking | Dynamic |
-| BSD-3 Compatible | Yes |
+| Project Compatible | Yes |
 | Risk Classification | **Medium** |
 | Anomaly Impact | Serialization failure → telemetry data loss |
 
@@ -179,7 +179,7 @@ core operations.
 | Projects | database_system (sqlite feature) |
 | Purpose | Embedded SQL database |
 | Linking | Static or dynamic |
-| BSD-3 Compatible | Yes |
+| Project Compatible | Yes |
 | Risk Classification | **Medium** |
 | Anomaly Impact | Database corruption → local data loss |
 
@@ -193,7 +193,7 @@ core operations.
 | Projects | database_system (redis feature) |
 | Purpose | Redis client library |
 | Linking | Dynamic |
-| BSD-3 Compatible | Yes |
+| Project Compatible | Yes |
 | Risk Classification | **Medium** |
 | Anomaly Impact | Cache connection failure → performance degradation |
 
@@ -207,7 +207,7 @@ core operations.
 | Projects | logger_system (otlp feature) |
 | Purpose | Distributed tracing and metrics export via OTLP |
 | Linking | Dynamic |
-| BSD-3 Compatible | Yes |
+| Project Compatible | Yes |
 | Risk Classification | **Medium** |
 | Anomaly Impact | Observability data loss; no impact on core functionality |
 | Notes | Base port depends on abseil 20240116.1 and nlohmann-json 3.11.3. The logger_system otlp-http feature also pulls in curl 8.7.1, while otlp-grpc reuses the gRPC dependency chain documented above. |
@@ -219,7 +219,7 @@ they are pulled in through pinned third-party ports at the shared vcpkg baseline
 `c4af3593e1f1aa9e14a560a09e45ea2cb0dfd74d`. Direct SOUP entries already cataloged
 above (for example `protobuf`, `openssl`, and `zlib`) are not duplicated here.
 
-| Dependency | Resolved Version | SPDX License | Transitive Source | Projects | Purpose | BSD-3 Compatible |
+| Dependency | Resolved Version | SPDX License | Transitive Source | Projects | Purpose | Project Compatible |
 |------------|------------------|--------------|-------------------|----------|---------|------------------|
 | abseil | 20240116.1 | Apache-2.0 | gRPC 1.51.1; opentelemetry-cpp 1.14.2 | container_system, logger_system, monitoring_system, network_system | Common utility layer used by gRPC and OpenTelemetry C++ | Yes |
 | c-ares | 1.28.1 | MIT-CMU | gRPC 1.51.1 | container_system, logger_system, monitoring_system, network_system | Async DNS resolver used by gRPC | Yes |
@@ -232,9 +232,9 @@ above (for example `protobuf`, `openssl`, and `zlib`) are not duplicated here.
 
 Compatibility notes:
 
-- `curl` uses a permissive composite license expression and remains BSD-3-Clause compatible.
+- `curl` uses a permissive composite license expression and remains Apache-2.0 WITH LLVM-exception compatible.
 - `mongo-c-driver` and `libbson` use the upstream Apache-2.0 `COPYING` file in the MongoDB C driver repository.
-- `upb` resolves to BSD-2-Clause at the pinned baseline, which is permissive and BSD-3-Clause compatible.
+- `upb` resolves to BSD-2-Clause at the pinned baseline, which is permissive and Apache-2.0 WITH LLVM-exception compatible.
 
 ### Low Risk
 
@@ -250,7 +250,7 @@ Components whose failure has minimal operational impact.
 | Projects | common_system (yaml config feature, optional) |
 | Purpose | YAML configuration file parsing |
 | Linking | Static or dynamic |
-| BSD-3 Compatible | Yes |
+| Project Compatible | Yes |
 | Risk Classification | **Low** |
 | Anomaly Impact | YAML config unavailable; fallback to other config methods |
 | Notes | Optional feature, gated by `BUILD_WITH_YAML_CPP` CMake option. Detected at build time via `find_package(yaml-cpp QUIET)`. |
@@ -264,7 +264,7 @@ Components whose failure has minimal operational impact.
 | Projects | thread_system (core, non-Windows) |
 | Purpose | Character encoding conversion (wide/narrow strings) |
 | Linking | **Dynamic only** (LGPL compliance) |
-| BSD-3 Compatible | Yes (dynamic linking) |
+| Project Compatible | Yes (dynamic linking) |
 | Risk Classification | **Low** |
 | Anomaly Impact | Encoding fallback → limited character conversion |
 | LGPL Policy | Must be dynamically linked. macOS provides as system framework (always dynamic). Linux glibc includes iconv natively. Windows excluded (`"platform": "!windows"`). See thread_system LICENSE-THIRD-PARTY. |
@@ -279,7 +279,7 @@ Components whose failure has minimal operational impact.
 | Projects | thread_system (logging feature), database_system (logging feature), logger_system (benchmarks feature) |
 | Purpose | Fast C++ logging library (optional, for benchmarks/development) |
 | Linking | Header-only or shared |
-| BSD-3 Compatible | Yes |
+| Project Compatible | Yes |
 | Risk Classification | **Low** |
 | Anomaly Impact | Logging degradation; no impact on core functionality |
 
@@ -297,7 +297,7 @@ not distributed with production binaries.
 | Minimum Version | 1.14.0 (common_system) |
 | Projects | All ecosystem projects (testing feature) |
 | Purpose | Unit testing and mocking framework |
-| BSD-3 Compatible | Yes |
+| Project Compatible | Yes |
 
 #### benchmark
 
@@ -307,7 +307,7 @@ not distributed with production binaries.
 | SPDX License | Apache-2.0 |
 | Projects | All ecosystem projects except monitoring_system (testing feature) |
 | Purpose | Micro-benchmarking framework |
-| BSD-3 Compatible | Yes |
+| Project Compatible | Yes |
 
 ## LGPL Compliance Summary
 
@@ -319,15 +319,16 @@ Two SOUP items use LGPL-2.1 and require dynamic linking:
 | libmariadb | database_system | vcpkg triplet overlay forces dynamic linking. CMake build-time check + CI `ldd`/`otool -L` verification. Replaced GPL-2.0 libmysql in 2026-03. |
 
 **Policy**: LGPL-2.1 components must always be dynamically linked to preserve
-BSD-3-Clause licensing of kcenon code. Static linking would impose copyleft
+Apache-2.0 WITH LLVM-exception licensing of kcenon code. Static linking would impose copyleft
 obligations on the entire project.
 
 ## License Compatibility Matrix
 
-| License | Type | BSD-3 Compatible | Commercial Use | Patent Grant |
+| License | Type | Project Compatible | Commercial Use | Patent Grant |
 |---------|------|:----------------:|:--------------:|:------------:|
 | MIT | Permissive | Yes | Yes | No |
 | BSD-3-Clause | Permissive | Yes | Yes | No |
+| Apache-2.0 WITH LLVM-exception | Permissive | Yes | Yes | Yes |
 | BSL-1.0 | Permissive | Yes | Yes | No |
 | Zlib | Permissive | Yes | Yes | No |
 | PostgreSQL | Permissive | Yes | Yes | No |

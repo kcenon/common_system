@@ -8,7 +8,7 @@ project: "common_system"
 category: "PROJ"
 ---
 
-<!-- BSD 3-Clause License
+<!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
      Copyright (c) 2026, kcenon
      See the LICENSE file in the project root for full license information. -->
 
@@ -267,7 +267,7 @@ Result<T> try_catch(
 Use `#pragma once` followed by comments:
 
 ```cpp
-// BSD 3-Clause License
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // Copyright (c) 2026, kcenon
 // See the LICENSE file in the project root for full license information.
 
@@ -925,7 +925,7 @@ Before submitting a pull request:
 
 6. **License Header**: Ensure files have correct license header
    ```cpp
-   // BSD 3-Clause License
+   // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
    // Copyright (c) 2026, kcenon
    // See the LICENSE file in the project root for full license information.
    ```
@@ -1001,7 +1001,7 @@ Reviewers may request:
 
 ## License
 
-By submitting code to common_system, you agree that your contributions will be licensed under the BSD 3-Clause License. See LICENSE file for details.
+By submitting code to common_system, you agree that your contributions will be licensed under the Apache-2.0 WITH LLVM-exception license. See LICENSE file for details.
 
 ---
 

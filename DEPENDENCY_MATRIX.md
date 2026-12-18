@@ -78,7 +78,7 @@ How each dependency is used across the ecosystem.
 
 ## LGPL-2.1 Compliance Requirements
 
-These dependencies require **dynamic linking** to maintain BSD-3-Clause license compatibility.
+These dependencies require **dynamic linking** to maintain Apache-2.0 WITH LLVM-exception license compatibility.
 
 | Dependency | Version | System | Enforcement Mechanism |
 |-----------|---------|--------|----------------------|
@@ -143,7 +143,7 @@ Infra:  vcpkg-registry          -> public vcpkg custom registry hosting Core 8 p
 
 ## License Compatibility Summary
 
-All dependencies are compatible with the project's BSD-3-Clause license.
+All dependencies are compatible with the project's Apache-2.0 WITH LLVM-exception license.
 
 | License | Dependencies | Compatible | Notes |
 |---------|-------------|:----------:|-------|

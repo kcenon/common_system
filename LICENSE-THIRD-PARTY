@@ -14,7 +14,7 @@ common_system has no core third-party dependencies. Testing dependencies
 ## Ecosystem-Wide Third-Party Licenses
 
 The following licenses apply to SOUP components used across the kcenon
-ecosystem. All are compatible with the project's BSD-3-Clause license.
+ecosystem. All are compatible with the project's Apache-2.0 WITH LLVM-exception license.
 
 ### MIT License
 
@@ -188,7 +188,7 @@ The GNU Lesser General Public License v2.1 is available at:
 https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
 
 **IMPORTANT**: LGPL-2.1 components must be dynamically linked to maintain
-BSD-3-Clause licensing of kcenon code. Static linking would impose copyleft
+Apache-2.0 WITH LLVM-exception licensing of kcenon code. Static linking would impose copyleft
 obligations.
 
 Compliance measures:
@@ -239,12 +239,12 @@ the shared vcpkg baseline `c4af3593e1f1aa9e14a560a09e45ea2cb0dfd74d`.
 | mongo-c-driver | 1.26.2 | Apache-2.0 | database_system |
 | libbson | 1.26.2 | Apache-2.0 | database_system |
 
-All transitive dependencies use licenses compatible with BSD-3-Clause.
+All transitive dependencies use licenses compatible with Apache-2.0 WITH LLVM-exception.
 For detailed risk classification, see `docs/SOUP-LIST.md`.
 
 ## All Dependencies (Summary)
 
-| Dependency | License | Type | BSD-3 Compatible | LGPL Dynamic |
+| Dependency | License | Type | Project Compatible | LGPL Dynamic |
 |------------|---------|------|:----------------:|:------------:|
 | fmt | MIT | Core | Yes | - |
 | ASIO | BSL-1.0 | Core | Yes | - |

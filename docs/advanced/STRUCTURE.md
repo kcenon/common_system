@@ -100,7 +100,7 @@ common_system/
 ├── 📄 STRUCTURE.md                    # Structure documentation (this file)
 ├── 📄 INTEGRATION.md                  # Integration guide
 ├── 📄 CHANGELOG.md                    # Version history
-├── 📄 LICENSE                         # BSD 3-Clause License
+├── 📄 LICENSE                         # Apache-2.0 WITH LLVM-exception
 └── 📄 .clang-format                   # Code formatting rules
 ```
 

@@ -8,7 +8,7 @@ project: "common_system"
 category: "PROJ"
 ---
 
-<!-- BSD 3-Clause License
+<!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
      Copyright (c) 2026, kcenon
      See the LICENSE file in the project root for full license information. -->
 
