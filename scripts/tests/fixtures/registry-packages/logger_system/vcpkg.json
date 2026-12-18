@@ -4,7 +4,7 @@
   "port-version": 10,
   "description": "High-performance C++20 async logging framework with 4.34M msg/sec throughput, 148ns latency, and modular architecture",
   "homepage": "https://github.com/kcenon/logger_system",
-  "license": "BSD-3-Clause",
+  "license": "Apache-2.0 WITH LLVM-exception",
   "supports": "!(uwp | xbox)",
   "dependencies": [
     "kcenon-common-system",

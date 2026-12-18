@@ -300,4 +300,4 @@ If you encounter compatibility issues:
 
 ## License
 
-This document is part of the KCENON ecosystem and is licensed under the BSD 3-Clause License.
+This document is part of the KCENON ecosystem and is licensed under the Apache-2.0 WITH LLVM-exception license.

@@ -189,7 +189,7 @@ common_system/
 │   └── clean.bat              # Windows clean script
 │
 ├── CMakeLists.txt              # Root CMake configuration
-├── LICENSE                     # BSD 3-Clause License
+├── LICENSE                     # Apache-2.0 WITH LLVM-exception
 ├── README.md                   # Main project README
 ├── README.kr.md                # Korean README
 ├── CONTRIBUTING.md             # Contribution guidelines
