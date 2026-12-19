@@ -112,17 +112,20 @@ struct error_info {
     error_info() : code(0) {}
 
     /** @brief Construct with message only. */
-    error_info(const std::string& msg)
-        : code(-1), message(msg), module("") {}
+    error_info(std::string msg)
+        : code(-1), message(std::move(msg)), module("") {}
 
     /** @brief Construct with code, message and optional module. */
-    error_info(int c, const std::string& msg, const std::string& mod = "")
-        : code(c), message(msg), module(mod) {}
+    error_info(int c, std::string msg, std::string mod = "")
+        : code(c), message(std::move(msg)), module(std::move(mod)) {}
 
     /** @brief Construct with code, message, module and details. */
-    error_info(int c, const std::string& msg, const std::string& mod,
-               const std::string& det)
-        : code(c), message(msg), module(mod), details(det) {}
+    error_info(int c, std::string msg, std::string mod,
+               std::string det)
+        : code(c),
+          message(std::move(msg)),
+          module(std::move(mod)),
+          details(std::move(det)) {}
 
     /**
      * @brief Construct from strongly-typed enum error codes.
@@ -168,21 +171,114 @@ public:
     using error_type = error_info;
 
 private:
-    std::optional<T> value_;
-    std::optional<error_info> error_;
+    struct error_tag {};
+
+    struct error_box {
+        error_info* ptr{nullptr};
+
+        error_box() = default;
+        explicit error_box(const error_info& err) : ptr(new error_info(err)) {}
+        explicit error_box(error_info&& err) : ptr(new error_info(std::move(err))) {}
+        ~error_box() { delete ptr; }
+
+        error_box(const error_box& other)
+            : ptr(other.ptr ? new error_info(*other.ptr) : nullptr) {}
+
+        error_box(error_box&& other) noexcept : ptr(other.ptr) {
+            other.ptr = nullptr;
+        }
+
+        error_box& operator=(const error_box& other) {
+            if (this != &other) {
+                error_info* next = other.ptr ? new error_info(*other.ptr) : nullptr;
+                delete ptr;
+                ptr = next;
+            }
+            return *this;
+        }
+
+        error_box& operator=(error_box&& other) noexcept {
+            if (this != &other) {
+                delete ptr;
+                ptr = other.ptr;
+                other.ptr = nullptr;
+            }
+            return *this;
+        }
+
+        explicit operator bool() const noexcept { return ptr != nullptr; }
+        const error_info& operator*() const noexcept { return *ptr; }
+        error_info& operator*() noexcept { return *ptr; }
+    };
+
+    std::variant<T, error_box> storage_;
+
+    Result(error_tag, const error_info& error)
+        : storage_(std::in_place_index<1>, error) {}
+
+    Result(error_tag, error_info&& error)
+        : storage_(std::in_place_index<1>, std::move(error)) {}
+
+    static error_box clone_error(const error_box& err) {
+        return err ? error_box(*err)
+                   : error_box(error_info{-6, "Result not initialized", "common::Result"});
+    }
+
+    const error_info& get_error_ref() const {
+        const auto& box = std::get<1>(storage_);
+        if (!box) {
+            static const error_info fallback{-6, "Result not initialized", "common::Result"};
+            return fallback;
+        }
+        return *box;
+    }
+
+    error_info take_error_value() {
+        auto& box = std::get<1>(storage_);
+        if (!box) {
+            return error_info{-6, "Result not initialized", "common::Result"};
+        }
+        error_info moved = std::move(*box);
+        return moved;
+    }
 
 public:
-    Result(const T& value) : value_(value), error_(std::nullopt) {}
-    Result(T&& value) : value_(std::move(value)), error_(std::nullopt) {}
-    Result(const error_info& error) : value_(std::nullopt), error_(error) {}
-    Result(error_info&& error) : value_(std::nullopt), error_(std::move(error)) {}
+    Result(const T& value) : storage_(std::in_place_index<0>, value) {}
+    Result(T&& value) : storage_(std::in_place_index<0>, std::move(value)) {}
+    Result(const error_info& error) requires (!std::is_same_v<T, error_info>)
+        : storage_(std::in_place_index<1>, error) {}
+    Result(error_info&& error) requires (!std::is_same_v<T, error_info>)
+        : storage_(std::in_place_index<1>, std::move(error)) {}
 
     Result() = delete;
 
-    Result(const Result&) = default;
-    Result(Result&&) = default;
-    Result& operator=(const Result&) = default;
-    Result& operator=(Result&&) = default;
+    Result(const Result& other) requires std::is_copy_constructible_v<T>
+        : storage_(other.storage_.index() == 0
+            ? std::variant<T, error_box>(
+                  std::in_place_index<0>, std::get<0>(other.storage_))
+            : std::variant<T, error_box>(
+                  std::in_place_index<1>, clone_error(std::get<1>(other.storage_)))) {}
+
+    Result(Result&&) noexcept(std::is_nothrow_move_constructible_v<T>) = default;
+
+    Result& operator=(const Result& other)
+        requires (std::is_copy_constructible_v<T> && std::is_copy_assignable_v<T>) {
+        if (this == &other) {
+            return *this;
+        }
+        if (other.storage_.index() == 0) {
+            if (storage_.index() == 0) {
+                std::get<0>(storage_) = std::get<0>(other.storage_);
+            } else {
+                storage_.template emplace<0>(std::get<0>(other.storage_));
+            }
+        } else {
+            storage_.template emplace<1>(clone_error(std::get<1>(other.storage_)));
+        }
+        return *this;
+    }
+
+    Result& operator=(Result&&) noexcept(std::is_nothrow_move_assignable_v<T>) = default;
 
     // Static factory methods
     template<typename U = T>
@@ -191,33 +287,33 @@ public:
     }
 
     static Result<T> err(const error_info& error) {
-        return Result<T>(error);
+        return Result<T>(error_tag{}, error);
     }
 
     static Result<T> err(error_info&& error) {
-        return Result<T>(std::move(error));
+        return Result<T>(error_tag{}, std::move(error));
     }
 
-    static Result<T> err(int code, const std::string& message, const std::string& module = "") {
-        return Result<T>(error_info{code, message, module});
+    static Result<T> err(int code, std::string message, std::string module = "") {
+        return Result<T>(error_tag{}, error_info{code, std::move(message), std::move(module)});
     }
 
     static Result<T> uninitialized() {
-        return Result<T>(error_info{-6, "Result not initialized", "common::Result"});
+        return Result<T>(error_tag{}, error_info{-6, "Result not initialized", "common::Result"});
     }
 
-    bool is_ok() const {
-        return value_.has_value();
+    bool is_ok() const noexcept {
+        return storage_.index() == 0;
     }
 
-    bool is_err() const {
-        return error_.has_value();
+    bool is_err() const noexcept {
+        return storage_.index() == 1;
     }
 
 #if KCENON_MODULE_HAS_SOURCE_LOCATION
-    const T& unwrap(source_location loc = source_location::current()) const {
+    const T& unwrap(source_location loc = source_location::current()) const & {
         if (is_err()) {
-            const auto& err = error_.value();
+            const auto& err = get_error_ref();
             std::ostringstream oss;
             oss << "Called unwrap on error: " << err.message << "\n"
                 << "  Error code: " << err.code << "\n"
@@ -229,12 +325,12 @@ public:
             }
             throw std::runtime_error(oss.str());
         }
-        return value_.value();
+        return std::get<0>(storage_);
     }
 
-    T& unwrap(source_location loc = source_location::current()) {
+    T& unwrap(source_location loc = source_location::current()) & {
         if (is_err()) {
-            const auto& err = error_.value();
+            const auto& err = get_error_ref();
             std::ostringstream oss;
             oss << "Called unwrap on error: " << err.message << "\n"
                 << "  Error code: " << err.code << "\n"
@@ -246,83 +342,170 @@ public:
             }
             throw std::runtime_error(oss.str());
         }
-        return value_.value();
+        return std::get<0>(storage_);
+    }
+
+    T&& unwrap(source_location loc = source_location::current()) && {
+        if (is_err()) {
+            const auto& err = get_error_ref();
+            std::ostringstream oss;
+            oss << "Called unwrap on error: " << err.message << "\n"
+                << "  Error code: " << err.code << "\n"
+                << "  Module: " << (err.module.empty() ? "unknown" : err.module) << "\n"
+                << "  Location: " << loc.file_name() << ":" << loc.line() << ":" << loc.column() << "\n"
+                << "  Function: " << loc.function_name();
+            if (err.details.has_value()) {
+                oss << "\n  Details: " << err.details.value();
+            }
+            throw std::runtime_error(oss.str());
+        }
+        return std::move(std::get<0>(storage_));
     }
 #else
-    const T& unwrap() const {
+    const T& unwrap() const & {
         if (is_err()) {
-            const auto& err = error_.value();
+            const auto& err = get_error_ref();
             throw std::runtime_error("Called unwrap on error: " + err.message);
         }
-        return value_.value();
+        return std::get<0>(storage_);
     }
 
-    T& unwrap() {
+    T& unwrap() & {
         if (is_err()) {
-            const auto& err = error_.value();
+            const auto& err = get_error_ref();
             throw std::runtime_error("Called unwrap on error: " + err.message);
         }
-        return value_.value();
+        return std::get<0>(storage_);
+    }
+
+    T&& unwrap() && {
+        if (is_err()) {
+            const auto& err = get_error_ref();
+            throw std::runtime_error("Called unwrap on error: " + err.message);
+        }
+        return std::move(std::get<0>(storage_));
     }
 #endif
 
-    T unwrap_or(T default_value) const {
+    T unwrap_or(T default_value) const & {
         if (is_ok()) {
-            return value_.value();
+            return std::get<0>(storage_);
         }
         return default_value;
     }
 
-    T value_or(T default_value) const {
+    T unwrap_or(T default_value) && {
+        if (is_ok()) {
+            return std::move(std::get<0>(storage_));
+        }
+        return default_value;
+    }
+
+    T value_or(T default_value) const & {
         return unwrap_or(std::move(default_value));
     }
 
-    const T& value() const {
-        return value_.value();
+    T value_or(T default_value) && {
+        return std::move(*this).unwrap_or(std::move(default_value));
     }
 
-    T& value() {
-        return value_.value();
+    const T& value() const & {
+        return std::get<0>(storage_);
     }
 
-    const error_info& error() const {
-        return error_.value();
+    T& value() & {
+        return std::get<0>(storage_);
+    }
+
+    T&& value() && {
+        return std::move(std::get<0>(storage_));
+    }
+
+    const T&& value() const && {
+        return std::move(std::get<0>(storage_));
+    }
+
+    const error_info& error() const & {
+        (void)std::get<1>(storage_);
+        return get_error_ref();
+    }
+
+    error_info error() && {
+        (void)std::get<1>(storage_);
+        return take_error_value();
     }
 
     template<typename F>
-    auto map(F&& func) const -> Result<decltype(func(std::declval<T>()))> {
-        using ReturnType = decltype(func(std::declval<T>()));
+    auto map(F&& func) const & -> Result<decltype(func(std::declval<const T&>()))> {
+        using ReturnType = decltype(func(std::declval<const T&>()));
 
         if (is_ok()) {
-            return Result<ReturnType>(func(value_.value()));
+            return Result<ReturnType>(func(std::get<0>(storage_)));
         } else if (is_err()) {
-            return Result<ReturnType>(error_.value());
+            return Result<ReturnType>::err(get_error_ref());
         } else {
             return Result<ReturnType>::uninitialized();
         }
     }
 
     template<typename F>
-    auto and_then(F&& func) const -> decltype(func(std::declval<T>())) {
-        using ReturnType = decltype(func(std::declval<T>()));
+    auto map(F&& func) && -> Result<decltype(func(std::declval<T&&>()))> {
+        using ReturnType = decltype(func(std::declval<T&&>()));
 
         if (is_ok()) {
-            return func(value_.value());
+            return Result<ReturnType>(func(std::move(std::get<0>(storage_))));
         } else if (is_err()) {
-            return ReturnType(error_.value());
+            return Result<ReturnType>::err(take_error_value());
+        } else {
+            return Result<ReturnType>::uninitialized();
+        }
+    }
+
+    template<typename F>
+    auto and_then(F&& func) const & -> decltype(func(std::declval<const T&>())) {
+        using ReturnType = decltype(func(std::declval<const T&>()));
+
+        if (is_ok()) {
+            return func(std::get<0>(storage_));
+        } else if (is_err()) {
+            return ReturnType::err(get_error_ref());
         } else {
             return ReturnType::uninitialized();
         }
     }
 
     template<typename F>
-    Result<T> or_else(F&& func) const {
+    auto and_then(F&& func) && -> decltype(func(std::declval<T&&>())) {
+        using ReturnType = decltype(func(std::declval<T&&>()));
+
+        if (is_ok()) {
+            return func(std::move(std::get<0>(storage_)));
+        } else if (is_err()) {
+            return ReturnType::err(take_error_value());
+        } else {
+            return ReturnType::uninitialized();
+        }
+    }
+
+    template<typename F>
+    Result<T> or_else(F&& func) const & {
         if (is_ok()) {
             return *this;
         } else if (is_err()) {
-            return func(error_.value());
+            return func(get_error_ref());
         } else {
             return *this;
+        }
+    }
+
+    template<typename F>
+    Result<T> or_else(F&& func) && {
+        if (is_ok()) {
+            return std::move(*this);
+        } else if (is_err()) {
+            return func(take_error_value());
+        } else {
+            return std::move(*this);
         }
     }
 };

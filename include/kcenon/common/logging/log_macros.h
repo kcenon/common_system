@@ -192,8 +192,11 @@
  */
 #define LOG_IF(level, msg) \
     do { \
-        if (::kcenon::common::logging::is_enabled(level)) { \
-            ::kcenon::common::logging::log(level, msg); \
+        const auto _kcenon_lvl_ = (level); \
+        if (auto _kcenon_log_ptr_ = ::kcenon::common::interfaces::get_logger(); \
+            _kcenon_log_ptr_ && _kcenon_log_ptr_->is_enabled(_kcenon_lvl_)) { \
+            _kcenon_log_ptr_->log(_kcenon_lvl_, std::string_view(msg), \
+                ::kcenon::common::source_location::current()); \
         } \
     } while (0)
 
@@ -207,8 +210,11 @@
  */
 #define LOG_IF_TO(level, logger_name, msg) \
     do { \
-        if (::kcenon::common::logging::is_enabled(level, logger_name)) { \
-            ::kcenon::common::logging::log(level, msg, logger_name); \
+        const auto _kcenon_lvl_ = (level); \
+        if (auto _kcenon_log_ptr_ = ::kcenon::common::interfaces::get_logger(logger_name); \
+            _kcenon_log_ptr_ && _kcenon_log_ptr_->is_enabled(_kcenon_lvl_)) { \
+            _kcenon_log_ptr_->log(_kcenon_lvl_, std::string_view(msg), \
+                ::kcenon::common::source_location::current()); \
         } \
     } while (0)
 

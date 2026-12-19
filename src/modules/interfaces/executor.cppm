@@ -94,6 +94,17 @@ public:
         std::chrono::milliseconds delay) = 0;
 
     /**
+     * @brief Execute a job without allocating or returning a future.
+     */
+    virtual VoidResult execute_detached(std::unique_ptr<IJob>&& job) {
+        auto result = execute(std::move(job));
+        if (result.is_ok()) {
+            return VoidResult::ok({});
+        }
+        return VoidResult::err(std::move(result).error());
+    }
+
+    /**
      * @brief Get the number of worker threads.
      */
     virtual size_t worker_count() const = 0;
