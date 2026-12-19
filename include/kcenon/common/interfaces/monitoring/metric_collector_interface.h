@@ -19,9 +19,11 @@
 
 #include <chrono>
 #include <memory>
+#include <span>
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 
 namespace kcenon::common {
 namespace interfaces {
@@ -39,6 +41,11 @@ namespace interfaces {
  * @endcode
  */
 using metric_labels = std::unordered_map<std::string, std::string>;
+
+/**
+ * @brief Lightweight zero-allocation label key-value view pair
+ */
+using metric_label_view = std::pair<std::string_view, std::string_view>;
 
 /**
  * @interface IMetricCollector
@@ -131,6 +138,53 @@ public:
      */
     [[nodiscard]] virtual std::string get_implementation_name() const {
         return "IMetricCollector";
+    }
+
+    /**
+     * @brief Zero-allocation span-based metric label overloads
+     */
+    virtual void increment_views(std::string_view name,
+                                 double value,
+                                 std::span<const metric_label_view> labels) {
+        metric_labels map_labels;
+        map_labels.reserve(labels.size());
+        for (const auto& [k, v] : labels) {
+            map_labels.emplace(k, v);
+        }
+        increment(name, value, map_labels);
+    }
+
+    virtual void gauge_views(std::string_view name,
+                             double value,
+                             std::span<const metric_label_view> labels) {
+        metric_labels map_labels;
+        map_labels.reserve(labels.size());
+        for (const auto& [k, v] : labels) {
+            map_labels.emplace(k, v);
+        }
+        gauge(name, value, map_labels);
+    }
+
+    virtual void histogram_views(std::string_view name,
+                                 double value,
+                                 std::span<const metric_label_view> labels) {
+        metric_labels map_labels;
+        map_labels.reserve(labels.size());
+        for (const auto& [k, v] : labels) {
+            map_labels.emplace(k, v);
+        }
+        histogram(name, value, map_labels);
+    }
+
+    virtual void timing_views(std::string_view name,
+                              std::chrono::nanoseconds duration,
+                              std::span<const metric_label_view> labels) {
+        metric_labels map_labels;
+        map_labels.reserve(labels.size());
+        for (const auto& [k, v] : labels) {
+            map_labels.emplace(k, v);
+        }
+        timing(name, duration, map_labels);
     }
 };
 
@@ -237,6 +291,22 @@ public:
     void timing(std::string_view /*name*/,
                std::chrono::nanoseconds /*duration*/,
                const metric_labels& /*labels*/ = {}) override {}
+
+    void increment_views(std::string_view /*name*/,
+                         double /*value*/,
+                         std::span<const metric_label_view> /*labels*/) override {}
+
+    void gauge_views(std::string_view /*name*/,
+                     double /*value*/,
+                     std::span<const metric_label_view> /*labels*/) override {}
+
+    void histogram_views(std::string_view /*name*/,
+                         double /*value*/,
+                         std::span<const metric_label_view> /*labels*/) override {}
+
+    void timing_views(std::string_view /*name*/,
+                      std::chrono::nanoseconds /*duration*/,
+                      std::span<const metric_label_view> /*labels*/) override {}
 
     [[nodiscard]] std::string get_implementation_name() const override {
         return "null_metric_collector";

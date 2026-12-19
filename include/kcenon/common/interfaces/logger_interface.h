@@ -125,17 +125,23 @@ struct log_entry {
         log_level lvl,
         std::string_view msg,
         const source_location& loc = source_location::current()) {
-
-        log_entry entry;
-        entry.level = lvl;
-        entry.message = std::string(msg);
-        entry.file = loc.file_name();
-        entry.line = loc.line();
-        entry.function = loc.function_name();
-        entry.timestamp = std::chrono::system_clock::now();
-        entry.location = loc;
-        return entry;
+        return log_entry(create_tag{}, lvl, msg, loc);
     }
+
+private:
+    struct create_tag {};
+
+    log_entry(create_tag,
+              log_level lvl,
+              std::string_view msg,
+              const source_location& loc)
+        : level(lvl)
+        , message(msg)
+        , file(loc.file_name())
+        , line(static_cast<int>(loc.line()))
+        , function(loc.function_name())
+        , timestamp(std::chrono::system_clock::now())
+        , location(loc) {}
 };
 
 /**

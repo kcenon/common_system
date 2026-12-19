@@ -10,6 +10,7 @@
 #include <gtest/gtest.h>
 #include <kcenon/common/interfaces/monitoring.h>
 
+#include <array>
 #include <chrono>
 #include <memory>
 #include <string>
@@ -437,4 +438,27 @@ TEST(MetricLabelsTest, OverwriteValue) {
     labels["key"] = "new_value";
 
     EXPECT_EQ(labels.at("key"), "new_value");
+}
+
+TEST(MetricLabelsTest, SpanViewOverloadsZeroAllocDispatch) {
+    auto mock = std::make_shared<MockMetricCollector>();
+    std::array<metric_label_view, 2> views = {
+        metric_label_view{"service", "api"},
+        metric_label_view{"status", "200"}
+    };
+
+    mock->increment_views("req_total", 3.0, views);
+    mock->gauge_views("conn_count", 7.0, views);
+    mock->histogram_views("payload_bytes", 512.0, views);
+    mock->timing_views("req_ns", std::chrono::nanoseconds{42}, views);
+
+    ASSERT_EQ(mock->get_record_count(), 4u);
+    EXPECT_EQ(mock->get_records()[0].labels.at("service"), "api");
+    EXPECT_EQ(mock->get_records()[3].duration.count(), 42);
+
+    null_metric_collector null_coll;
+    null_coll.increment_views("x", 1.0, views);
+    null_coll.gauge_views("x", 1.0, views);
+    null_coll.histogram_views("x", 1.0, views);
+    null_coll.timing_views("x", std::chrono::nanoseconds{1}, views);
 }

@@ -676,3 +676,27 @@ TEST_F(GlobalLoggerRegistryTest, MultipleNamedLoggers) {
     EXPECT_EQ(database_logger->last_message().first, log_level::warning);
     EXPECT_EQ(api_logger->last_message().first, log_level::error);
 }
+
+TEST_F(GlobalLoggerRegistryTest, DefaultLoggerCacheCoherencyAndViewLookup) {
+    auto& reg = GlobalLoggerRegistry::instance();
+
+    // Cached null logger initially
+    EXPECT_EQ(reg.get_default_logger()->get_level(), log_level::off);
+    EXPECT_EQ(reg.get_default_logger()->get_level(), log_level::off);
+
+    // Swap default logger -> must invalidate cache
+    auto logger1 = std::make_shared<TestLogger>("first");
+    ASSERT_TRUE(reg.set_default_logger(logger1).is_ok());
+    EXPECT_EQ(reg.get_default_logger(), logger1);
+
+    // Clear -> must invalidate cache and drop strong refs
+    reg.clear();
+    EXPECT_EQ(reg.get_default_logger()->get_level(), log_level::off);
+
+    // Register via string_view lookup API
+    auto named = std::make_shared<TestLogger>("view_logger");
+    ASSERT_TRUE(reg.register_logger("view_logger", named).is_ok());
+    EXPECT_TRUE(reg.has_logger_by_view(std::string_view("view_logger")));
+    EXPECT_EQ(reg.get_logger_by_view(std::string_view("view_logger")), named);
+    EXPECT_EQ(reg.get_logger_by_view(std::string_view("missing"))->get_level(), log_level::off);
+}

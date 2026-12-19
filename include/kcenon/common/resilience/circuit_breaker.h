@@ -90,9 +90,14 @@ public:
      */
     [[nodiscard]] auto allow_request() -> bool
     {
+        // Fast path: normal CLOSED operation avoids mutex contention
+        if (state_.load(std::memory_order_acquire) == circuit_state::CLOSED) {
+            return true;
+        }
+
         std::lock_guard<std::mutex> lock(mutex_);
 
-        switch (state_) {
+        switch (state_.load(std::memory_order_relaxed)) {
         case circuit_state::CLOSED:
             return true;
 
@@ -124,9 +129,14 @@ public:
      */
     auto record_success() -> void
     {
+        // Fast path: only HALF_OPEN transitions on success
+        if (state_.load(std::memory_order_acquire) != circuit_state::HALF_OPEN) {
+            return;
+        }
+
         std::lock_guard<std::mutex> lock(mutex_);
 
-        if (state_ == circuit_state::HALF_OPEN) {
+        if (state_.load(std::memory_order_relaxed) == circuit_state::HALF_OPEN) {
             ++consecutive_successes_;
             if (consecutive_successes_ >= config_.success_threshold) {
                 transition_to_closed();
@@ -145,16 +155,18 @@ public:
 
         std::lock_guard<std::mutex> lock(mutex_);
 
-        failure_window_.record_failure();
-
-        if (state_ == circuit_state::HALF_OPEN) {
+        const auto current_state = state_.load(std::memory_order_relaxed);
+        if (current_state == circuit_state::HALF_OPEN) {
+            failure_window_.record_failure();
             // Any failure in half-open immediately reopens circuit
             transition_to_open();
-        } else if (state_ == circuit_state::CLOSED) {
-            // Check if failure threshold exceeded
-            if (failure_window_.get_failure_count() >= config_.failure_threshold) {
+        } else if (current_state == circuit_state::CLOSED) {
+            // Record failure and inspect window count in one lock acquisition
+            if (failure_window_.record_and_count() >= config_.failure_threshold) {
                 transition_to_open();
             }
+        } else {
+            failure_window_.record_failure();
         }
     }
 
