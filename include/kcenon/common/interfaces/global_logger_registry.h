@@ -32,6 +32,7 @@
 #include <mutex>
 #include <shared_mutex>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 
 namespace kcenon::common {
@@ -238,6 +239,22 @@ public:
     VoidResult set_default_factory(LoggerFactory factory);
 
     /**
+     * @brief Get a logger by name (std::string_view zero-allocation lookup).
+     *
+     * @param name Logger name (case-sensitive)
+     * @return Logger instance or NullLogger if not found
+     */
+    std::shared_ptr<ILogger> get_logger_by_view(std::string_view name);
+
+    /**
+     * @brief Check if a logger is registered (std::string_view lookup).
+     *
+     * @param name Logger name to check
+     * @return true if a logger or factory is registered
+     */
+    bool has_logger_by_view(std::string_view name) const;
+
+    /**
      * @brief Check if a logger is registered.
      *
      * Checks if a logger or factory is registered under the specified name.
@@ -337,11 +354,30 @@ private:
      */
     std::shared_ptr<ILogger> create_default_from_factory();
 
+    struct StringHash {
+        using is_transparent = void;
+        std::size_t operator()(std::string_view sv) const noexcept {
+            return std::hash<std::string_view>{}(sv);
+        }
+        std::size_t operator()(const std::string& s) const noexcept {
+            return std::hash<std::string_view>{}(s);
+        }
+    };
+
+    static uint64_t next_instance_id() noexcept {
+        static std::atomic<uint64_t> counter{1};
+        return counter.fetch_add(1, std::memory_order_relaxed);
+    }
+
+    const uint64_t instance_id_{next_instance_id()};
     mutable std::shared_mutex mutex_;
-    std::unordered_map<std::string, std::shared_ptr<ILogger>> loggers_;
-    std::unordered_map<std::string, LoggerFactory> factories_;
+    std::unordered_map<std::string, std::shared_ptr<ILogger>, StringHash, std::equal_to<>> loggers_;
+    std::unordered_map<std::string, LoggerFactory, StringHash, std::equal_to<>> factories_;
     std::shared_ptr<ILogger> default_logger_;
     LoggerFactory default_factory_;
+    std::atomic<uint64_t> default_logger_generation_{1};
+    std::atomic<bool> has_default_factory_{false};
+    std::atomic<bool> has_factories_{false};
     std::atomic<bool> frozen_{false};
 };
 
@@ -408,6 +444,7 @@ inline VoidResult GlobalLoggerRegistry::register_logger(
     loggers_[name] = std::move(logger);
     // Remove factory if one exists for this name (logger takes precedence)
     factories_.erase(name);
+    has_factories_.store(!factories_.empty(), std::memory_order_release);
 
     RegistryAuditLog::log_event(registry_event(
         registry_action::register_logger, name,
@@ -416,24 +453,31 @@ inline VoidResult GlobalLoggerRegistry::register_logger(
     return VoidResult::ok({});
 }
 
-inline std::shared_ptr<ILogger> GlobalLoggerRegistry::get_logger(const std::string& name) {
-    // First, try to get existing logger with read lock
+inline std::shared_ptr<ILogger> GlobalLoggerRegistry::get_logger_by_view(std::string_view name) {
+    bool try_factory = false;
     {
         std::shared_lock lock(mutex_);
         auto it = loggers_.find(name);
         if (it != loggers_.end()) {
             return it->second;
         }
+        try_factory = has_factories_.load(std::memory_order_acquire) &&
+                      (factories_.find(name) != factories_.end());
     }
 
-    // Try to create from factory
-    auto logger = create_from_factory(name);
-    if (logger) {
-        return logger;
+    if (try_factory) {
+        auto logger = create_from_factory(std::string(name));
+        if (logger) {
+            return logger;
+        }
     }
 
     // Return NullLogger as fallback
     return null_logger();
+}
+
+inline std::shared_ptr<ILogger> GlobalLoggerRegistry::get_logger(const std::string& name) {
+    return get_logger_by_view(name);
 }
 
 inline VoidResult GlobalLoggerRegistry::unregister_logger(const std::string& name) {
@@ -452,6 +496,7 @@ inline VoidResult GlobalLoggerRegistry::unregister_logger(const std::string& nam
     std::unique_lock lock(mutex_);
     loggers_.erase(name);
     factories_.erase(name);
+    has_factories_.store(!factories_.empty(), std::memory_order_release);
 
     RegistryAuditLog::log_event(registry_event(
         registry_action::unregister_logger, name,
@@ -461,18 +506,50 @@ inline VoidResult GlobalLoggerRegistry::unregister_logger(const std::string& nam
 }
 
 inline std::shared_ptr<ILogger> GlobalLoggerRegistry::get_default_logger() {
-    // First, try to get existing default logger with read lock
-    {
-        std::shared_lock lock(mutex_);
-        if (default_logger_) {
-            return default_logger_;
+    struct DefaultLoggerCache {
+        uint64_t registry_id = 0;
+        uint64_t generation = 0;
+        bool is_null = false;
+        std::weak_ptr<ILogger> weak_logger;
+    };
+    thread_local DefaultLoggerCache tls_cache;
+
+    const uint64_t gen = default_logger_generation_.load(std::memory_order_acquire);
+    if (tls_cache.registry_id == instance_id_ && tls_cache.generation == gen) {
+        if (tls_cache.is_null) {
+            return null_logger();
+        }
+        if (auto cached = tls_cache.weak_logger.lock()) {
+            return cached;
         }
     }
 
-    // Try to create from factory
-    auto logger = create_default_from_factory();
-    if (logger) {
-        return logger;
+    bool try_factory = false;
+    {
+        std::shared_lock lock(mutex_);
+        const uint64_t locked_gen = default_logger_generation_.load(std::memory_order_acquire);
+        if (default_logger_) {
+            tls_cache.registry_id = instance_id_;
+            tls_cache.generation = locked_gen;
+            tls_cache.is_null = false;
+            tls_cache.weak_logger = default_logger_;
+            return default_logger_;
+        }
+        try_factory = has_default_factory_.load(std::memory_order_acquire) &&
+                      (default_factory_ != nullptr);
+        if (!try_factory) {
+            tls_cache.registry_id = instance_id_;
+            tls_cache.generation = locked_gen;
+            tls_cache.is_null = true;
+            tls_cache.weak_logger.reset();
+        }
+    }
+
+    if (try_factory) {
+        auto logger = create_default_from_factory();
+        if (logger) {
+            return logger;
+        }
     }
 
     // Return NullLogger as fallback
@@ -508,6 +585,8 @@ inline VoidResult GlobalLoggerRegistry::set_default_logger(std::shared_ptr<ILogg
     default_logger_ = std::move(logger);
     // Clear factory since we have a concrete instance
     default_factory_ = nullptr;
+    has_default_factory_.store(false, std::memory_order_release);
+    default_logger_generation_.fetch_add(1, std::memory_order_release);
 
     RegistryAuditLog::log_event(registry_event(
         registry_action::set_default_logger, "default",
@@ -572,6 +651,7 @@ inline VoidResult GlobalLoggerRegistry::register_factory(
     }
 
     factories_[name] = std::move(factory);
+    has_factories_.store(true, std::memory_order_release);
 
     RegistryAuditLog::log_event(registry_event(
         registry_action::register_factory, name,
@@ -621,6 +701,8 @@ inline VoidResult GlobalLoggerRegistry::set_default_factory(LoggerFactory factor
     }
 
     default_factory_ = std::move(factory);
+    has_default_factory_.store(true, std::memory_order_release);
+    default_logger_generation_.fetch_add(1, std::memory_order_release);
 
     RegistryAuditLog::log_event(registry_event(
         registry_action::set_default_factory, "default",
@@ -629,10 +711,14 @@ inline VoidResult GlobalLoggerRegistry::set_default_factory(LoggerFactory factor
     return VoidResult::ok({});
 }
 
-inline bool GlobalLoggerRegistry::has_logger(const std::string& name) const {
+inline bool GlobalLoggerRegistry::has_logger_by_view(std::string_view name) const {
     std::shared_lock lock(mutex_);
     return loggers_.find(name) != loggers_.end() ||
            factories_.find(name) != factories_.end();
+}
+
+inline bool GlobalLoggerRegistry::has_logger(const std::string& name) const {
+    return has_logger_by_view(name);
 }
 
 inline bool GlobalLoggerRegistry::has_default_logger() const {
@@ -655,6 +741,9 @@ inline void GlobalLoggerRegistry::clear() {
     factories_.clear();
     default_logger_.reset();
     default_factory_ = nullptr;
+    has_factories_.store(false, std::memory_order_release);
+    has_default_factory_.store(false, std::memory_order_release);
+    default_logger_generation_.fetch_add(1, std::memory_order_release);
 
     RegistryAuditLog::log_event(registry_event(
         registry_action::clear_loggers, "",
@@ -699,12 +788,17 @@ inline std::shared_ptr<ILogger> GlobalLoggerRegistry::create_from_factory(
     if (logger) {
         loggers_[name] = logger;
         factories_.erase(factory_it);
+        has_factories_.store(!factories_.empty(), std::memory_order_release);
     }
 
     return logger;
 }
 
 inline std::shared_ptr<ILogger> GlobalLoggerRegistry::create_default_from_factory() {
+    if (!has_default_factory_.load(std::memory_order_acquire)) {
+        return nullptr;
+    }
+
     std::unique_lock lock(mutex_);
 
     // Check again under write lock
@@ -713,6 +807,7 @@ inline std::shared_ptr<ILogger> GlobalLoggerRegistry::create_default_from_factor
     }
 
     if (!default_factory_) {
+        has_default_factory_.store(false, std::memory_order_release);
         return nullptr;
     }
 
@@ -721,6 +816,8 @@ inline std::shared_ptr<ILogger> GlobalLoggerRegistry::create_default_from_factor
     if (logger) {
         default_logger_ = logger;
         default_factory_ = nullptr;
+        has_default_factory_.store(false, std::memory_order_release);
+        default_logger_generation_.fetch_add(1, std::memory_order_release);
     }
 
     return logger;
@@ -762,8 +859,8 @@ inline std::shared_ptr<ILogger> get_logger() {
  * @param name Logger name
  * @return Named logger or NullLogger
  */
-inline std::shared_ptr<ILogger> get_logger(const std::string& name) {
-    return GlobalLoggerRegistry::instance().get_logger(name);
+inline std::shared_ptr<ILogger> get_logger(std::string_view name) {
+    return GlobalLoggerRegistry::instance().get_logger_by_view(name);
 }
 
 } // namespace interfaces

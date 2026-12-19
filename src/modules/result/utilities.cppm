@@ -86,19 +86,19 @@ inline Result<T> ok(T value) {
  * @return Result<T> containing the error
  */
 template<typename T>
-inline Result<T> make_error(int code, const std::string& message,
-                            const std::string& module = "") {
-    return Result<T>(error_info{code, message, module});
+inline Result<T> make_error(int code, std::string message,
+                            std::string module = "") {
+    return Result<T>::err(error_info{code, std::move(message), std::move(module)});
 }
 
 /**
  * @brief Create an error result with details.
  */
 template<typename T>
-inline Result<T> make_error(int code, const std::string& message,
-                            const std::string& module,
-                            const std::string& details) {
-    return Result<T>(error_info{code, message, module, details});
+inline Result<T> make_error(int code, std::string message,
+                            std::string module,
+                            std::string details) {
+    return Result<T>::err(error_info{code, std::move(message), std::move(module), std::move(details)});
 }
 
 /**
@@ -106,7 +106,12 @@ inline Result<T> make_error(int code, const std::string& message,
  */
 template<typename T>
 inline Result<T> make_error(const error_info& err) {
-    return Result<T>(err);
+    return Result<T>::err(err);
+}
+
+template<typename T>
+inline Result<T> make_error(error_info&& err) {
+    return Result<T>::err(std::move(err));
 }
 
 // ============================================================================

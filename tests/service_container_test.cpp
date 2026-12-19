@@ -685,3 +685,24 @@ TEST_F(ServiceContainerTest, ThreadSafety_SharedScopeClearDuringResolution) {
     // Test completes without crashes or undefined behavior
     EXPECT_GT(resolve_attempts.load(), 0);
 }
+
+TEST_F(ServiceContainerTest, ThreadSafety_UnregisterDuringSingletonFactory) {
+    for (int iter = 0; iter < 50; ++iter) {
+        service_container sc;
+        sc.register_factory<ITestService>(
+            [](IServiceContainer&) {
+                std::this_thread::sleep_for(std::chrono::microseconds(100));
+                return std::make_shared<TestServiceImpl>(123);
+            },
+            service_lifetime::singleton);
+
+        std::thread resolver([&sc]() {
+            auto res = sc.resolve<ITestService>();
+            // Must succeed OR cleanly return service_not_registered without crashing
+            EXPECT_TRUE(res.is_ok() || res.error().code == di_error_codes::service_not_registered);
+        });
+        std::this_thread::sleep_for(std::chrono::microseconds(20));
+        (void)sc.unregister<ITestService>();
+        resolver.join();
+    }
+}

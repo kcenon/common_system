@@ -24,11 +24,11 @@
 #include "service_container_interface.h"
 #include "../interfaces/registry_audit_log.h"
 
+#include <algorithm>
 #include <atomic>
 #include <mutex>
 #include <shared_mutex>
 #include <unordered_map>
-#include <unordered_set>
 
 namespace kcenon::common {
 namespace di {
@@ -256,7 +256,6 @@ private:
     std::atomic<bool> frozen_{false};
 
     // Thread-local resolution stack for circular dependency detection
-    static thread_local std::unordered_set<std::type_index> resolution_stack_;
     static thread_local std::vector<std::type_index> resolution_order_;
 };
 
@@ -346,7 +345,6 @@ private:
 // ============================================================================
 
 // Thread-local storage for circular dependency detection
-inline thread_local std::unordered_set<std::type_index> service_container::resolution_stack_;
 inline thread_local std::vector<std::type_index> service_container::resolution_order_;
 
 inline service_container& service_container::global() {
@@ -560,20 +558,44 @@ inline Result<std::shared_ptr<void>> service_container::resolve_with_detection(
         );
     }
 
-    // Check if service is registered
-    {
-        std::shared_lock lock(mutex_);
-        auto it = services_.find(interface_type);
-        if (it == services_.end()) {
+    std::shared_lock read_lock(mutex_);
+    auto it = services_.find(interface_type);
+    if (it == services_.end()) {
+        return make_error<std::shared_ptr<void>>(
+            di_error_codes::service_not_registered,
+            "Service not registered: " + std::string(interface_type.name()),
+            "di::service_container"
+        );
+    }
+
+    auto& entry = it->second;
+    const auto lifetime = entry.lifetime;
+
+    // Fast path: instantiated singletons return directly under one shared_lock
+    // without touching resolution_order_ or copying entry.factory.
+    if (lifetime == service_lifetime::singleton && entry.is_instantiated) {
+        return Result<std::shared_ptr<void>>::ok(entry.singleton_instance);
+    }
+
+    if (lifetime == service_lifetime::scoped) {
+        if (scoped_instances == nullptr) {
             return make_error<std::shared_ptr<void>>(
-                di_error_codes::service_not_registered,
-                "Service not registered: " + std::string(interface_type.name()),
+                di_error_codes::scoped_from_root,
+                "Cannot resolve scoped service from root container. Use create_scope().",
                 "di::service_container"
             );
         }
+        auto scoped_it = scoped_instances->find(interface_type);
+        if (scoped_it != scoped_instances->end()) {
+            return Result<std::shared_ptr<void>>::ok(scoped_it->second);
+        }
     }
 
-    // Push onto resolution stack
+    // Copy factory before releasing lock to avoid deadlock if factory calls resolve()
+    auto factory_copy = entry.factory;
+    read_lock.unlock();
+
+    // Push onto resolution stack only when invoking factory
     push_resolution(interface_type);
 
     // RAII guard to pop from resolution stack
@@ -583,25 +605,8 @@ inline Result<std::shared_ptr<void>> service_container::resolve_with_detection(
         ~resolution_guard() { container->pop_resolution(type); }
     } guard{this, interface_type};
 
-    // Resolve based on lifetime
-    std::shared_lock read_lock(mutex_);
-    auto it = services_.find(interface_type);
-    auto& entry = it->second;
-
-    // Copy factory and lifetime before releasing lock to avoid deadlock
-    // when factory calls resolve() recursively
-    auto factory_copy = entry.factory;
-    auto lifetime = entry.lifetime;
-
     switch (lifetime) {
         case service_lifetime::singleton: {
-            // Double-checked locking for singleton
-            if (entry.is_instantiated) {
-                return Result<std::shared_ptr<void>>::ok(entry.singleton_instance);
-            }
-
-            read_lock.unlock();
-
             // Create instance outside of lock to avoid deadlock
             auto factory_result = invoke_factory_safe(factory_copy);
             if (!factory_result.is_ok()) {
@@ -611,49 +616,38 @@ inline Result<std::shared_ptr<void>> service_container::resolve_with_detection(
             // Now acquire write lock to store the instance
             std::unique_lock write_lock(mutex_);
 
-            // Re-check after acquiring write lock (another thread may have created it)
+            // Re-check after acquiring write lock (service may have been unregistered
+            // or instantiated by another thread while factory executed)
             auto it2 = services_.find(interface_type);
+            if (it2 == services_.end()) {
+                return make_error<std::shared_ptr<void>>(
+                    di_error_codes::service_not_registered,
+                    "Service unregistered during resolution: " + std::string(interface_type.name()),
+                    "di::service_container"
+                );
+            }
+
             auto& entry2 = it2->second;
             if (entry2.is_instantiated) {
-                // Another thread created it, return that instance
                 return Result<std::shared_ptr<void>>::ok(entry2.singleton_instance);
             }
 
-            entry2.singleton_instance = std::move(factory_result.value());
+            entry2.singleton_instance = std::move(factory_result).value();
             entry2.is_instantiated = true;
             return Result<std::shared_ptr<void>>::ok(entry2.singleton_instance);
         }
 
         case service_lifetime::transient: {
-            // Create new instance each time - release lock before calling factory
-            read_lock.unlock();
             return invoke_factory_safe(factory_copy);
         }
 
         case service_lifetime::scoped: {
-            // Scoped services should be resolved from a scope
-            if (scoped_instances == nullptr) {
-                return make_error<std::shared_ptr<void>>(
-                    di_error_codes::scoped_from_root,
-                    "Cannot resolve scoped service from root container. Use create_scope().",
-                    "di::service_container"
-                );
-            }
-
-            // Check if already instantiated in scope
-            auto scoped_it = scoped_instances->find(interface_type);
-            if (scoped_it != scoped_instances->end()) {
-                return Result<std::shared_ptr<void>>::ok(scoped_it->second);
-            }
-
-            // Create new instance for scope - release lock before calling factory
-            read_lock.unlock();
             auto factory_result = invoke_factory_safe(factory_copy);
             if (!factory_result.is_ok()) {
                 return factory_result;
             }
 
-            auto instance = std::move(factory_result.value());
+            auto instance = std::move(factory_result).value();
             (*scoped_instances)[interface_type] = instance;
             return Result<std::shared_ptr<void>>::ok(std::move(instance));
         }
@@ -712,18 +706,24 @@ inline VoidResult service_container::unregister_internal(std::type_index interfa
 }
 
 inline bool service_container::is_resolving(std::type_index interface_type) const {
-    return resolution_stack_.find(interface_type) != resolution_stack_.end();
+    return std::find(resolution_order_.begin(), resolution_order_.end(), interface_type) !=
+           resolution_order_.end();
 }
 
 inline void service_container::push_resolution(std::type_index interface_type) {
-    resolution_stack_.insert(interface_type);
     resolution_order_.push_back(interface_type);
 }
 
 inline void service_container::pop_resolution(std::type_index interface_type) {
-    resolution_stack_.erase(interface_type);
     if (!resolution_order_.empty() && resolution_order_.back() == interface_type) {
         resolution_order_.pop_back();
+        return;
+    }
+    for (auto it = resolution_order_.rbegin(); it != resolution_order_.rend(); ++it) {
+        if (*it == interface_type) {
+            resolution_order_.erase(std::next(it).base());
+            return;
+        }
     }
 }
 
@@ -788,9 +788,16 @@ inline VoidResult service_scope::register_instance_internal(
 
 inline Result<std::shared_ptr<void>> service_scope::resolve_internal(
     std::type_index interface_type) {
-    // Protect scoped_instances_ for thread-safe concurrent resolution.
-    // The mutex is held during the entire resolution to prevent data races
-    // when multiple threads resolve the same scoped service simultaneously.
+    // Allow concurrent reads of already-cached scoped instances under shared_lock
+    {
+        std::shared_lock read_lock(mutex_);
+        auto it = scoped_instances_.find(interface_type);
+        if (it != scoped_instances_.end()) {
+            return Result<std::shared_ptr<void>>::ok(it->second);
+        }
+    }
+
+    // Upgrade to unique_lock only when resolution may mutate scoped_instances_.
     std::unique_lock lock(mutex_);
     return parent_.resolve_with_detection(interface_type, &scoped_instances_);
 }

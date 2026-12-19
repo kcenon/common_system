@@ -231,3 +231,69 @@ TEST(ImprovedResultTest, ValueVsUnwrap) {
     auto error_result = Result<std::string>::err(-1, "Error");
     EXPECT_THROW(error_result.unwrap(), std::runtime_error);
 }
+
+TEST(ImprovedResultTest, CompactLayoutFitsRegisterAbi) {
+    static_assert(sizeof(Result<int>) <= 16,
+                  "Result<int> should fit within 16-byte register-return ABI threshold");
+    static_assert(sizeof(VoidResult) <= 16,
+                  "VoidResult should fit within 16-byte register-return ABI threshold");
+    EXPECT_LE(sizeof(Result<int>), 16u);
+    EXPECT_LE(sizeof(VoidResult), 16u);
+}
+
+TEST(ImprovedResultTest, MoveOnlyAndRvalueCombinators) {
+    static_assert(!std::is_copy_constructible_v<Result<std::unique_ptr<int>>>);
+    static_assert(std::is_move_constructible_v<Result<std::unique_ptr<int>>>);
+
+    auto make_ptr = [](int val) -> Result<std::unique_ptr<int>> {
+        if (val < 0) {
+            return Result<std::unique_ptr<int>>::err(-1, "negative", "test");
+        }
+        return Result<std::unique_ptr<int>>::ok(std::make_unique<int>(val));
+    };
+
+    auto mapped = make_ptr(21)
+        .map([](std::unique_ptr<int> p) { return *p * 2; })
+        .and_then([](int v) { return Result<std::unique_ptr<int>>::ok(std::make_unique<int>(v + 1)); });
+    ASSERT_TRUE(mapped.is_ok());
+    auto extracted = std::move(mapped).value();
+    ASSERT_NE(extracted, nullptr);
+    EXPECT_EQ(*extracted, 43);
+
+    auto assign_or_return_test = [&]() -> VoidResult {
+        COMMON_ASSIGN_OR_RETURN(auto moved, make_ptr(7));
+        EXPECT_EQ(*moved, 7);
+        return ok();
+    };
+    EXPECT_TRUE(assign_or_return_test().is_ok());
+
+    auto fallback = make_ptr(-1).value_or(std::make_unique<int>(99));
+    EXPECT_EQ(*fallback, 99);
+
+    auto recovered = make_ptr(-1).or_else([](const error_info&) {
+        return Result<std::unique_ptr<int>>::ok(std::make_unique<int>(55));
+    });
+    ASSERT_TRUE(recovered.is_ok());
+    EXPECT_EQ(*std::move(recovered).unwrap(), 55);
+}
+
+TEST(ImprovedResultTest, ValueTypeSameAsErrorInfoIsUnambiguous) {
+    error_info val{10, "payload", "mod"};
+    auto ok_res = Result<error_info>::ok(val);
+    EXPECT_TRUE(ok_res.is_ok());
+    EXPECT_FALSE(ok_res.is_err());
+    EXPECT_EQ(ok_res.value().code, 10);
+
+    auto err_res = Result<error_info>::err(error_info{20, "failure", "mod"});
+    EXPECT_FALSE(err_res.is_ok());
+    EXPECT_TRUE(err_res.is_err());
+    EXPECT_EQ(err_res.error().code, 20);
+
+    // Cross-state copy assignment
+    ok_res = err_res;
+    EXPECT_TRUE(ok_res.is_err());
+    EXPECT_EQ(ok_res.error().code, 20);
+    err_res = Result<error_info>::ok(val);
+    EXPECT_TRUE(err_res.is_ok());
+    EXPECT_EQ(err_res.value().code, 10);
+}

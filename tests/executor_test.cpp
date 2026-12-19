@@ -11,6 +11,8 @@
 #include <kcenon/common/interfaces/executor_interface.h>
 #include <atomic>
 #include <chrono>
+#include <future>
+#include <memory>
 #include <thread>
 
 using namespace kcenon::common;
@@ -264,4 +266,21 @@ TEST_F(ExecutorTest, SubmittedCount) {
     }
 
     EXPECT_EQ(executor_->get_submitted_count(), task_count);
+}
+
+TEST_F(ExecutorTest, ExecuteDetached) {
+    auto done = std::make_shared<std::promise<void>>();
+    auto done_future = done->get_future();
+
+    auto job = std::make_unique<FunctionJob>([done]() {
+        done->set_value();
+    });
+
+    auto res = executor_->execute_detached(std::move(job));
+    EXPECT_TRUE(res.is_ok());
+
+    ASSERT_EQ(done_future.wait_for(1s), std::future_status::ready);
+
+    auto null_res = executor_->execute_detached(nullptr);
+    EXPECT_TRUE(null_res.is_err());
 }
