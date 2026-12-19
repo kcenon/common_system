@@ -16,7 +16,6 @@
 
 module;
 
-#include <memory>
 #include <optional>
 #include <sstream>
 #include <stdexcept>
@@ -174,34 +173,72 @@ public:
 private:
     struct error_tag {};
 
-    std::variant<T, std::unique_ptr<error_info>> storage_;
+    struct error_box {
+        error_info* ptr{nullptr};
+
+        error_box() = default;
+        explicit error_box(const error_info& err) : ptr(new error_info(err)) {}
+        explicit error_box(error_info&& err) : ptr(new error_info(std::move(err))) {}
+        ~error_box() { delete ptr; }
+
+        error_box(const error_box& other)
+            : ptr(other.ptr ? new error_info(*other.ptr) : nullptr) {}
+
+        error_box(error_box&& other) noexcept : ptr(other.ptr) {
+            other.ptr = nullptr;
+        }
+
+        error_box& operator=(const error_box& other) {
+            if (this != &other) {
+                error_info* next = other.ptr ? new error_info(*other.ptr) : nullptr;
+                delete ptr;
+                ptr = next;
+            }
+            return *this;
+        }
+
+        error_box& operator=(error_box&& other) noexcept {
+            if (this != &other) {
+                delete ptr;
+                ptr = other.ptr;
+                other.ptr = nullptr;
+            }
+            return *this;
+        }
+
+        explicit operator bool() const noexcept { return ptr != nullptr; }
+        const error_info& operator*() const noexcept { return *ptr; }
+        error_info& operator*() noexcept { return *ptr; }
+    };
+
+    std::variant<T, error_box> storage_;
 
     Result(error_tag, const error_info& error)
-        : storage_(std::in_place_index<1>, std::make_unique<error_info>(error)) {}
+        : storage_(std::in_place_index<1>, error) {}
 
     Result(error_tag, error_info&& error)
-        : storage_(std::in_place_index<1>, std::make_unique<error_info>(std::move(error))) {}
+        : storage_(std::in_place_index<1>, std::move(error)) {}
 
-    static std::unique_ptr<error_info> clone_error(const std::unique_ptr<error_info>& err) {
-        return err ? std::make_unique<error_info>(*err)
-                   : std::make_unique<error_info>(-6, "Result not initialized", "common::Result");
+    static error_box clone_error(const error_box& err) {
+        return err ? error_box(*err)
+                   : error_box(error_info{-6, "Result not initialized", "common::Result"});
     }
 
     const error_info& get_error_ref() const {
-        const auto& ptr = std::get<1>(storage_);
-        if (!ptr) {
+        const auto& box = std::get<1>(storage_);
+        if (!box) {
             static const error_info fallback{-6, "Result not initialized", "common::Result"};
             return fallback;
         }
-        return *ptr;
+        return *box;
     }
 
     error_info take_error_value() {
-        auto& ptr = std::get<1>(storage_);
-        if (!ptr) {
+        auto& box = std::get<1>(storage_);
+        if (!box) {
             return error_info{-6, "Result not initialized", "common::Result"};
         }
-        error_info moved = std::move(*ptr);
+        error_info moved = std::move(*box);
         return moved;
     }
 
@@ -209,17 +246,17 @@ public:
     Result(const T& value) : storage_(std::in_place_index<0>, value) {}
     Result(T&& value) : storage_(std::in_place_index<0>, std::move(value)) {}
     Result(const error_info& error) requires (!std::is_same_v<T, error_info>)
-        : storage_(std::in_place_index<1>, std::make_unique<error_info>(error)) {}
+        : storage_(std::in_place_index<1>, error) {}
     Result(error_info&& error) requires (!std::is_same_v<T, error_info>)
-        : storage_(std::in_place_index<1>, std::make_unique<error_info>(std::move(error))) {}
+        : storage_(std::in_place_index<1>, std::move(error)) {}
 
     Result() = delete;
 
     Result(const Result& other) requires std::is_copy_constructible_v<T>
         : storage_(other.storage_.index() == 0
-            ? std::variant<T, std::unique_ptr<error_info>>(
+            ? std::variant<T, error_box>(
                   std::in_place_index<0>, std::get<0>(other.storage_))
-            : std::variant<T, std::unique_ptr<error_info>>(
+            : std::variant<T, error_box>(
                   std::in_place_index<1>, clone_error(std::get<1>(other.storage_)))) {}
 
     Result(Result&&) noexcept(std::is_nothrow_move_constructible_v<T>) = default;

@@ -11,8 +11,8 @@
 #include <kcenon/common/interfaces/executor_interface.h>
 #include <atomic>
 #include <chrono>
-#include <condition_variable>
-#include <mutex>
+#include <future>
+#include <memory>
 #include <thread>
 
 using namespace kcenon::common;
@@ -269,23 +269,17 @@ TEST_F(ExecutorTest, SubmittedCount) {
 }
 
 TEST_F(ExecutorTest, ExecuteDetached) {
-    std::atomic<bool> executed{false};
-    std::condition_variable cv;
-    std::mutex cv_mu;
+    auto done = std::make_shared<std::promise<void>>();
+    auto done_future = done->get_future();
 
-    auto job = std::make_unique<FunctionJob>([&]() {
-        {
-            std::lock_guard<std::mutex> lock(cv_mu);
-            executed = true;
-        }
-        cv.notify_one();
+    auto job = std::make_unique<FunctionJob>([done]() {
+        done->set_value();
     });
 
     auto res = executor_->execute_detached(std::move(job));
     EXPECT_TRUE(res.is_ok());
 
-    std::unique_lock<std::mutex> lock(cv_mu);
-    ASSERT_TRUE(cv.wait_for(lock, 1s, [&]() { return executed.load(); }));
+    ASSERT_EQ(done_future.wait_for(1s), std::future_status::ready);
 
     auto null_res = executor_->execute_detached(nullptr);
     EXPECT_TRUE(null_res.is_err());
