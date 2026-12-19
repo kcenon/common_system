@@ -114,7 +114,7 @@ inline VoidResult log(interfaces::log_level level,
  */
 inline VoidResult log(interfaces::log_level level,
                       std::string_view message,
-                      const std::string& logger_name,
+                      std::string_view logger_name,
                       const source_location& loc = source_location::current()) {
     auto logger = interfaces::get_logger(logger_name);
     if (!logger->is_enabled(level)) {
@@ -229,7 +229,7 @@ inline VoidResult log_critical(std::string_view message,
  * @param loc Source location (automatically captured)
  * @return VoidResult indicating success or error
  */
-inline VoidResult log_trace_to(const std::string& logger_name,
+inline VoidResult log_trace_to(std::string_view logger_name,
                                std::string_view message,
                                const source_location& loc = source_location::current()) {
     return log(interfaces::log_level::trace, message, logger_name, loc);
@@ -243,7 +243,7 @@ inline VoidResult log_trace_to(const std::string& logger_name,
  * @param loc Source location (automatically captured)
  * @return VoidResult indicating success or error
  */
-inline VoidResult log_debug_to(const std::string& logger_name,
+inline VoidResult log_debug_to(std::string_view logger_name,
                                std::string_view message,
                                const source_location& loc = source_location::current()) {
     return log(interfaces::log_level::debug, message, logger_name, loc);
@@ -257,7 +257,7 @@ inline VoidResult log_debug_to(const std::string& logger_name,
  * @param loc Source location (automatically captured)
  * @return VoidResult indicating success or error
  */
-inline VoidResult log_info_to(const std::string& logger_name,
+inline VoidResult log_info_to(std::string_view logger_name,
                               std::string_view message,
                               const source_location& loc = source_location::current()) {
     return log(interfaces::log_level::info, message, logger_name, loc);
@@ -271,7 +271,7 @@ inline VoidResult log_info_to(const std::string& logger_name,
  * @param loc Source location (automatically captured)
  * @return VoidResult indicating success or error
  */
-inline VoidResult log_warning_to(const std::string& logger_name,
+inline VoidResult log_warning_to(std::string_view logger_name,
                                  std::string_view message,
                                  const source_location& loc = source_location::current()) {
     return log(interfaces::log_level::warning, message, logger_name, loc);
@@ -285,7 +285,7 @@ inline VoidResult log_warning_to(const std::string& logger_name,
  * @param loc Source location (automatically captured)
  * @return VoidResult indicating success or error
  */
-inline VoidResult log_error_to(const std::string& logger_name,
+inline VoidResult log_error_to(std::string_view logger_name,
                                std::string_view message,
                                const source_location& loc = source_location::current()) {
     return log(interfaces::log_level::error, message, logger_name, loc);
@@ -299,7 +299,7 @@ inline VoidResult log_error_to(const std::string& logger_name,
  * @param loc Source location (automatically captured)
  * @return VoidResult indicating success or error
  */
-inline VoidResult log_critical_to(const std::string& logger_name,
+inline VoidResult log_critical_to(std::string_view logger_name,
                                   std::string_view message,
                                   const source_location& loc = source_location::current()) {
     return log(interfaces::log_level::critical, message, logger_name, loc);
@@ -329,7 +329,7 @@ inline bool is_enabled(interfaces::log_level level) {
  * @param logger_name Name of the logger
  * @return true if the level is enabled
  */
-inline bool is_enabled(interfaces::log_level level, const std::string& logger_name) {
+inline bool is_enabled(interfaces::log_level level, std::string_view logger_name) {
     return interfaces::get_logger(logger_name)->is_enabled(level);
 }
 
@@ -348,7 +348,7 @@ inline VoidResult flush() {
  * @param logger_name Name of the logger
  * @return VoidResult indicating success or error
  */
-inline VoidResult flush(const std::string& logger_name) {
+inline VoidResult flush(std::string_view logger_name) {
     return interfaces::get_logger(logger_name)->flush();
 }
 

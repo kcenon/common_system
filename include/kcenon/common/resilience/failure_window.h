@@ -55,6 +55,19 @@ public:
     }
 
     /**
+     * @brief Record a new failure and return the updated count within the window in a single lock.
+     * @return Number of failures within the time window including this failure
+     */
+    [[nodiscard]] auto record_and_count() -> std::size_t
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        const auto now = clock_type::now();
+        failures_.push_back(now);
+        cleanup_expired_failures_at(now);
+        return failures_.size();
+    }
+
+    /**
      * @brief Get current failure count within window.
      * Removes expired failures before counting.
      * @return Number of failures within the time window
@@ -93,14 +106,17 @@ private:
      */
     auto cleanup_expired_failures() const -> void
     {
-        const auto now = clock_type::now();
+        cleanup_expired_failures_at(clock_type::now());
+    }
+
+    auto cleanup_expired_failures_at(time_point now) const -> void
+    {
         const auto cutoff = now - window_duration_;
 
-        // Remove all failures older than cutoff
-        failures_.erase(
-            std::remove_if(failures_.begin(), failures_.end(),
-                [cutoff](const time_point& t) { return t < cutoff; }),
-            failures_.end());
+        // Timestamps are inserted monotonically, so expired entries sit at the front.
+        while (!failures_.empty() && failures_.front() < cutoff) {
+            failures_.pop_front();
+        }
     }
 
     duration window_duration_;

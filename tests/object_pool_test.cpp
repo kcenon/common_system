@@ -12,11 +12,13 @@
 
 #include <kcenon/common/utils/object_pool.h>
 
+#include <atomic>
+#include <cstdint>
+#include <set>
+#include <stdexcept>
 #include <string>
 #include <thread>
 #include <vector>
-#include <atomic>
-#include <set>
 
 using namespace kcenon::common::utils;
 
@@ -303,4 +305,40 @@ TEST(ObjectPoolTest, GrowthAllocatesInBatches) {
     // Next acquire triggers another growth of 4
     auto obj5 = pool.acquire(5);
     EXPECT_EQ(pool.available(), 3u);
+}
+
+TEST(ObjectPoolTest, ThrowingConstructorDoesNotLeakSlot) {
+    struct ThrowingObj {
+        explicit ThrowingObj(bool should_throw) {
+            if (should_throw) {
+                throw std::runtime_error("ctor failed");
+            }
+        }
+    };
+
+    ObjectPool<ThrowingObj> pool(2);
+    pool.reserve(2);
+    EXPECT_EQ(pool.available(), 2u);
+
+    EXPECT_THROW((void)pool.acquire(true), std::runtime_error);
+    EXPECT_EQ(pool.available(), 2u);
+
+    auto ok_obj = pool.acquire(false);
+    EXPECT_NE(ok_obj, nullptr);
+    EXPECT_EQ(pool.available(), 1u);
+}
+
+TEST(ObjectPoolTest, OverAlignedTypeAlignmentPreserved) {
+    struct alignas(64) CacheAlignedObj {
+        std::uint64_t a = 1;
+        std::uint64_t b = 2;
+    };
+
+    ObjectPool<CacheAlignedObj> pool(4);
+    std::vector<ObjectPool<CacheAlignedObj>::pointer_type> objs;
+    for (int i = 0; i < 4; ++i) {
+        auto obj = pool.acquire();
+        EXPECT_EQ(reinterpret_cast<std::uintptr_t>(obj.get()) % 64, 0u);
+        objs.push_back(std::move(obj));
+    }
 }

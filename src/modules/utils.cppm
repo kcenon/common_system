@@ -24,7 +24,6 @@ module;
 #include <mutex>
 #include <new>
 #include <optional>
-#include <stack>
 #include <utility>
 #include <vector>
 
@@ -195,15 +194,6 @@ private:
 // Object Pool
 // ============================================================================
 
-namespace detail {
-template<typename T>
-struct RawDelete {
-    void operator()(T* ptr) const noexcept {
-        ::operator delete(static_cast<void*>(ptr));
-    }
-};
-} // namespace detail
-
 /**
  * @class ObjectPool
  * @brief Thread-safe object pool that reuses raw storage for expensive objects.
@@ -240,15 +230,21 @@ public:
                 reused_local = true;
             }
 
-            raw = free_list_.top();
-            free_list_.pop();
+            raw = free_list_.back();
+            free_list_.pop_back();
         }
 
         if (reused) {
             *reused = reused_local;
         }
 
-        new (raw) T(std::forward<Args>(args)...);
+        try {
+            new (static_cast<void*>(raw)) T(std::forward<Args>(args)...);
+        } catch (...) {
+            std::lock_guard<std::mutex> lock(mutex_);
+            free_list_.push_back(raw);
+            throw;
+        }
         return std::unique_ptr<T, std::function<void(T*)>>(raw, [this](T* ptr) {
             this->release(ptr);
         });
@@ -269,7 +265,7 @@ public:
 
         ptr->~T();
         std::lock_guard<std::mutex> lock(mutex_);
-        free_list_.push(ptr);
+        free_list_.push_back(ptr);
     }
 
     /**
@@ -288,7 +284,7 @@ public:
      */
     void clear() {
         std::lock_guard<std::mutex> lock(mutex_);
-        free_list_ = std::stack<T*>();
+        free_list_.clear();
         storage_.clear();
     }
 
@@ -298,20 +294,33 @@ public:
     }
 
 private:
-    using RawPtr = std::unique_ptr<T, detail::RawDelete<T>>;
+    static constexpr std::size_t kAlignment =
+        alignof(T) > alignof(std::max_align_t) ? alignof(T) : alignof(std::max_align_t);
+    static constexpr std::size_t kStride =
+        ((sizeof(T) + kAlignment - 1) / kAlignment) * kAlignment;
+
+    struct SlabDelete {
+        void operator()(std::byte* ptr) const noexcept {
+            ::operator delete(static_cast<void*>(ptr), std::align_val_t{kAlignment});
+        }
+    };
+    using SlabPtr = std::unique_ptr<std::byte[], SlabDelete>;
 
     void allocate_block_unlocked(std::size_t count) {
-        for (std::size_t i = 0; i < count; ++i) {
-            RawPtr block(static_cast<T*>(::operator new(sizeof(T))));
-            free_list_.push(block.get());
-            storage_.push_back(std::move(block));
+        SlabPtr slab(static_cast<std::byte*>(
+            ::operator new(count * kStride, std::align_val_t{kAlignment})));
+        free_list_.reserve(free_list_.size() + count);
+        std::byte* base = slab.get();
+        for (std::size_t i = count; i > 0; --i) {
+            free_list_.push_back(reinterpret_cast<T*>(base + (i - 1) * kStride));
         }
+        storage_.push_back(std::move(slab));
     }
 
     std::size_t growth_;
     mutable std::mutex mutex_;
-    std::stack<T*> free_list_;
-    std::vector<RawPtr> storage_;
+    std::vector<T*> free_list_;
+    std::vector<SlabPtr> storage_;
 };
 
 } // namespace kcenon::common::utils

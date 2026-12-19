@@ -29,6 +29,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <shared_mutex>
 #include <atomic>
 #include <unordered_map>
 #include <algorithm>
@@ -172,33 +173,28 @@ namespace detail {
          */
         template<concepts::EventType EventType>
         void publish(const EventType& evt, event_priority = event_priority::normal) {
-            // Snapshot handlers and error callback under the lock, then release
-            // before invoking handlers. This prevents reentrancy deadlock when
-            // a handler calls subscribe() or unsubscribe() on this bus.
-            std::vector<subscription_info> snapshot;
-            error_callback_t error_cb;
+            // Snapshot immutable subscriber list pointer and error callback under shared lock,
+            // then release before invoking handlers for reentrancy and zero per-publish allocs.
+            const auto type_id = event_type_id<EventType>::id();
+            handler_list_ptr list;
+            error_callback_ptr error_cb;
             {
-                std::lock_guard<std::mutex> lock(mutex_);
-                auto type_id = event_type_id<EventType>::id();
-                auto range = handlers_.equal_range(type_id);
-                snapshot.reserve(std::distance(range.first, range.second));
-                for (auto it = range.first; it != range.second; ++it) {
-                    snapshot.push_back(it->second);
+                std::shared_lock<std::shared_mutex> lock(mutex_);
+                auto it = handlers_.find(type_id);
+                if (it == handlers_.end() || !it->second || it->second->empty()) {
+                    return;
                 }
+                list = it->second;
                 error_cb = error_callback_;
             }
 
-            // Get type identifier without RTTI
-            auto type_id = event_type_id<EventType>::id();
-
-            // Invoke handlers outside the lock — safe for reentrancy
-            for (auto& entry : snapshot) {
+            // Invoke handlers outside the lock -- safe for reentrancy
+            for (const auto& entry : *list) {
                 try {
-                    // Type safety check: verify expected type matches
                     if (entry.expected_type_id != type_id) {
-                        if (error_cb) {
-                            error_cb("Type ID mismatch detected in event handler",
-                                     type_id, entry.id);
+                        if (error_cb && *error_cb) {
+                            (*error_cb)("Type ID mismatch detected in event handler",
+                                        type_id, entry.id);
                         }
                         continue;
                     }
@@ -207,15 +203,15 @@ namespace detail {
                         entry.handler(static_cast<const void*>(&evt));
                     }
                 } catch (const std::exception& e) {
-                    if (error_cb) {
+                    if (error_cb && *error_cb) {
                         std::string error_msg = "Exception in event handler: ";
                         error_msg += e.what();
-                        error_cb(error_msg, type_id, entry.id);
+                        (*error_cb)(error_msg, type_id, entry.id);
                     }
                 } catch (...) {
-                    if (error_cb) {
-                        error_cb("Unknown exception in event handler",
-                                 type_id, entry.id);
+                    if (error_cb && *error_cb) {
+                        (*error_cb)("Unknown exception in event handler",
+                                    type_id, entry.id);
                     }
                 }
             }
@@ -223,29 +219,26 @@ namespace detail {
 
         // For generic event (overload for type deduction)
         void publish(event&& evt, event_priority = event_priority::normal) {
-            // Snapshot handlers and error callback under the lock
-            std::vector<subscription_info> snapshot;
-            error_callback_t error_cb;
+            const auto type_id = event_type_id<event>::id();
+            handler_list_ptr list;
+            error_callback_ptr error_cb;
             {
-                std::lock_guard<std::mutex> lock(mutex_);
-                auto type_id = event_type_id<event>::id();
-                auto range = handlers_.equal_range(type_id);
-                snapshot.reserve(std::distance(range.first, range.second));
-                for (auto it = range.first; it != range.second; ++it) {
-                    snapshot.push_back(it->second);
+                std::shared_lock<std::shared_mutex> lock(mutex_);
+                auto it = handlers_.find(type_id);
+                if (it == handlers_.end() || !it->second || it->second->empty()) {
+                    return;
                 }
+                list = it->second;
                 error_cb = error_callback_;
             }
 
-            auto type_id = event_type_id<event>::id();
-
-            // Invoke handlers outside the lock — safe for reentrancy
-            for (auto& entry : snapshot) {
+            // Invoke handlers outside the lock -- safe for reentrancy
+            for (const auto& entry : *list) {
                 try {
                     if (entry.expected_type_id != type_id) {
-                        if (error_cb) {
-                            error_cb("Type ID mismatch detected in event handler",
-                                     type_id, entry.id);
+                        if (error_cb && *error_cb) {
+                            (*error_cb)("Type ID mismatch detected in event handler",
+                                        type_id, entry.id);
                         }
                         continue;
                     }
@@ -254,15 +247,15 @@ namespace detail {
                         entry.handler(static_cast<const void*>(&evt));
                     }
                 } catch (const std::exception& e) {
-                    if (error_cb) {
+                    if (error_cb && *error_cb) {
                         std::string error_msg = "Exception in event handler: ";
                         error_msg += e.what();
-                        error_cb(error_msg, type_id, entry.id);
+                        (*error_cb)(error_msg, type_id, entry.id);
                     }
                 } catch (...) {
-                    if (error_cb) {
-                        error_cb("Unknown exception in event handler",
-                                 type_id, entry.id);
+                    if (error_cb && *error_cb) {
+                        (*error_cb)("Unknown exception in event handler",
+                                    type_id, entry.id);
                     }
                 }
             }
@@ -279,40 +272,49 @@ namespace detail {
          */
         template<concepts::EventType EventType, concepts::EventHandler<EventType> HandlerFunc>
         uint64_t subscribe(HandlerFunc&& func) {
-            std::lock_guard<std::mutex> lock(mutex_);
-
-            auto id = next_id_++;
+            auto id = next_id_.fetch_add(1, std::memory_order_relaxed);
             auto type_id = event_type_id<EventType>::id();
 
             subscription_info info;
             info.id = id;
-            info.expected_type_id = type_id;  // Store expected type ID for validation
-            // Wrap the handler in a type-erased function
-            info.handler = [f = std::function<void(const EventType&)>(std::forward<HandlerFunc>(func))]
-                          (const void* evt_ptr) {
+            info.expected_type_id = type_id;
+            // Single type-erasure lambda avoids nested std::function allocations
+            info.handler = [f = std::forward<HandlerFunc>(func)](const void* evt_ptr) mutable {
                 f(*static_cast<const EventType*>(evt_ptr));
             };
 
-            handlers_.emplace(type_id, std::move(info));
+            std::unique_lock<std::shared_mutex> lock(mutex_);
+            auto existing_it = handlers_.find(type_id);
+            auto next_list = (existing_it != handlers_.end() && existing_it->second)
+                ? std::make_shared<handler_list>(*existing_it->second)
+                : std::make_shared<handler_list>();
+            next_list->push_back(std::move(info));
+            handlers_[type_id] = std::move(next_list);
+            id_to_type_[id] = type_id;
 
             return id;
         }
 
         // Non-template overload for generic event
         uint64_t subscribe(std::function<void(const event&)>&& func) {
-            std::lock_guard<std::mutex> lock(mutex_);
-
-            auto id = next_id_++;
+            auto id = next_id_.fetch_add(1, std::memory_order_relaxed);
             auto type_id = event_type_id<event>::id();
 
             subscription_info info;
             info.id = id;
-            info.expected_type_id = type_id;  // Store expected type ID for validation
+            info.expected_type_id = type_id;
             info.handler = [f = std::move(func)](const void* evt_ptr) {
                 f(*static_cast<const event*>(evt_ptr));
             };
 
-            handlers_.emplace(type_id, std::move(info));
+            std::unique_lock<std::shared_mutex> lock(mutex_);
+            auto existing_it = handlers_.find(type_id);
+            auto next_list = (existing_it != handlers_.end() && existing_it->second)
+                ? std::make_shared<handler_list>(*existing_it->second)
+                : std::make_shared<handler_list>();
+            next_list->push_back(std::move(info));
+            handlers_[type_id] = std::move(next_list);
+            id_to_type_[id] = type_id;
 
             return id;
         }
@@ -367,15 +369,39 @@ namespace detail {
         }
 
         void unsubscribe(uint64_t id) {
-            std::lock_guard<std::mutex> lock(mutex_);
+            std::unique_lock<std::shared_mutex> lock(mutex_);
 
-            // Find and remove the handler with this ID
-            for (auto it = handlers_.begin(); it != handlers_.end(); ) {
-                if (it->second.id == id) {
-                    it = handlers_.erase(it);
-                } else {
-                    ++it;
+            auto id_it = id_to_type_.find(id);
+            if (id_it == id_to_type_.end()) {
+                return;
+            }
+            const auto type_id = id_it->second;
+            id_to_type_.erase(id_it);
+
+            auto handler_it = handlers_.find(type_id);
+            if (handler_it == handlers_.end() || !handler_it->second) {
+                return;
+            }
+
+            const auto& old_list = *handler_it->second;
+            if (old_list.size() <= 1) {
+                if (old_list.size() == 1 && old_list.front().id == id) {
+                    handlers_.erase(handler_it);
                 }
+                return;
+            }
+
+            auto next_list = std::make_shared<handler_list>();
+            next_list->reserve(old_list.size() - 1);
+            for (const auto& entry : old_list) {
+                if (entry.id != id) {
+                    next_list->push_back(entry);
+                }
+            }
+            if (next_list->empty()) {
+                handlers_.erase(handler_it);
+            } else {
+                handler_it->second = std::move(next_list);
             }
         }
 
@@ -405,16 +431,19 @@ namespace detail {
          * @endcode
          */
         void set_error_callback(error_callback_t callback) {
-            std::lock_guard<std::mutex> lock(mutex_);
-            error_callback_ = std::move(callback);
+            auto ptr = callback
+                ? std::make_shared<const error_callback_t>(std::move(callback))
+                : nullptr;
+            std::unique_lock<std::shared_mutex> lock(mutex_);
+            error_callback_ = std::move(ptr);
         }
 
         /**
          * @brief Clear the error callback
          */
         void clear_error_callback() {
-            std::lock_guard<std::mutex> lock(mutex_);
-            error_callback_ = nullptr;
+            std::unique_lock<std::shared_mutex> lock(mutex_);
+            error_callback_.reset();
         }
 
         /**
@@ -433,11 +462,16 @@ namespace detail {
             std::function<void(const void*)> handler;
         };
 
-        mutable std::mutex mutex_;
-        std::unordered_multimap<size_t, subscription_info> handlers_;
+        using handler_list = std::vector<subscription_info>;
+        using handler_list_ptr = std::shared_ptr<const handler_list>;
+        using error_callback_ptr = std::shared_ptr<const error_callback_t>;
+
+        mutable std::shared_mutex mutex_;
+        std::unordered_map<size_t, handler_list_ptr> handlers_;
+        std::unordered_map<uint64_t, size_t> id_to_type_;
         std::atomic<uint64_t> next_id_{1};
         std::atomic<bool> running_{true};
-        error_callback_t error_callback_;  // Optional error callback for exception handling
+        error_callback_ptr error_callback_;  // Immutable CoW callback pointer
     };
 
     using event_bus = simple_event_bus;

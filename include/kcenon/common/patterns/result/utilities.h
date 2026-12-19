@@ -88,19 +88,19 @@ inline VoidResult ok() {
  * @endcode
  */
 template<typename T>
-inline Result<T> make_error(int code, const std::string& message,
-                            const std::string& module = "") {
-    return Result<T>(error_info{code, message, module});
+inline Result<T> make_error(int code, std::string message,
+                            std::string module = "") {
+    return Result<T>::err(error_info{code, std::move(message), std::move(module)});
 }
 
 /**
  * @brief Create an error result with details
  */
 template<typename T>
-inline Result<T> make_error(int code, const std::string& message,
-                            const std::string& module,
-                            const std::string& details) {
-    return Result<T>(error_info{code, message, module, details});
+inline Result<T> make_error(int code, std::string message,
+                            std::string module,
+                            std::string details) {
+    return Result<T>::err(error_info{code, std::move(message), std::move(module), std::move(details)});
 }
 
 /**
@@ -108,7 +108,12 @@ inline Result<T> make_error(int code, const std::string& message,
  */
 template<typename T>
 inline Result<T> make_error(const error_info& err) {
-    return Result<T>(err);
+    return Result<T>::err(err);
+}
+
+template<typename T>
+inline Result<T> make_error(error_info&& err) {
+    return Result<T>::err(std::move(err));
 }
 
 // ============================================================================
@@ -291,12 +296,17 @@ VoidResult try_catch_void(F&& func, const std::string& module = "") {
  *   COMMON_ASSIGN_OR_RETURN(auto value, some_operation());
  *   // Use 'value' here
  */
-#define COMMON_ASSIGN_OR_RETURN(decl, expr) \
-    auto _result_##decl = (expr); \
-    if (_result_##decl.is_err()) { \
-        return _result_##decl.error(); \
+#define KCENON_COMMON_CONCAT_IMPL(a, b) a##b
+#define KCENON_COMMON_CONCAT(a, b) KCENON_COMMON_CONCAT_IMPL(a, b)
+#define KCENON_COMMON_ASSIGN_IMPL(tmp, decl, expr) \
+    auto tmp = (expr); \
+    if (tmp.is_err()) { \
+        return tmp.error(); \
     } \
-    decl = std::move(_result_##decl).value()
+    decl = std::move(tmp).value()
+
+#define COMMON_ASSIGN_OR_RETURN(decl, expr) \
+    KCENON_COMMON_ASSIGN_IMPL(KCENON_COMMON_CONCAT(_common_result_, __LINE__), decl, expr)
 
 /**
  * @brief Return error if condition is false
