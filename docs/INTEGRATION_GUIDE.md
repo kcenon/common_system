@@ -14,7 +14,7 @@ category: "INTR"
 
 > **Language:** **English** | [한국어](INTEGRATION_GUIDE.kr.md)
 
-This guide provides a comprehensive overview of how the 7 kcenon ecosystem systems work together. It is split into three focused sub-documents:
+This guide provides a comprehensive overview of how the 14-repository kcenon ecosystem integrates through `common_system`. It is split into three focused sub-documents:
 
 | Document | Contents |
 |----------|----------|

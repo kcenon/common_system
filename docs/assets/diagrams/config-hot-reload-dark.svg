@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 928 419" width="928" height="419" role="img" aria-label="Unified Configuration &amp; Hot-Reload Pipeline">
+  <title>Unified Configuration &amp; Hot-Reload Pipeline</title>
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#000000" flood-opacity="0.40"/>
+    </filter>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#818cf8"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#c084fc"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#fb7185"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect width="928" height="419" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="24" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#f8fafc">Unified Configuration &amp; Hot-Reload Pipeline</text>
+  <text x="24" y="54" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#94a3b8">unified_config -&gt; config_loader -&gt; config_watcher / cli_config_parser</text>
+  <g class="dg-pill">
+    <rect x="846.5" y="20" width="57.5" height="20" rx="10" fill="#0f172a" stroke="#2dd4bf" stroke-width="1"/>
+    <text x="875.3" y="33.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#ccfbf1" text-anchor="middle">config/</text>
+  </g>
+  <line x1="24" y1="66" x2="904" y2="66" stroke="#334155" stroke-width="1"/>
+  <g class="dg-container">
+    <rect x="24" y="78" width="880" height="108.5" rx="10" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M34,78 h860 a10,10 0 0 1 10,10 v18 h-880 v-18 a10,10 0 0 1 10,-10 z" fill="#312e81" opacity="0.90"/>
+    <line x1="24" y1="106" x2="904" y2="106" stroke="#818cf8" stroke-width="0.8" opacity="0.45"/>
+    <text x="38" y="96.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#e0e7ff">Configuration Sources &amp; Precedence (CLI &gt; Env &gt; YAML &gt; Defaults)</text>
+  </g>
+  <g class="dg-card">
+    <rect x="38" y="116" width="192" height="56.5" rx="10" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="52" y="137" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#e0e7ff">cli_config_parser</text>
+    <text x="134" y="154" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#e2e8f0" text-anchor="middle">--set key=val</text>
+  </g>
+  <path d="M 230 144.2 L 256 144.2" fill="none" stroke="#818cf8" stroke-width="1.6" marker-end="url(#arrow-indigo)"/>
+  <g class="dg-card">
+    <rect x="258" y="116" width="192" height="56.5" rx="10" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="272" y="137" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#e0e7ff">Env Overrides</text>
+    <text x="354" y="154" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#e2e8f0" text-anchor="middle">UNIFIED_*</text>
+  </g>
+  <path d="M 450 144.2 L 476 144.2" fill="none" stroke="#818cf8" stroke-width="1.6" marker-end="url(#arrow-indigo)"/>
+  <g class="dg-card">
+    <rect x="478" y="116" width="192" height="56.5" rx="10" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="492" y="137" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#e0e7ff">config_loader</text>
+    <text x="574" y="154" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#e2e8f0" text-anchor="middle">YAML + Schema</text>
+  </g>
+  <path d="M 670 144.2 L 696 144.2" fill="none" stroke="#818cf8" stroke-width="1.6" marker-end="url(#arrow-indigo)"/>
+  <g class="dg-card">
+    <rect x="698" y="116" width="192" height="56.5" rx="10" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="712" y="137" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#e0e7ff">unified_config</text>
+    <text x="794" y="154" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#e2e8f0" text-anchor="middle">Typed Subsystems</text>
+  </g>
+  <g class="dg-container">
+    <rect x="24" y="204.5" width="880" height="152.5" rx="10" fill="#042f2e" stroke="#2dd4bf" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M34,204.5 h860 a10,10 0 0 1 10,10 v18 h-880 v-18 a10,10 0 0 1 10,-10 z" fill="#115e59" opacity="0.90"/>
+    <line x1="24" y1="232.5" x2="904" y2="232.5" stroke="#2dd4bf" stroke-width="0.8" opacity="0.45"/>
+    <text x="38" y="223" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ccfbf1">config_watcher Hot-Reload Sequence</text>
+  </g>
+  <g class="dg-card">
+    <rect x="38" y="242.5" width="192" height="56.5" rx="10" fill="#042f2e" stroke="#2dd4bf" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="52" y="263.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#ccfbf1">FS Events</text>
+    <text x="134" y="280.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#e2e8f0" text-anchor="middle">inotify / kqueue</text>
+  </g>
+  <path d="M 230 270.8 L 256 270.8" fill="none" stroke="#2dd4bf" stroke-width="1.6" marker-end="url(#arrow-teal)"/>
+  <g class="dg-card">
+    <rect x="258" y="242.5" width="192" height="56.5" rx="10" fill="#042f2e" stroke="#2dd4bf" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="272" y="263.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#ccfbf1">Debounce</text>
+    <text x="354" y="280.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#e2e8f0" text-anchor="middle">100 ms coalesce</text>
+  </g>
+  <path d="M 450 270.8 L 476 270.8" fill="none" stroke="#2dd4bf" stroke-width="1.6" marker-end="url(#arrow-teal)"/>
+  <g class="dg-card">
+    <rect x="478" y="242.5" width="192" height="56.5" rx="10" fill="#042f2e" stroke="#2dd4bf" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="492" y="263.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#ccfbf1">Validate Fields</text>
+    <text x="574" y="280.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#e2e8f0" text-anchor="middle">Reloadable check</text>
+  </g>
+  <path d="M 670 270.8 L 696 270.8" fill="none" stroke="#2dd4bf" stroke-width="1.6" marker-end="url(#arrow-teal)"/>
+  <g class="dg-card">
+    <rect x="698" y="242.5" width="192" height="56.5" rx="10" fill="#042f2e" stroke="#2dd4bf" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="712" y="263.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#ccfbf1">Atomic Swap</text>
+    <text x="794" y="280.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#e2e8f0" text-anchor="middle">Notify callbacks</text>
+  </g>
+  <g class="dg-note">
+    <rect x="38" y="311" width="852" height="32" rx="8" fill="#271a03" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4,3"/>
+    <text x="50" y="329" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#cbd5e1">Non-reloadable settings (e.g., thread pool size) reject live swap and require process restart.</text>
+  </g>
+  <g class="dg-legend">
+    <rect x="24" y="371" width="880" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+    <line x1="40" y1="387" x2="66" y2="387" stroke="#818cf8" stroke-width="1.8" marker-end="url(#arrow-indigo)"/>
+    <text x="74" y="390.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Configuration resolution stage</text>
+    <line x1="265.2" y1="387" x2="291.2" y2="387" stroke="#2dd4bf" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+    <text x="299.2" y="390.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Hot-reload pipeline stage</text>
+  </g>
+</svg>

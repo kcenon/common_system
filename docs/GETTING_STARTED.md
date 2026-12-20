@@ -1,3 +1,13 @@
+---
+doc_id: "COM-GUID-038"
+doc_title: "Getting Started with common_system"
+doc_version: "1.0.0"
+doc_date: "2026-12-20"
+doc_status: "Released"
+project: "common_system"
+category: "GUID"
+---
+
 # Getting Started with common_system
 
 This guide walks you through installing **common_system**, writing your first

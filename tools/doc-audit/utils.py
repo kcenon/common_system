@@ -1,6 +1,5 @@
 """Utility functions for file discovery and path resolution."""
 
-import os
 import re
 from pathlib import Path
 from typing import Optional
@@ -14,9 +13,56 @@ def find_docs_dir(project_path: str) -> Optional[Path]:
     return None
 
 
-def discover_md_files(docs_dir: Path) -> list[Path]:
-    """Discover all .md files in the docs directory recursively."""
-    return sorted(docs_dir.rglob("*.md"))
+def is_archived(filepath: Path, docs_dir: Path) -> bool:
+    """Return True if filepath resides under an archive/ directory."""
+    try:
+        rel_parts = filepath.resolve().relative_to(docs_dir.resolve()).parts
+    except ValueError:
+        return "archive" in filepath.parts
+    return "archive" in rel_parts
+
+
+def discover_md_files(docs_dir: Path, include_archive: bool = False) -> list[Path]:
+    """Discover .md files in the docs directory recursively."""
+    files = sorted(docs_dir.rglob("*.md"))
+    if include_archive:
+        return files
+    return [p for p in files if not is_archived(p, docs_dir)]
+
+
+def discover_active_project_md_files(project_dir: Path) -> list[Path]:
+    """Discover root README*.md and non-archived docs/**/*.md files."""
+    found: list[Path] = []
+    for name in ("README.md", "README.kr.md"):
+        p = project_dir / name
+        if p.is_file():
+            found.append(p)
+    docs_dir = project_dir / "docs"
+    if docs_dir.is_dir():
+        found.extend(discover_md_files(docs_dir, include_archive=False))
+    return found
+
+
+def strip_inline_code(line: str) -> str:
+    """Replace inline code spans with spaces of equal length."""
+    out: list[str] = []
+    i = 0
+    n = len(line)
+    while i < n:
+        if line[i] == "`":
+            j = i
+            while j < n and line[j] == "`":
+                j += 1
+            ticks = line[i:j]
+            end = line.find(ticks, j)
+            if end >= 0:
+                stop = end + len(ticks)
+                out.append(" " * (stop - i))
+                i = stop
+                continue
+        out.append(line[i])
+        i += 1
+    return "".join(out)
 
 
 def extract_frontmatter(filepath: Path) -> Optional[dict[str, str]]:
@@ -43,7 +89,7 @@ def extract_frontmatter(filepath: Path) -> Optional[dict[str, str]]:
         if ":" in line:
             key, val = line.split(":", 1)
             key = key.strip()
-            val = val.strip().strip('"')
+            val = val.strip().strip('"').strip("'")
             result[key] = val
 
     return result

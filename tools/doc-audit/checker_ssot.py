@@ -40,8 +40,8 @@ def _parse_registry_table(readme_path: Path) -> list[dict[str, str]]:
                 doc_id = cols[1].strip()
                 topic = cols[2].strip()
 
-                # Extract file path from markdown link [name](./path)
-                link_match = re.search(r"\]\(\./([^)]+)\)", cols[3])
+                # Extract file path from markdown link [name](./path) or [name](path)
+                link_match = re.search(r"\]\((?:\./)?([^)]+)\)", cols[3])
                 file_path = link_match.group(1) if link_match else ""
 
                 status_val = cols[4].strip() if len(cols) >= 5 else ""
@@ -86,9 +86,9 @@ def check_ssot(docs_dir: Path) -> CheckResult:
         ))
         return result
 
-    # Collect all doc_ids from actual files
+    # Collect all doc_ids from actual active files
     actual_files: dict[str, str] = {}  # rel_path -> doc_id
-    all_md_files = discover_md_files(docs_dir)
+    all_md_files = discover_md_files(docs_dir, include_archive=False)
 
     for md_file in all_md_files:
         rel = str(md_file.relative_to(docs_dir))

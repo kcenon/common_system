@@ -12,7 +12,7 @@ category: "PROJ"
 
 > **SSOT**: This document is the single source of truth for **[SYSTEM_NAME] Features**.
 
-> **Language:** **English** | [한국어](FEATURES.kr.md)
+> **Language:** **English** | ``[한국어](FEATURES.kr.md)``
 
 **Version:** X.Y.Z
 **Last Updated:** YYYY-MM-DD
@@ -93,7 +93,7 @@ void example() {
 
 **Related:**
 - [Feature 2](#feature-2-feature-name) - Related feature
-- [API Reference](../../API_REFERENCE.md#feature-1) - Detailed API
+- ``[API Reference](../../API_REFERENCE.md#feature-1)`` - Detailed API
 
 ---
 

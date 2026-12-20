@@ -715,8 +715,8 @@ Result<Config> load_config() {
 
 ## 참고 자료
 
-- [Result<T> 구현](../include/kcenon/common/patterns/result.h)
-- [에러 코드 레지스트리](../include/kcenon/common/error/error_codes.h)
+- [Result<T> 구현](../../include/kcenon/common/patterns/result.h)
+- [에러 코드 레지스트리](../../include/kcenon/common/error/error_codes.h)
 - [RAII 가이드라인](RAII_GUIDELINES.md)
 - [스마트 포인터 가이드라인](SMART_POINTER_GUIDELINES.md)
 

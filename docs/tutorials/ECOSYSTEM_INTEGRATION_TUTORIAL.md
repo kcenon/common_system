@@ -44,40 +44,11 @@ This tutorial walks through integrating common_system, thread_system, logger_sys
 
 ## Architecture Overview
 
-```mermaid
-graph TB
-    common["common_system (Tier 0: Result, DI, EventBus)"]
-    thread["thread_system (Tier 1: Thread Pool)"]
-    container["container_system (Tier 1: Serialization)"]
-    logger["logger_system (Tier 2: Structured Logging)"]
-    database["database_system (Tier 3: Persistence)"]
-    monitoring["monitoring_system (Tier 3: Metrics & Tracing)"]
-    network["network_system (Tier 4: Zero-Asio TCP/HTTP/QUIC/gRPC)"]
-    pacs["pacs_system (Tier 5: DICOM)"]
-
-    thread --> common
-    container --> common
-    logger --> common
-    database --> common
-    monitoring --> common
-    monitoring --> thread
-    network --> common
-    network --> thread
-
-    logger -.optional.-> thread
-    monitoring -.optional.-> logger
-    monitoring -.optional.-> network
-    database -.optional.-> thread
-    database -.optional.-> container
-    database -.optional.-> monitoring
-    pacs --> common
-    pacs --> thread
-    pacs --> container
-    pacs --> logger
-    pacs --> network
-    pacs -.optional.-> database
-    pacs -.optional.-> monitoring
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/tutorial-stack-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/tutorial-stack.svg">
+  <img src="../assets/diagrams/tutorial-stack.svg" alt="Ecosystem Integration Tutorial Architecture Stack">
+</picture>
 
 The tiered architecture ensures each system depends only on lower tiers, preventing circular dependencies.
 

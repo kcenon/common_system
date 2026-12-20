@@ -184,6 +184,12 @@ repositories, tiers, and dependencies (see also [docs/ECOSYSTEM.md](docs/ECOSYST
 Use its [version baseline](docs/ECOSYSTEM_OVERVIEW.md#versions) when choosing
 compatible port versions and the highest compiler requirement in your dependency chain.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/ecosystem-self-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/diagrams/ecosystem-self.svg">
+  <img src="docs/assets/diagrams/ecosystem-self.svg" alt="kcenon 14-repository ecosystem topology highlighting common_system">
+</picture>
+
 The [ecosystem vcpkg workflow](https://github.com/kcenon/common_system/actions/workflows/ecosystem-vcpkg-integration.yml)
 builds consumer ports on Ubuntu and macOS. Its
 [definition](.github/workflows/ecosystem-vcpkg-integration.yml) records PR path filters,
@@ -191,7 +197,8 @@ the Wednesday 03:43 UTC schedule, and manual dispatch support.
 
 ## Performance
 
-See [benchmark evidence and methodology](docs/BENCHMARKS.md) for recorded workloads,
+See the [performance baseline](docs/performance/BASELINE.md) and
+[benchmark evidence and methodology](docs/BENCHMARKS.md) for recorded workloads,
 the measurement environment, commands, raw results, and interpretation limits.
 
 ## Testing

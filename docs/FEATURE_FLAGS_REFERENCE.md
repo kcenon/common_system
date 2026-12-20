@@ -1,8 +1,8 @@
 ---
-doc_id: "COM-GUID-004-REF"
+doc_id: "COM-GUID-032"
 doc_title: "Feature Flags Framework - API Reference"
 doc_version: "1.0.0"
-doc_date: "2026-04-04"
+doc_date: "2026-12-20"
 doc_status: "Released"
 project: "common_system"
 category: "GUID"
@@ -12,8 +12,7 @@ category: "GUID"
 
 > **SSOT**: This document is part of the [Feature Flags Framework Guide](FEATURE_FLAGS_GUIDE.md).
 
-<!-- TODO: target file does not exist -->
-> **Language:** **English** | [한국어](FEATURE_FLAGS_GUIDE.kr.md)
+> **Language:** **English**
 
 Header-level API reference for all feature flag macros, detection logic, and system dependency flags.
 

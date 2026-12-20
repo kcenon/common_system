@@ -19,13 +19,19 @@ jobs:
       matrix:
         repo:
           - common_system
+          - container_system
           - thread_system
           - logger_system
-          - container_system
-          - monitoring_system
           - database_system
+          - monitoring_system
           - network_system
+          - file_trans_system
+          - messaging_system
           - pacs_system
+          - pacs_bridge
+          - dicom_viewer
+          - vcpkg-registry
+          - dcmtk-docker
 
     steps:
       - name: Checkout audit tool

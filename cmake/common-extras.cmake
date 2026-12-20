@@ -56,14 +56,19 @@ endif()
 if(COMMON_BUILD_DOCS)
     find_package(Doxygen)
     if(DOXYGEN_FOUND)
-        set(DOXYGEN_IN ${CMAKE_CURRENT_SOURCE_DIR}/docs/Doxyfile.in)
-        set(DOXYGEN_OUT ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile)
-
-        configure_file(${DOXYGEN_IN} ${DOXYGEN_OUT} @ONLY)
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/docs/Doxyfile.in")
+            set(DOXYGEN_IN ${CMAKE_CURRENT_SOURCE_DIR}/docs/Doxyfile.in)
+            set(DOXYGEN_OUT ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile)
+            configure_file(${DOXYGEN_IN} ${DOXYGEN_OUT} @ONLY)
+            set(_COMMON_DOXYGEN_WD ${CMAKE_CURRENT_BINARY_DIR})
+        else()
+            set(DOXYGEN_OUT ${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile)
+            set(_COMMON_DOXYGEN_WD ${CMAKE_CURRENT_SOURCE_DIR})
+        endif()
 
         add_custom_target(common_docs ALL
             COMMAND ${DOXYGEN_EXECUTABLE} ${DOXYGEN_OUT}
-            WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+            WORKING_DIRECTORY ${_COMMON_DOXYGEN_WD}
             COMMENT "Generating API documentation with Doxygen"
             VERBATIM
         )

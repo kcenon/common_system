@@ -1,5 +1,5 @@
 ---
-doc_id: "COM-FEAT-002b"
+doc_id: "COM-FEAT-004"
 doc_title: "Common System - Dependency Injection & Configuration"
 doc_version: "1.0.0"
 doc_date: "2026-04-04"
