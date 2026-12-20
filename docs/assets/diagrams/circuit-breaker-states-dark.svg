@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 845.9 356" width="845.9" height="356" role="img" aria-label="common_system::resilience::circuit_breaker State Machine">
+  <title>common_system::resilience::circuit_breaker State Machine</title>
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#000000" flood-opacity="0.40"/>
+    </filter>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#818cf8"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#c084fc"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#fb7185"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect width="845.9" height="356" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="24" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#f8fafc">common_system::resilience::circuit_breaker State Machine</text>
+  <text x="24" y="54" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#94a3b8">include/kcenon/common/resilience/circuit_breaker.h</text>
+  <g class="dg-pill">
+    <rect x="749.3" y="20" width="72.6" height="20" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="1"/>
+    <text x="785.6" y="33.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#d1fae5" text-anchor="middle">Resilience</text>
+  </g>
+  <line x1="24" y1="66" x2="821.9" y2="66" stroke="#334155" stroke-width="1"/>
+  <g class="dg-card">
+    <rect x="30" y="96" width="200.5" height="50" rx="25" fill="#022c22" stroke="#34d399" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="130.2" y="119" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#d1fae5" text-anchor="middle">CLOSED</text>
+    <text x="130.2" y="134" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10.2" fill="#cbd5e1" text-anchor="middle">Normal requests; track failures</text>
+  </g>
+  <g class="dg-card">
+    <rect x="613.0" y="96" width="202.9" height="50" rx="25" fill="#2c0a14" stroke="#fb7185" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="714.4" y="119" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffe4e6" text-anchor="middle">OPEN</text>
+    <text x="714.4" y="134" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10.2" fill="#cbd5e1" text-anchor="middle">Reject immediately; wait timeout</text>
+  </g>
+  <g class="dg-card">
+    <rect x="350.5" y="220" width="142.5" height="50" rx="25" fill="#271a03" stroke="#fbbf24" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="421.7" y="243" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#fef3c7" text-anchor="middle">HALF_OPEN</text>
+    <text x="421.7" y="258" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10.2" fill="#cbd5e1" text-anchor="middle">Allow probe requests</text>
+  </g>
+  <path d="M 130.2 96 L 130.2 68 L 714.4 68 L 714.4 94" fill="none" stroke="#fb7185" stroke-width="1.6" marker-end="url(#arrow-rose)"/>
+  <g class="dg-edge-label">
+    <rect x="339.7" y="59" width="165.2" height="18" rx="4" fill="#1e293b" fill-opacity="0.95" stroke="#475569" stroke-width="0.9"/>
+    <text x="422.3" y="71.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#fb7185" text-anchor="middle">failures &gt;= failure_threshold</text>
+  </g>
+  <path d="M 613.0 121 L 421.7 121 L 421.7 218" fill="none" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#arrow-amber)"/>
+  <g class="dg-edge-label">
+    <rect x="470.8" y="112" width="93.2" height="18" rx="4" fill="#1e293b" fill-opacity="0.95" stroke="#475569" stroke-width="0.9"/>
+    <text x="517.4" y="124.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#fbbf24" text-anchor="middle">timeout expires</text>
+  </g>
+  <path d="M 350.5 245 L 130.2 245 L 130.2 148" fill="none" stroke="#34d399" stroke-width="1.6" marker-end="url(#arrow-emerald)"/>
+  <g class="dg-edge-label">
+    <rect x="151.7" y="236" width="177.2" height="18" rx="4" fill="#1e293b" fill-opacity="0.95" stroke="#475569" stroke-width="0.9"/>
+    <text x="240.3" y="248.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#34d399" text-anchor="middle">successes &gt;= success_threshold</text>
+  </g>
+  <path d="M 421.7 270 L 421.7 302 L 714.4 302 L 714.4 148" fill="none" stroke="#fb7185" stroke-width="1.6" marker-end="url(#arrow-rose)"/>
+  <g class="dg-edge-label">
+    <rect x="516.7" y="293" width="102.8" height="18" rx="4" fill="#1e293b" fill-opacity="0.95" stroke="#475569" stroke-width="0.9"/>
+    <text x="568.1" y="305.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#fb7185" text-anchor="middle">any probe failure</text>
+  </g>
+  <g class="dg-legend">
+    <rect x="24" y="308" width="797.9" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+    <line x1="40" y1="324" x2="66" y2="324" stroke="#34d399" stroke-width="1.8" marker-end="url(#arrow-emerald)"/>
+    <text x="74" y="327.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Recovery transition</text>
+    <line x1="205.5" y1="324" x2="231.5" y2="324" stroke="#fb7185" stroke-width="1.8" marker-end="url(#arrow-rose)"/>
+    <text x="239.5" y="327.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Fault trip transition</text>
+  </g>
+</svg>

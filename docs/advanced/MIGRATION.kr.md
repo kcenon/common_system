@@ -742,5 +742,3 @@ cmake --build build
 - [INTEGRATION.md](../guides/INTEGRATION.md) - 예제를 포함한 통합 가이드
 - [ARCHITECTURE.md](../ARCHITECTURE.md) - 시스템 아키텍처
 - [INTEGRATION_POLICY.md](../guides/INTEGRATION_POLICY.md) - 통합 tier 및 정책
-<!-- TODO: target file does not exist -->
-- [NEED_TO_FIX.md](./NEED_TO_FIX.md) - 프로젝트 개선 추적

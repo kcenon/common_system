@@ -182,6 +182,12 @@ Unix에서는 `build/Release/common_example`을 실행하세요.
 호환되는 포트 버전을 선택할 때 [버전 기준선](docs/ECOSYSTEM_OVERVIEW.md#versions)을
 사용하고 의존성 중 가장 높은 컴파일러 요구사항을 적용하세요.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/ecosystem-self-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/diagrams/ecosystem-self.svg">
+  <img src="docs/assets/diagrams/ecosystem-self.svg" alt="common_system을 강조한 kcenon 14개 저장소 생태계 토폴로지">
+</picture>
+
 [생태계 vcpkg 워크플로](https://github.com/kcenon/common_system/actions/workflows/ecosystem-vcpkg-integration.yml)는
 Ubuntu와 macOS에서 소비자 포트를 빌드합니다.
 [워크플로 정의](.github/workflows/ecosystem-vcpkg-integration.yml)에 PR 경로 필터,
@@ -189,6 +195,7 @@ Ubuntu와 macOS에서 소비자 포트를 빌드합니다.
 
 ## 성능
 
+[성능 베이스라인](docs/performance/BASELINE.kr.md)과
 [벤치마크 근거 및 측정 방법](docs/BENCHMARKS.kr.md)에서 기록된 작업 부하,
 측정 환경, 명령, 원본 결과 및 해석의 한계를 확인하세요.
 

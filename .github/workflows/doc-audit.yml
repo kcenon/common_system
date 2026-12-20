@@ -9,6 +9,8 @@ on:
       - 'CLAUDE.md'
       - 'scripts/readme_lint.py'
       - 'scripts/tests/**'
+      - 'tools/diagram-gen/**'
+      - 'tools/doc-audit/**'
       - '.github/workflows/**'
 
 permissions:
@@ -33,8 +35,17 @@ jobs:
       - name: Test README lint
         run: python3 -m unittest discover -s scripts/tests -p 'test_readme_lint.py'
 
+      - name: Test doc-audit checkers
+        run: python3 -m unittest discover -s scripts/tests -p 'test_doc_audit.py'
+
       - name: Lint READMEs
         run: python3 scripts/readme_lint.py README.md README.kr.md
+
+      - name: Test diagram generator and linter
+        run: python3 -m unittest discover -s tools/diagram-gen/tests
+
+      - name: Lint SVG diagrams
+        run: python3 tools/diagram-gen/cli.py lint .
 
       - name: Install dependencies
         run: pip install pyyaml

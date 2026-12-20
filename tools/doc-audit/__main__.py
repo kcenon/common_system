@@ -18,6 +18,7 @@ from .checker_metadata import check_metadata
 from .checker_links import check_links
 from .checker_ssot import check_ssot
 from .checker_structure import check_structure
+from .checker_diagrams import check_diagrams
 from .report import generate_markdown, generate_json
 
 
@@ -25,15 +26,17 @@ def run_audit(project_path: str, quick: bool = False) -> AuditReport:
     """Run all audit checks on a single project."""
     project_name = detect_project_name(project_path)
     report = AuditReport(project_name=project_name, project_path=project_path)
+    project_dir = Path(project_path)
 
     docs_dir = find_docs_dir(project_path)
     if docs_dir is None:
         print(f"  [SKIP] {project_name}: no docs/ directory found", file=sys.stderr)
         return report
 
-    # Always run metadata and structure checks
+    # Always run metadata, structure, and diagram checks
     report.results.append(check_metadata(docs_dir))
     report.results.append(check_structure(docs_dir))
+    report.results.append(check_diagrams(project_dir))
 
     if not quick:
         report.results.append(check_links(docs_dir))

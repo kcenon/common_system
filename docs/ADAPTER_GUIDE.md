@@ -12,8 +12,7 @@ category: "GUID"
 
 > **SSOT**: This document is the single source of truth for **Adapter Framework Guide**.
 
-<!-- TODO: target file does not exist -->
-> **Language:** **English** | [한국어](ADAPTER_GUIDE.kr.md)
+> **Language:** **English**
 
 **Complete Guide**: Type-Safe Adapters, Interface Adaptation, and Cross-System Integration
 

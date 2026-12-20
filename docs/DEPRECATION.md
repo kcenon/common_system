@@ -456,7 +456,7 @@ For tracking the overall deprecation plan, see [#213](https://github.com/kcenon/
 
 ## Related Documentation
 
-- [CHANGELOG](CHANGELOG.md) - Version history with deprecation notices
+- [CHANGELOG](../CHANGELOG.md) - Version history with deprecation notices
 - [API Reference](API_REFERENCE.md) - Complete API documentation
 - [Migration Guide](advanced/MIGRATION.md) - General migration guidance
 - [Logging Best Practices](guides/LOGGING_BEST_PRACTICES.md) - Recommended logging patterns

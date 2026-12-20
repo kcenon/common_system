@@ -12,7 +12,7 @@ category: "GUID"
 
 > **SSOT**: This document is the single source of truth for **[Guide Title]**.
 
-> **Language:** **English** | [한국어](GUIDE_NAME.kr.md)
+> **Language:** **English** | ``[한국어](GUIDE_NAME.kr.md)``
 
 **Version:** X.Y.Z
 **Last Updated:** YYYY-MM-DD
@@ -242,7 +242,7 @@ fix_command
 
 If you encounter issues not covered here:
 
-1. Check [FAQ](FAQ.md)
+1. Check ``[FAQ](FAQ.md)``
 2. Search [GitHub Issues](https://github.com/kcenon/[SYSTEM_NAME]/issues)
 3. Ask on [GitHub Discussions](https://github.com/kcenon/[SYSTEM_NAME]/discussions)
 
@@ -254,13 +254,13 @@ Now that you've completed this guide, consider:
 
 ### Related Guides
 
-- [Related Guide 1](RELATED_GUIDE_1.md) - Description
-- [Related Guide 2](RELATED_GUIDE_2.md) - Description
+- ``[Related Guide 1](RELATED_GUIDE_1.md)`` - Description
+- ``[Related Guide 2](RELATED_GUIDE_2.md)`` - Description
 
 ### Advanced Topics
 
-- [Advanced Topic 1](../advanced/TOPIC_1.md) - Description
-- [Advanced Topic 2](../advanced/TOPIC_2.md) - Description
+- ``[Advanced Topic 1](../advanced/TOPIC_1.md)`` - Description
+- ``[Advanced Topic 2](../advanced/TOPIC_2.md)`` - Description
 
 ### Practice Exercises
 
@@ -313,9 +313,9 @@ Was this guide helpful? Let us know:
 
 ## Related Documents
 
-- [Architecture](../ARCHITECTURE.md) - System design
-- [API Reference](../API_REFERENCE.md) - Detailed API
-- [Best Practices](BEST_PRACTICES.md) - Recommended patterns
+- ``[Architecture](../ARCHITECTURE.md)`` - System design
+- ``[API Reference](../API_REFERENCE.md)`` - Detailed API
+- ``[Best Practices](BEST_PRACTICES.md)`` - Recommended patterns
 
 ---
 

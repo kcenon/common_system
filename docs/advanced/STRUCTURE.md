@@ -12,8 +12,7 @@ category: "ARCH"
 
 > **SSOT**: This document is the single source of truth for **Common System - Project Structure**.
 
-<!-- TODO: target file does not exist -->
-**English | [한국어](STRUCTURE.kr.md)**
+**English**
 
 ---
 

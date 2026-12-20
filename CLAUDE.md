@@ -57,7 +57,7 @@ sanitizers, benchmarks, CVE scan, SBOM, Doxygen docs.
 ## Key Patterns
 
 - **Header-only by default** — `INTERFACE` CMake target, zero build cost for consumers
-- **Result\<T\>** — `std::optional<T>` value + `std::optional<error_info>` error; default ctor deleted
+- **Result\<T\>** — `std::variant<T, std::unique_ptr<error_info>> storage_` (compact value-or-heap-error storage); default ctor deleted
 - **C++20 concepts** — `Resultable`, `Unwrappable`, domain-specific concepts throughout
 - **Interface-driven design** — Pure virtual `IExecutor`, `IJob`, `ILogger`, `IDatabase`
 - **Error code ranges** — Centralized registry: common (-1 to -99), thread (-100 to -199), etc.
@@ -65,16 +65,21 @@ sanitizers, benchmarks, CVE scan, SBOM, Doxygen docs.
 
 ## Ecosystem Position
 
-**Tier 0** — Foundation layer. All ecosystem projects depend on this.
+**Tier 0** — Foundation layer for the 14-repository kcenon ecosystem (Tiers 0–6 + Infrastructure).
 
 | Downstream | Uses |
 |------------|------|
-| thread_system | `IExecutor` |
+| thread_system | `IExecutor`, `Result<T>` |
 | container_system | `Result<T>` |
 | logger_system | `Result<T>`, `ILogger` |
-| monitoring_system | Event bus |
+| monitoring_system | `IMonitor`, Event bus, `Result<T>` |
 | database_system | `Result<T>`, `IExecutor` |
-| network_system | `IExecutor` |
+| network_system | `IExecutor`, `Result<T>` |
+| messaging_system | `ILogger`, `Result<T>`, resilience |
+| file_trans_system | `Result<T>`, shared interfaces |
+| pacs_system | `Result<T>`, interfaces, error codes |
+| pacs_bridge | Core interfaces, Event bus (integrated mode) |
+| dicom_viewer | Transitive via `pacs_system` |
 
 ## Dependencies
 

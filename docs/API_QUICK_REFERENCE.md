@@ -1,3 +1,13 @@
+---
+doc_id: "COM-API-006"
+doc_title: "API Quick Reference"
+doc_version: "1.0.0"
+doc_date: "2026-12-20"
+doc_status: "Released"
+project: "common_system"
+category: "API"
+---
+
 # API Quick Reference
 
 One-page cheat sheet for the most common **common_system** APIs.

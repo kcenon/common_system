@@ -851,9 +851,9 @@ Result<void> bad_log_metric(const std::string& name, double value) {
 
 ## References
 
-- [Result<T> Implementation](../include/kcenon/common/patterns/result.h)
-- [Event Bus Implementation](../include/kcenon/common/patterns/event_bus.h)
-- [Error Codes Registry](../include/kcenon/common/error/error_codes.h)
+- [Result<T> Implementation](../../include/kcenon/common/patterns/result.h)
+- [Event Bus Implementation](../../include/kcenon/common/patterns/event_bus.h)
+- [Error Codes Registry](../../include/kcenon/common/error/error_codes.h)
 - [RAII Guidelines](RAII_GUIDELINES.md)
 - [Smart Pointer Guidelines](SMART_POINTER_GUIDELINES.md)
 

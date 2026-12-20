@@ -14,6 +14,7 @@ category: "PERF"
 
 This page presents an existing CI measurement with its raw output and provenance.
 The document date describes this edit, not a new benchmark execution.
+See [Performance Baseline](performance/BASELINE.md) for the consolidated baseline summary.
 
 ## Recorded Snapshot
 

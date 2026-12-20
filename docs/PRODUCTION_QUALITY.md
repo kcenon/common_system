@@ -702,7 +702,7 @@ call  use
 - [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) - Code organization
 - [ARCHITECTURE.md](ARCHITECTURE.md) - Architecture guide
 - [API_REFERENCE.md](API_REFERENCE.md) - API documentation
-- [CHANGELOG.md](CHANGELOG.md) - Version history
+- [CHANGELOG.md](../CHANGELOG.md) - Version history
 
 **Language Support**:
 - English (primary)
