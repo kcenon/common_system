@@ -1,5 +1,5 @@
 ---
-doc_id: "COM-INTR-002a"
+doc_id: "COM-INTR-008"
 doc_title: "Cross-System Integration Guide - Dependency Map"
 doc_version: "1.0.0"
 doc_date: "2026-04-04"
@@ -452,36 +452,11 @@ service->set_logger(container.resolve<interfaces::ILogger>());
 
 #### Application Lifecycle Stages
 
-```
-┌─────────────────────────────────────────────────┐
-│ Stage 1: Configuration Loading                 │
-│  → Parse YAML/JSON config                      │
-│  → Validate settings                           │
-│  → Set environment variables                   │
-└─────────────────────────────────────────────────┘
-                    ↓
-┌─────────────────────────────────────────────────┐
-│ Stage 2: Bootstrapping                         │
-│  → unified_bootstrapper::initialize()          │
-│  → Service registration                        │
-│  → Dependency resolution                       │
-└─────────────────────────────────────────────────┘
-                    ↓
-┌─────────────────────────────────────────────────┐
-│ Stage 3: Running                               │
-│  → Application logic executes                  │
-│  → Services interact via interfaces            │
-│  → Event bus handles cross-system messages     │
-└─────────────────────────────────────────────────┘
-                    ↓
-┌─────────────────────────────────────────────────┐
-│ Stage 4: Graceful Shutdown                     │
-│  → Signal received (SIGTERM/SIGINT)            │
-│  → unified_bootstrapper::shutdown()            │
-│  → Shutdown hooks called (reverse order)       │
-│  → Services cleared from container             │
-└─────────────────────────────────────────────────┘
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/diagrams/lifecycle-stages-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/diagrams/lifecycle-stages.svg">
+  <img src="./assets/diagrams/lifecycle-stages.svg" alt="Unified Application Lifecycle Stages">
+</picture>
 
 #### Complete Lifecycle Example
 

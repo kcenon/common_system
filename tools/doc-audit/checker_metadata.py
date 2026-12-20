@@ -12,9 +12,9 @@ from .utils import discover_md_files, extract_frontmatter
 
 
 def check_metadata(docs_dir: Path) -> CheckResult:
-    """Validate YAML frontmatter for all markdown files in docs/."""
+    """Validate YAML frontmatter for all active markdown files in docs/."""
     result = CheckResult(checker_name="Metadata")
-    md_files = discover_md_files(docs_dir)
+    md_files = discover_md_files(docs_dir, include_archive=False)
     seen_ids: dict[str, Path] = {}
 
     for md_file in md_files:
@@ -30,8 +30,11 @@ def check_metadata(docs_dir: Path) -> CheckResult:
             ))
             continue
 
-        # Check required fields
+        # Check required fields (allow Jekyll site index pages to omit doc_id/category unless present)
+        is_jekyll_page = "layout" in fm and "doc_id" not in fm
         for field_name in REQUIRED_FIELDS:
+            if is_jekyll_page:
+                continue
             if field_name not in fm or not fm[field_name]:
                 result.findings.append(Finding(
                     checker="Metadata",

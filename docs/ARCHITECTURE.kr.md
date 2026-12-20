@@ -20,46 +20,11 @@ category: "ARCH"
 
 ## 레이어 아키텍처
 
-```
-+-------------------------------------------------------------+
-|     Tier 6: 의료 애플리케이션 및 게이트웨이                  |
-|     (pacs_bridge, dicom_viewer)                             |
-+-------------------------------------------------------------+
-                              |
-+-------------------------------------------------------------+
-|     Tier 5: 도메인 서비스 및 메시징                          |
-|     (pacs_system, file_trans_system,                        |
-|      messaging_system [experimental])                       |
-+-------------------------------------------------------------+
-                              |
-+-------------------------------------------------------------+
-|     Tier 4: 네트워킹 (Zero-Asio)                            |
-|     (network_system -- kqueue/epoll/IOCP + OpenSSL)         |
-+-------------------------------------------------------------+
-                              |
-+-------------------------------------------------------------+
-|     Tier 3: 관측성 및 데이터                                 |
-|     (monitoring_system, database_system)                    |
-+-------------------------------------------------------------+
-                              |
-+-------------------------------------------------------------+
-|     Tier 2: 로깅                                            |
-|     (logger_system)                                         |
-+-------------------------------------------------------------+
-                              |
-+-------------------------------------------------------------+
-|     Tier 1: 핵심 시스템                                     |
-|     (thread_system, container_system)                       |
-+-------------------------------------------------------------+
-                              |
-+-------------------------------------------------------------+
-|     Tier 0: 기반 계층 (common_system)                       |
-|     - ILogger, IMonitor, IExecutor                          |
-|     - Result<T>, VoidResult, service_container, event_bus   |
-+-------------------------------------------------------------+
-
-지원 인프라: vcpkg-registry, dcmtk-docker
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/diagrams/layer-architecture-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/diagrams/layer-architecture.svg">
+  <img src="./assets/diagrams/layer-architecture.svg" alt="Tier 0-6 및 인프라 기반 kcenon 생태계 계층 아키텍처">
+</picture>
 
 ## 시스템 의존성
 
@@ -67,60 +32,11 @@ category: "ARCH"
 
 실선 화살표는 필수 생태계 의존성, 점선 화살표는 선택적 또는 통합 모드 의존성을 나타냅니다.
 
-```mermaid
-graph TD
-    common["Tier 0: common_system"]
-    thread["Tier 1: thread_system"]
-    container["Tier 1: container_system"]
-    logger["Tier 2: logger_system"]
-    monitoring["Tier 3: monitoring_system"]
-    database["Tier 3: database_system"]
-    network["Tier 4: network_system (Zero-Asio)"]
-    messaging["Tier 5: messaging_system (experimental)"]
-    file_trans["Tier 5: file_trans_system"]
-    pacs["Tier 5: pacs_system"]
-    bridge["Tier 6: pacs_bridge"]
-    viewer["Tier 6: dicom_viewer"]
-
-    thread --> common
-    container --> common
-    logger --> common
-    logger -.-> thread
-    monitoring --> common
-    monitoring --> thread
-    monitoring -.-> logger
-    monitoring -.-> network
-    database --> common
-    database -.-> thread
-    database -.-> container
-    database -.-> logger
-    database -.-> monitoring
-    network --> common
-    network --> thread
-    messaging --> common
-    messaging --> thread
-    messaging --> container
-    messaging -.-> network
-    messaging -.-> logger
-    messaging -.-> monitoring
-    messaging -.-> database
-    file_trans --> common
-    file_trans --> thread
-    file_trans --> container
-    file_trans --> network
-    file_trans -.-> logger
-    pacs --> common
-    pacs --> thread
-    pacs --> container
-    pacs --> logger
-    pacs --> network
-    pacs -.-> database
-    pacs -.-> monitoring
-    bridge -.-> pacs
-    bridge -.-> messaging
-    bridge -.-> network
-    viewer --> pacs
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/diagrams/ecosystem-topology-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/diagrams/ecosystem-topology.svg">
+  <img src="./assets/diagrams/ecosystem-topology.svg" alt="kcenon 14개 저장소 생태계 의존성 그래프">
+</picture>
 
 ### 의존성 상세
 
@@ -326,64 +242,11 @@ kcenon.common (메인 모듈)
 
 ### 모듈 빌드 의존성
 
-```mermaid
-graph TD
-    subgraph "Tier 0 - 기반"
-        common[kcenon.common]
-    end
-
-    subgraph "Tier 1 - 핵심"
-        thread[kcenon.thread]
-        container[kcenon.container]
-    end
-
-    subgraph "Tier 2 - 로깅"
-        logger[kcenon.logger]
-    end
-
-    subgraph "Tier 3 - 서비스"
-        database[kcenon.database]
-        monitoring[kcenon.monitoring]
-    end
-
-    subgraph "Tier 4 - 네트워크"
-        network[kcenon.network]
-    end
-
-    subgraph "Tier 5 - 도메인 서비스 및 메시징"
-        pacs[kcenon.pacs]
-        messaging["kcenon.messaging (experimental)"]
-    end
-
-    thread --> common
-    container --> common
-    logger --> common
-    logger -.-> thread
-    monitoring --> common
-    monitoring --> thread
-    database --> common
-    network --> common
-    network --> thread
-    pacs --> common
-    pacs --> thread
-    pacs --> container
-    pacs --> logger
-    pacs --> network
-    messaging --> common
-    messaging --> thread
-    messaging --> container
-    messaging -.-> network
-
-    style common fill:#e1f5ff
-    style thread fill:#fff4e1
-    style container fill:#fff4e1
-    style logger fill:#e8f5e9
-    style database fill:#e8f5e9
-    style monitoring fill:#e8f5e9
-    style network fill:#f3e5f5
-    style pacs fill:#fce4ec
-    style messaging fill:#fce4ec
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/diagrams/module-build-deps-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/diagrams/module-build-deps.svg">
+  <img src="./assets/diagrams/module-build-deps.svg" alt="Tier 0-5 C++20 명명된 모듈 빌드 의존성">
+</picture>
 
 ### 빌드 구성
 

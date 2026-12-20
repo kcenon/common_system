@@ -51,16 +51,22 @@ STANDARD_SECTIONS = [
     "License",
 ]
 
-# Project prefixes
+# Project prefixes for all 14 ecosystem repositories
 PROJECT_PREFIXES = {
     "common_system": "COM",
+    "container_system": "CNT",
     "thread_system": "THR",
     "logger_system": "LOG",
-    "container_system": "CNT",
-    "monitoring_system": "MON",
     "database_system": "DBS",
+    "monitoring_system": "MON",
     "network_system": "NET",
+    "file_trans_system": "FTS",
+    "messaging_system": "MSG",
     "pacs_system": "PAC",
+    "pacs_bridge": "PBR",
+    "dicom_viewer": "DCV",
+    "vcpkg-registry": "VCP",
+    "dcmtk-docker": "DCM",
 }
 
 # Ecosystem projects

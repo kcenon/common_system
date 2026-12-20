@@ -1,10 +1,7 @@
 # Changelog
 
 <!-- SSOT: This root CHANGELOG.md is the single source of truth for the
-     English changelog. The Korean translation lives at docs/CHANGELOG.kr.md.
-     The docs/ tree also carries a registry-tracked English copy
-     (docs/CHANGELOG.md, doc_id COM-PROJ-002) for the documentation portal;
-     this root file is canonical and the docs copy mirrors it. -->
+     English changelog. The Korean translation lives at docs/CHANGELOG.kr.md. -->
 
 > **SSOT:** This file is the single source of truth for the English changelog.
 > **Language:** **English** | [한국어](docs/CHANGELOG.kr.md)
@@ -15,6 +12,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- Add pure Python standard-library declarative SVG generator and linter (`tools/diagram-gen/`), 14-repository `ecosystem-topology.json` SSOT, and expand `doc-audit-ecosystem.yml` and `tools/doc-audit/` to all 14 repositories.
+
+### Changed
+
+- Modernize documentation across `common_system`, replace all active Mermaid blocks and core ASCII diagrams with Light/Dark SVG pairs, and archive superseded snapshots under `docs/archive/`.
 
 ## [1.0.0] - 2026-12-15
 

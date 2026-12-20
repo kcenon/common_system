@@ -3,10 +3,12 @@ doc_id: "COM-PROJ-007"
 doc_title: "Unified System SDK Improvement Proposal"
 doc_version: "1.0.0"
 doc_date: "2026-04-04"
-doc_status: "Released"
+doc_status: "Deprecated"
 project: "common_system"
 category: "PROJ"
 ---
+
+> **Deprecated / Archived**: Historical SDK improvement analysis superseded by current v1.0.0 architecture and [ECOSYSTEM_OVERVIEW.md](../ECOSYSTEM_OVERVIEW.md).
 
 # Unified System SDK Improvement Proposal
 

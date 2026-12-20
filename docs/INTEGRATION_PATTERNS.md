@@ -1,5 +1,5 @@
 ---
-doc_id: "COM-INTR-002b"
+doc_id: "COM-INTR-009"
 doc_title: "Cross-System Integration Guide - Patterns"
 doc_version: "1.0.0"
 doc_date: "2026-04-04"

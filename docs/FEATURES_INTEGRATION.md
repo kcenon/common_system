@@ -1,5 +1,5 @@
 ---
-doc_id: "COM-FEAT-002c"
+doc_id: "COM-FEAT-005"
 doc_title: "Common System - Integration & Advanced Features"
 doc_version: "1.0.0"
 doc_date: "2026-04-04"

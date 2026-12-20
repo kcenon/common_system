@@ -214,18 +214,25 @@ Choosing systems for a new project? See the @ref ecosystem_guide
 
 @section related Related Systems
 
-Common System is the foundation (Tier 0) of the kcenon ecosystem. Every other
-system depends on its interfaces and patterns. Use the @ref ecosystem_guide
-"Ecosystem Guide" if you are deciding which systems to adopt.
+Common System is the foundation (Tier 0) of the 14-repository kcenon ecosystem.
+Every C++ library in the stack depends on its interfaces and patterns directly or
+transitively. Use the @ref ecosystem_guide "Ecosystem Guide" if you are deciding
+which systems to adopt.
 
 | System | Tier | Uses from common_system | Repository |
 |--------|------|-------------------------|------------|
 | thread_system | 1 | IExecutor, IJob, Result\<T\> | https://github.com/kcenon/thread_system |
-| container_system | 1 | Result\<T\>, IExecutor | https://github.com/kcenon/container_system |
+| container_system | 1 | Result\<T\> | https://github.com/kcenon/container_system |
 | logger_system | 2 | ILogger, Result\<T\> | https://github.com/kcenon/logger_system |
 | monitoring_system | 3 | IMonitor, Event Bus, Result\<T\> | https://github.com/kcenon/monitoring_system |
 | database_system | 3 | IDatabase, IExecutor, Result\<T\> | https://github.com/kcenon/database_system |
-| network_system | 4 | IExecutor, Result\<T\> | https://github.com/kcenon/network_system |
-| pacs_system | 5 | Full ecosystem | https://github.com/kcenon/pacs_system |
+| network_system | 4 | IExecutor, Result\<T\> (Zero-Asio) | https://github.com/kcenon/network_system |
+| messaging_system | 5 | ILogger, Result\<T\>, resilience | https://github.com/kcenon/messaging_system |
+| file_trans_system | 5 | Result\<T\>, shared interfaces | https://github.com/kcenon/file_trans_system |
+| pacs_system | 5 | Result\<T\>, interfaces, error codes | https://github.com/kcenon/pacs_system |
+| pacs_bridge | 6 | Core interfaces (integrated mode) | https://github.com/kcenon/pacs_bridge |
+| dicom_viewer | 6 | Transitive via pacs_system | https://github.com/kcenon/dicom_viewer |
+| vcpkg-registry | Infra | Custom vcpkg registry (Core 8) | https://github.com/kcenon/vcpkg-registry |
+| dcmtk-docker | Infra | Docker DCMTK PACS test peer | https://github.com/kcenon/dcmtk-docker |
 
 */

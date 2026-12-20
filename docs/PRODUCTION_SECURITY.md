@@ -1,3 +1,13 @@
+---
+doc_id: "COM-SECU-003"
+doc_title: "Production Deployment Guide - Security, Upgrades, and Rollback"
+doc_version: "1.0.0"
+doc_date: "2026-12-20"
+doc_status: "Released"
+project: "common_system"
+category: "SECU"
+---
+
 # Production Deployment Guide - Security, Upgrades, and Rollback
 
 > **SSOT**: This document is part of the [Production Deployment Guide](PRODUCTION_GUIDE.md).

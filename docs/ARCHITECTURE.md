@@ -26,107 +26,23 @@ This document describes the architecture of the 14-repository kcenon C++20 ecosy
 
 ## Layer Architecture
 
-```
-+-------------------------------------------------------------+
-|     Tier 6: Medical Applications & Gateways                 |
-|     (pacs_bridge, dicom_viewer)                             |
-+-------------------------------------------------------------+
-                              |
-+-------------------------------------------------------------+
-|     Tier 5: Domain Services & Messaging                     |
-|     (pacs_system, file_trans_system,                        |
-|      messaging_system [experimental])                       |
-+-------------------------------------------------------------+
-                              |
-+-------------------------------------------------------------+
-|     Tier 4: Networking (Zero-Asio)                          |
-|     (network_system -- native kqueue/epoll/IOCP + OpenSSL)  |
-+-------------------------------------------------------------+
-                              |
-+-------------------------------------------------------------+
-|     Tier 3: Observability & Data                            |
-|     (monitoring_system, database_system)                    |
-+-------------------------------------------------------------+
-                              |
-+-------------------------------------------------------------+
-|     Tier 2: Logging                                         |
-|     (logger_system)                                         |
-+-------------------------------------------------------------+
-                              |
-+-------------------------------------------------------------+
-|     Tier 1: Core Systems                                    |
-|     (thread_system, container_system)                       |
-+-------------------------------------------------------------+
-                              |
-+-------------------------------------------------------------+
-|     Tier 0: Foundation (common_system)                      |
-|     - ILogger, IMonitor, IExecutor                          |
-|     - Result<T>, VoidResult, service_container, event_bus   |
-+-------------------------------------------------------------+
-
-Supporting Infrastructure: vcpkg-registry, dcmtk-docker
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/diagrams/layer-architecture-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/diagrams/layer-architecture.svg">
+  <img src="./assets/diagrams/layer-architecture.svg" alt="kcenon Ecosystem Layered Architecture across Tiers 0 to 6 and Infrastructure">
+</picture>
 
 ## System Dependencies
 
 ### Dependency Graph
 
-Solid arrows indicate required ecosystem dependencies; dashed arrows indicate optional or integration-mode dependencies.
+Solid lines indicate required ecosystem dependencies; dashed lines indicate optional, integration-mode, or test-peer dependencies.
 
-```mermaid
-graph TD
-    common["Tier 0: common_system"]
-    thread["Tier 1: thread_system"]
-    container["Tier 1: container_system"]
-    logger["Tier 2: logger_system"]
-    monitoring["Tier 3: monitoring_system"]
-    database["Tier 3: database_system"]
-    network["Tier 4: network_system (Zero-Asio)"]
-    messaging["Tier 5: messaging_system (experimental)"]
-    file_trans["Tier 5: file_trans_system"]
-    pacs["Tier 5: pacs_system"]
-    bridge["Tier 6: pacs_bridge"]
-    viewer["Tier 6: dicom_viewer"]
-
-    thread --> common
-    container --> common
-    logger --> common
-    logger -.-> thread
-    monitoring --> common
-    monitoring --> thread
-    monitoring -.-> logger
-    monitoring -.-> network
-    database --> common
-    database -.-> thread
-    database -.-> container
-    database -.-> logger
-    database -.-> monitoring
-    network --> common
-    network --> thread
-    messaging --> common
-    messaging --> thread
-    messaging --> container
-    messaging -.-> network
-    messaging -.-> logger
-    messaging -.-> monitoring
-    messaging -.-> database
-    file_trans --> common
-    file_trans --> thread
-    file_trans --> container
-    file_trans --> network
-    file_trans -.-> logger
-    pacs --> common
-    pacs --> thread
-    pacs --> container
-    pacs --> logger
-    pacs --> network
-    pacs -.-> database
-    pacs -.-> monitoring
-    bridge -.-> pacs
-    bridge -.-> messaging
-    bridge -.-> network
-    viewer --> pacs
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/diagrams/ecosystem-topology-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/diagrams/ecosystem-topology.svg">
+  <img src="./assets/diagrams/ecosystem-topology.svg" alt="kcenon 14-repository ecosystem dependency graph">
+</picture>
 
 ### Dependency Details
 
@@ -333,64 +249,11 @@ kcenon.common (Main Module)
 
 ### Module Build Dependencies
 
-```mermaid
-graph TD
-    subgraph "Tier 0 - Foundation"
-        common[kcenon.common]
-    end
-
-    subgraph "Tier 1 - Core"
-        thread[kcenon.thread]
-        container[kcenon.container]
-    end
-
-    subgraph "Tier 2 - Logging"
-        logger[kcenon.logger]
-    end
-
-    subgraph "Tier 3 - Services"
-        database[kcenon.database]
-        monitoring[kcenon.monitoring]
-    end
-
-    subgraph "Tier 4 - Network"
-        network[kcenon.network]
-    end
-
-    subgraph "Tier 5 - Domain Services & Messaging"
-        pacs[kcenon.pacs]
-        messaging["kcenon.messaging (experimental)"]
-    end
-
-    thread --> common
-    container --> common
-    logger --> common
-    logger -.-> thread
-    monitoring --> common
-    monitoring --> thread
-    database --> common
-    network --> common
-    network --> thread
-    pacs --> common
-    pacs --> thread
-    pacs --> container
-    pacs --> logger
-    pacs --> network
-    messaging --> common
-    messaging --> thread
-    messaging --> container
-    messaging -.-> network
-
-    style common fill:#e1f5ff
-    style thread fill:#fff4e1
-    style container fill:#fff4e1
-    style logger fill:#e8f5e9
-    style database fill:#e8f5e9
-    style monitoring fill:#e8f5e9
-    style network fill:#f3e5f5
-    style pacs fill:#fce4ec
-    style messaging fill:#fce4ec
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/diagrams/module-build-deps-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/diagrams/module-build-deps.svg">
+  <img src="./assets/diagrams/module-build-deps.svg" alt="C++20 Named Module Build Dependencies across Tiers 0 to 5">
+</picture>
 
 ### Build Configuration
 

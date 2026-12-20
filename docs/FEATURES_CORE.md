@@ -1,5 +1,5 @@
 ---
-doc_id: "COM-FEAT-002a"
+doc_id: "COM-FEAT-003"
 doc_title: "Common System - Core Features"
 doc_version: "1.0.0"
 doc_date: "2026-04-04"
@@ -405,15 +405,11 @@ The circuit breaker pattern prevents cascading failures by temporarily blocking 
 
 **State Machine:**
 
-```
-CLOSED ──(failure threshold exceeded)──► OPEN
-  ▲                                        │
-  │                                        │ (timeout expires)
-  │                                        ▼
-  └──(success threshold met)────── HALF_OPEN
-                                      │
-                                      └──(any failure)──► OPEN
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/diagrams/circuit-breaker-states-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/diagrams/circuit-breaker-states.svg">
+  <img src="./assets/diagrams/circuit-breaker-states.svg" alt="Circuit Breaker State Machine (CLOSED, OPEN, HALF_OPEN)">
+</picture>
 
 | State | Behavior |
 |-------|----------|

@@ -777,5 +777,3 @@ cmake --build build
 - [INTEGRATION.md](../guides/INTEGRATION.md) - Integration guide with examples
 - [ARCHITECTURE.md](../ARCHITECTURE.md) - System architecture
 - [INTEGRATION_POLICY.md](../guides/INTEGRATION_POLICY.md) - Integration tiers and policy
-<!-- TODO: target file does not exist -->
-- [NEED_TO_FIX.md](./NEED_TO_FIX.md) - Project improvement tracking

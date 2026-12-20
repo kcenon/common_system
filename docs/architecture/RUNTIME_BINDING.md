@@ -259,75 +259,16 @@ LOG_FLUSH();
 
 ## Data Flow
 
-### Logging Flow
+### Logging and Initialization Flow
 
-```
-┌──────────────────────────────────────────────────────────────┐
-│  Application Code                                            │
-│  LOG_INFO("Message");                                        │
-└──────────────────────┬───────────────────────────────────────┘
-                       │
-                       ▼
-┌──────────────────────────────────────────────────────────────┐
-│  log_macros.h                                                │
-│  Calls log_info(msg) from log_functions.h                    │
-└──────────────────────┬───────────────────────────────────────┘
-                       │
-                       ▼
-┌──────────────────────────────────────────────────────────────┐
-│  log_functions.h                                             │
-│  Gets default logger from GlobalLoggerRegistry               │
-│  Calls logger->log(level, message, source_location)          │
-└──────────────────────┬───────────────────────────────────────┘
-                       │
-                       ▼
-┌──────────────────────────────────────────────────────────────┐
-│  GlobalLoggerRegistry                                        │
-│  Returns registered logger or NullLogger                     │
-└──────────────────────┬───────────────────────────────────────┘
-                       │
-                       ▼
-┌──────────────────────────────────────────────────────────────┐
-│  ILogger Implementation (e.g., ConsoleLogger, FileLogger)    │
-│  Formats and outputs the log message                         │
-└──────────────────────────────────────────────────────────────┘
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/runtime-binding-flow-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/runtime-binding-flow.svg">
+  <img src="../assets/diagrams/runtime-binding-flow.svg" alt="Runtime Logger Binding and Bootstrapper Flow">
+</picture>
 
-### Initialization Flow
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│  main()                                                      │
-│  SystemBootstrapper bootstrapper;                            │
-│  bootstrapper.with_default_logger(...).initialize();         │
-└────────────────────────┬────────────────────────────────────┘
-                         │
-                         ▼
-┌─────────────────────────────────────────────────────────────┐
-│  SystemBootstrapper::initialize()                            │
-│  1. Validate not already initialized                         │
-│  2. register_loggers()                                       │
-│  3. execute_init_callbacks()                                 │
-│  4. Set initialized_ = true                                  │
-└────────────────────────┬────────────────────────────────────┘
-                         │
-                         ▼
-┌─────────────────────────────────────────────────────────────┐
-│  register_loggers()                                          │
-│  1. Call default_logger_factory_()                           │
-│  2. registry.set_default_logger(logger)                      │
-│  3. For each named factory:                                  │
-│     - Call factory()                                         │
-│     - registry.register_logger(name, logger)                 │
-└────────────────────────┬────────────────────────────────────┘
-                         │
-                         ▼
-┌─────────────────────────────────────────────────────────────┐
-│  GlobalLoggerRegistry                                        │
-│  Stores loggers in thread-safe maps                          │
-│  Available for use by all subsystems                         │
-└─────────────────────────────────────────────────────────────┘
-```
+- **Logging flow**: `LOG_INFO("Message")` -> `log_functions.h` -> `GlobalLoggerRegistry::get_default_logger()` -> `ILogger::log(level, message, source_location)` (falls back to `NullLogger` when unregistered).
+- **Initialization flow**: `SystemBootstrapper::initialize()` validates state, invokes `default_logger_factory_()` and named factories, registers loggers in `GlobalLoggerRegistry`, runs init callbacks, and marks `initialized_ = true`.
 
 ## Thread Safety
 
