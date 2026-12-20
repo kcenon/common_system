@@ -6,28 +6,43 @@ from urllib.parse import urlparse
 
 from .config import CRITICAL, WARNING, LINK_PATTERN
 from .models import Finding, CheckResult
-from .utils import discover_md_files, read_file_lines, extract_headings
+from .utils import discover_md_files, read_file_lines, extract_headings, strip_inline_code
 
 
 def check_links(docs_dir: Path) -> CheckResult:
-    """Validate all internal markdown links in docs/ files."""
+    """Validate all internal markdown links in active docs/ files."""
     result = CheckResult(checker_name="Links")
-    md_files = discover_md_files(docs_dir)
+    md_files = discover_md_files(docs_dir, include_archive=False)
 
     for md_file in md_files:
         rel = md_file.relative_to(docs_dir)
         lines = read_file_lines(md_file)
 
-        in_code_block = False
+        fence_char = ""
+        fence_len = 0
         for line_num, line in enumerate(lines, start=1):
-            stripped = line.strip()
-            if stripped.startswith("```"):
-                in_code_block = not in_code_block
+            # Handle fences inside blockquotes or lists cleanly
+            stripped = re.sub(r"^(?:\s*>[ \t]?)+", "", line).strip()
+            fence_match = re.match(r"^(`{3,}|~{3,})(.*)$", stripped)
+            if fence_char:
+                if (
+                    fence_match
+                    and fence_match.group(1)[0] == fence_char
+                    and len(fence_match.group(1)) >= fence_len
+                    and not fence_match.group(2).strip()
+                ):
+                    fence_char = ""
+                    fence_len = 0
                 continue
-            if in_code_block:
+            if fence_match and not (fence_match.group(1)[0] == "`" and "`" in fence_match.group(2)):
+                fence_char = fence_match.group(1)[0]
+                fence_len = len(fence_match.group(1))
                 continue
 
-            for match in LINK_PATTERN.finditer(line):
+            # Strip inline code spans so C++ lambdas like `[](int x)` are ignored
+            visible_line = strip_inline_code(line)
+
+            for match in LINK_PATTERN.finditer(visible_line):
                 link_text = match.group(1)
                 link_url = match.group(2)
 
@@ -67,7 +82,7 @@ def check_links(docs_dir: Path) -> CheckResult:
                         checker="Links",
                         severity=CRITICAL,
                         message=f"Broken link: [{link_text}]({link_url}) "
-                                f"— target not found",
+                                f"-- target not found",
                         file=str(rel),
                         line=line_num,
                     ))

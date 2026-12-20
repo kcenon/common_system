@@ -1,3 +1,13 @@
+---
+doc_id: "COM-PROJ-021"
+doc_title: "kcenon System Layout Standard"
+doc_version: "1.1.0"
+doc_date: "2026-12-20"
+doc_status: "Released"
+project: "common_system"
+category: "PROJ"
+---
+
 # kcenon System Layout Standard
 
 | Field | Value |

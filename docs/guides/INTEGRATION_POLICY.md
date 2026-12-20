@@ -142,5 +142,3 @@ cmake -B build -S . -DBUILD_WITH_COMMON_SYSTEM=OFF
 
 - [INTEGRATION.md](./INTEGRATION.md) - Integration guide and examples
 - [ARCHITECTURE.md](../ARCHITECTURE.md) - System architecture overview
-<!-- TODO: target file does not exist -->
-- [NEED_TO_FIX.md](./NEED_TO_FIX.md) - Implementation tracking

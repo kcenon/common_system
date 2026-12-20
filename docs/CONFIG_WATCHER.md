@@ -1,3 +1,13 @@
+---
+doc_id: "COM-GUID-036"
+doc_title: "Config Watcher"
+doc_version: "1.0.0"
+doc_date: "2026-12-20"
+doc_status: "Released"
+project: "common_system"
+category: "GUID"
+---
+
 # Config Watcher (`config_watcher.h`)
 
 The `config_watcher` provides automatic configuration hot-reload by monitoring configuration files for changes.

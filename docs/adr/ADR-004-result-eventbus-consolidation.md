@@ -3,7 +3,7 @@ doc_id: "COM-ADR-004"
 doc_title: "ADR-004: Result / event_bus Dual-Representation Consolidation Roadmap"
 doc_version: "1.0.0"
 doc_date: "2026-05-31"
-doc_status: "Proposed"
+doc_status: "Draft"
 project: "common_system"
 category: "ADR"
 ---

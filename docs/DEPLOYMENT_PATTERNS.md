@@ -1,3 +1,13 @@
+---
+doc_id: "COM-GUID-037"
+doc_title: "Production Deployment Guide - Deployment Patterns"
+doc_version: "1.0.0"
+doc_date: "2026-12-20"
+doc_status: "Released"
+project: "common_system"
+category: "GUID"
+---
+
 # Production Deployment Guide - Deployment Patterns
 
 > **SSOT**: This document is part of the [Production Deployment Guide](PRODUCTION_GUIDE.md).

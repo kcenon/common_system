@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1098 699.5" width="1098" height="699.5" role="img" aria-label="kcenon Ecosystem Layered Architecture">
+  <title>kcenon Ecosystem Layered Architecture</title>
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#9333ea"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="1098" height="699.5" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="24" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a">kcenon Ecosystem Layered Architecture</text>
+  <text x="24" y="54" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#64748b">Strict upward-only dependencies across Tiers 0-6 + Infrastructure</text>
+  <g class="dg-pill">
+    <rect x="973.7" y="20" width="100.3" height="20" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+    <text x="1023.8" y="33.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#3730a3" text-anchor="middle">14 Repositories</text>
+  </g>
+  <line x1="24" y1="66" x2="1074" y2="66" stroke="#e2e8f0" stroke-width="1"/>
+  <g class="dg-card">
+    <rect x="24" y="78" width="760" height="64.5" rx="10" fill="#faf5ff" stroke="#a855f7" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M34,78 h740 a10,10 0 0 1 10,10 v18 h-760 v-18 a10,10 0 0 1 10,-10 z" fill="#f3e8ff" opacity="0.90"/>
+    <line x1="24" y1="106" x2="784" y2="106" stroke="#a855f7" stroke-width="0.8" opacity="0.45"/>
+    <text x="38" y="96.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#6b21a8">Tier 6: Medical Applications &amp; Gateways</text>
+    <text x="38" y="122" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">pacs_bridge (C++23 HL7/FHIR gateway), dicom_viewer (C++23 Crow + React viewer)</text>
+  </g>
+  <path d="M 404 142.5 L 404 158.5" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <g class="dg-card">
+    <rect x="24" y="160.5" width="760" height="64.5" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M34,160.5 h740 a10,10 0 0 1 10,10 v18 h-760 v-18 a10,10 0 0 1 10,-10 z" fill="#d1fae5" opacity="0.90"/>
+    <line x1="24" y1="188.5" x2="784" y2="188.5" stroke="#10b981" stroke-width="0.8" opacity="0.45"/>
+    <text x="38" y="179" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#065f46">Tier 5: Domain Services &amp; Messaging</text>
+    <text x="38" y="204.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">pacs_system (DICOM PACS), file_trans_system (LZ4/AES-GCM), messaging_system [experimental]</text>
+  </g>
+  <path d="M 404 225 L 404 241" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <g class="dg-card">
+    <rect x="24" y="243" width="760" height="64.5" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M34,243 h740 a10,10 0 0 1 10,10 v18 h-760 v-18 a10,10 0 0 1 10,-10 z" fill="#dbeafe" opacity="0.90"/>
+    <line x1="24" y1="271" x2="784" y2="271" stroke="#3b82f6" stroke-width="0.8" opacity="0.45"/>
+    <text x="38" y="261.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1e40af">Tier 4: Networking (Zero-Asio)</text>
+    <text x="38" y="287" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">network_system -- native kqueue/epoll/IOCP + OpenSSL 3.5+/4.x (TCP/TLS/QUIC/HTTP1-3/gRPC)</text>
+  </g>
+  <path d="M 404 307.5 L 404 323.5" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <g class="dg-card">
+    <rect x="24" y="325.5" width="760" height="64.5" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M34,325.5 h740 a10,10 0 0 1 10,10 v18 h-760 v-18 a10,10 0 0 1 10,-10 z" fill="#fef3c7" opacity="0.90"/>
+    <line x1="24" y1="353.5" x2="784" y2="353.5" stroke="#f59e0b" stroke-width="0.8" opacity="0.45"/>
+    <text x="38" y="344" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#92400e">Tier 3: Observability &amp; Data</text>
+    <text x="38" y="369.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">monitoring_system (metrics, tracing, health), database_system (PostgreSQL/SQLite/Mongo/Redis)</text>
+  </g>
+  <path d="M 404 390 L 404 406" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <g class="dg-card">
+    <rect x="24" y="408" width="760" height="64.5" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M34,408 h740 a10,10 0 0 1 10,10 v18 h-760 v-18 a10,10 0 0 1 10,-10 z" fill="#ccfbf1" opacity="0.90"/>
+    <line x1="24" y1="436" x2="784" y2="436" stroke="#14b8a6" stroke-width="0.8" opacity="0.45"/>
+    <text x="38" y="426.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#115e59">Tier 2: Logging</text>
+    <text x="38" y="452" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">logger_system -- async logging, rotating/encrypted sinks, OTLP export</text>
+  </g>
+  <path d="M 404 472.5 L 404 488.5" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <g class="dg-card">
+    <rect x="24" y="490.5" width="760" height="64.5" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M34,490.5 h740 a10,10 0 0 1 10,10 v18 h-760 v-18 a10,10 0 0 1 10,-10 z" fill="#dbeafe" opacity="0.90"/>
+    <line x1="24" y1="518.5" x2="784" y2="518.5" stroke="#3b82f6" stroke-width="0.8" opacity="0.45"/>
+    <text x="38" y="509" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1e40af">Tier 1: Core Systems</text>
+    <text x="38" y="534.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">thread_system (thread pools, DAG, MPMC queues), container_system (value containers, codecs)</text>
+  </g>
+  <path d="M 404 555 L 404 571" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <g class="dg-card">
+    <rect x="24" y="573" width="760" height="64.5" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M34,573 h740 a10,10 0 0 1 10,10 v18 h-760 v-18 a10,10 0 0 1 10,-10 z" fill="#e0e7ff" opacity="0.90"/>
+    <line x1="24" y1="601" x2="784" y2="601" stroke="#6366f1" stroke-width="0.8" opacity="0.45"/>
+    <text x="38" y="591.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#3730a3">Tier 0: Foundation (common_system)</text>
+    <text x="38" y="617" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">ILogger, IMonitor, IExecutor, Result&lt;T&gt;, VoidResult, service_container, simple_event_bus, circuit_breaker</text>
+  </g>
+  <g class="dg-card">
+    <rect x="804" y="78" width="270" height="114" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6,4" filter="url(#shadow)"/>
+    <path d="M814,78 h250 a10,10 0 0 1 10,10 v18 h-270 v-18 a10,10 0 0 1 10,-10 z" fill="#e2e8f0" opacity="0.90"/>
+    <line x1="804" y1="106" x2="1074" y2="106" stroke="#64748b" stroke-width="0.8" opacity="0.45"/>
+    <text x="818" y="96.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#334155">Supporting Infrastructure</text>
+    <text x="818" y="122" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">vcpkg-registry:</text>
+    <text x="818" y="138.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">  Custom registry for Core 8</text>
+    <text x="818" y="155" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">dcmtk-docker:</text>
+    <text x="818" y="171.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">  DCMTK 3.6.9 PACS test peer</text>
+  </g>
+  <g class="dg-legend">
+    <rect x="24" y="651.5" width="1050" height="32" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="40" y1="667.5" x2="66" y2="667.5" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)"/>
+    <text x="74" y="671" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#475569">Layer dependency flow</text>
+    <rect x="219.3" y="661.5" width="22" height="12" rx="3" fill="#f8fafc" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4,2"/>
+    <text x="251.3" y="671" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#475569">Supporting infrastructure</text>
+  </g>
+</svg>

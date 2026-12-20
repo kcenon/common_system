@@ -320,7 +320,7 @@ Status: PASS ✅
 - [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) / [PROJECT_STRUCTURE.kr.md](PROJECT_STRUCTURE.kr.md) - 코드 구성
 - [ARCHITECTURE.md](ARCHITECTURE.md) / [ARCHITECTURE.kr.md](ARCHITECTURE.kr.md) - 아키텍처 가이드
 - [API_REFERENCE.md](API_REFERENCE.md) / [API_REFERENCE.kr.md](API_REFERENCE.kr.md) - API 문서
-- [CHANGELOG.md](CHANGELOG.md) - 버전 히스토리
+- [CHANGELOG.md](../CHANGELOG.md) - 버전 히스토리
 
 **언어 지원**:
 - 영어 (기본)

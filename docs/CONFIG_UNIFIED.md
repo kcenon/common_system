@@ -1,9 +1,18 @@
+---
+doc_id: "COM-GUID-031"
+doc_title: "Configuration Subsystem Guide - Unified Config"
+doc_version: "1.0.0"
+doc_date: "2026-12-20"
+doc_status: "Released"
+project: "common_system"
+category: "GUID"
+---
+
 # Configuration Subsystem Guide
 
-> **SSOT**: This document is the single source of truth for **Configuration Subsystem Guide**.
+> **SSOT**: This document is part of the [Configuration Subsystem Guide](CONFIG_GUIDE.md).
 
-<!-- TODO: target file does not exist -->
-> **Language:** **English** | [한국어](CONFIG_GUIDE.kr.md)
+> **Language:** **English**
 
 **Complete Guide**: Unified Configuration, Hot-Reload File Watching, CLI Argument Parsing, and Configuration Loading
 
@@ -82,41 +91,7 @@ Configuration is loaded and merged from multiple sources with the following prio
 
 ### Hot-Reload Mechanism
 
-The `config_watcher` monitors configuration files for changes and automatically reloads the configuration:
-
-```
-┌─────────────────────────────────────────────────┐
-│  File System Events                             │
-│  (inotify/kqueue/ReadDirectoryChangesW)         │
-└────────────────┬────────────────────────────────┘
-                 │ File Modified
-                 ▼
-┌─────────────────────────────────────────────────┐
-│  Debouncing (100ms delay)                       │
-└────────────────┬────────────────────────────────┘
-                 │ Stable Change Detected
-                 ▼
-┌─────────────────────────────────────────────────┐
-│  Load New Configuration                         │
-└────────────────┬────────────────────────────────┘
-                 │ Validation
-                 ▼
-┌─────────────────────────────────────────────────┐
-│  Check Hot-Reloadable Fields                    │
-│  (Only some fields can be hot-reloaded)         │
-└────────────────┬────────────────────────────────┘
-                 │ Validation Passed
-                 ▼
-┌─────────────────────────────────────────────────┐
-│  Swap Configuration (Thread-Safe)               │
-└────────────────┬────────────────────────────────┘
-                 │ Notify Callbacks
-                 ▼
-┌─────────────────────────────────────────────────┐
-│  Application Callbacks Invoked                  │
-│  (with old_config and new_config)               │
-└─────────────────────────────────────────────────┘
-```
+The `config_watcher` monitors configuration files for changes and automatically reloads the configuration (FS events -> 100 ms debounce -> load & validate -> reloadable field check -> thread-safe swap -> application callbacks).
 
 **Note**: Some configuration fields are **not hot-reloadable** (e.g., thread pool size) because they require application restart to take effect.
 
@@ -124,43 +99,11 @@ The `config_watcher` monitors configuration files for changes and automatically 
 
 The configuration subsystem integrates with the broader kcenon ecosystem:
 
-```
-┌────────────────────────────────────────────────────────────┐
-│                    Application                             │
-└──────────────┬─────────────────────────────────────────────┘
-               │ Uses
-               ▼
-┌────────────────────────────────────────────────────────────┐
-│              unified_config                                │
-│  ┌──────────┬──────────┬──────────┬──────────┬──────────┐ │
-│  │  thread  │  logger  │monitoring│ database │ network  │ │
-│  └──────────┴──────────┴──────────┴──────────┴──────────┘ │
-└──────────────┬─────────────────────────────────────────────┘
-               │ Loaded by
-               ▼
-┌────────────────────────────────────────────────────────────┐
-│              config_loader                                 │
-│  • YAML file parsing                                       │
-│  • Environment variable substitution                       │
-│  • Validation                                              │
-└──────────────┬─────────────────────────────────────────────┘
-               │ Merges with
-        ┌──────┴──────┬───────────────────┐
-        ▼             ▼                   ▼
-┌───────────────┐ ┌───────────────┐ ┌───────────────┐
-│   YAML File   │ │   Env Vars    │ │  CLI Args     │
-└───────────────┘ └───────────────┘ └───────────────┘
-        │                               ▲
-        │ Watched by                    │ Parsed by
-        ▼                               │
-┌───────────────────────────────────────┴─────────────────┐
-│              config_watcher          cli_config_parser  │
-│  • File system monitoring                               │
-│  • Hot-reload on file change                            │
-│  • Version tracking                                     │
-│  • Rollback support                                     │
-└─────────────────────────────────────────────────────────┘
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/diagrams/config-hot-reload-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/diagrams/config-hot-reload.svg">
+  <img src="./assets/diagrams/config-hot-reload.svg" alt="Unified Configuration and Hot-Reload Pipeline">
+</picture>
 
 ---
 

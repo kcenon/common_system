@@ -1,3 +1,13 @@
+---
+doc_id: "COM-GUID-034"
+doc_title: "CLI Config Parser"
+doc_version: "1.0.0"
+doc_date: "2026-12-20"
+doc_status: "Released"
+project: "common_system"
+category: "GUID"
+---
+
 # CLI Config Parser (`cli_config_parser.h`)
 
 The `cli_config_parser` provides command-line argument parsing with configuration override support.

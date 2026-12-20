@@ -1,3 +1,13 @@
+---
+doc_id: "COM-GUID-035"
+doc_title: "Config Loader"
+doc_version: "1.0.0"
+doc_date: "2026-12-20"
+doc_status: "Released"
+project: "common_system"
+category: "GUID"
+---
+
 # Config Loader (`config_loader.h`)
 
 The `config_loader` provides YAML file loading, environment variable substitution, and configuration validation.

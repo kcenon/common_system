@@ -1,5 +1,5 @@
 ---
-doc_id: "COM-INTR-002c"
+doc_id: "COM-INTR-010"
 doc_title: "Cross-System Integration Guide - Lifecycle"
 doc_version: "1.0.0"
 doc_date: "2026-04-04"

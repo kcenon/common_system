@@ -1,3 +1,13 @@
+---
+doc_id: "COM-PROJ-020"
+doc_title: "vcpkg Features Documentation Template"
+doc_version: "1.0.0"
+doc_date: "2026-12-20"
+doc_status: "Released"
+project: "common_system"
+category: "PROJ"
+---
+
 # vcpkg Features Documentation Template
 
 > **Purpose**: Standard template for documenting vcpkg features across the kcenon ecosystem.

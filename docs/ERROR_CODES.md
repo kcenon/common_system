@@ -12,8 +12,7 @@ category: "API"
 
 > **SSOT**: This document is the single source of truth for **Error Code Registry**.
 
-<!-- TODO: target file does not exist -->
-> **Language:** **English** | [한국어](ERROR_CODES.kr.md)
+> **Language:** **English**
 
 Comprehensive registry of all error codes across the kcenon ecosystem systems.
 
