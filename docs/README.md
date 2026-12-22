@@ -12,7 +12,7 @@ category: "GUID"
 
 > **SSOT**: This file is the single source of truth for the documentation index of **common_system**.
 
-Total documents: **113**
+Total documents: **116**
 
 ## Document Index
 
@@ -82,55 +82,58 @@ Total documents: **113**
 | 62 | COM-PERF-005 | Benchmark snapshot provenance - 2026-09-12 | [README.md](./benchmarks/2026-09-12-8558128/README.md) | Released |
 | 63 | COM-PERF-006 | Common System - Performance Baseline | [BASELINE.md](./performance/BASELINE.md) | Released |
 | 64 | COM-PERF-007 | Common System - 성능 베이스라인 | [BASELINE.kr.md](./performance/BASELINE.kr.md) | Released |
-| 65 | COM-MIGR-001 | IExecutor API Migration Guide | [IEXECUTOR_MIGRATION_GUIDE.md](./advanced/IEXECUTOR_MIGRATION_GUIDE.md) | Released |
-| 66 | COM-MIGR-002 | 마이그레이션 가이드 | [MIGRATION.kr.md](./advanced/MIGRATION.kr.md) | Released |
-| 67 | COM-MIGR-003 | Migration Guide | [MIGRATION.md](./advanced/MIGRATION.md) | Released |
-| 68 | COM-MIGR-004 | Namespace Migration Guide | [NAMESPACE_MIGRATION.md](./advanced/NAMESPACE_MIGRATION.md) | Released |
-| 69 | COM-MIGR-005 | DI Container Migration Guide | [DI_MIGRATION_GUIDE.md](./guides/DI_MIGRATION_GUIDE.md) | Released |
-| 70 | COM-MIGR-006 | fmt → std::format Migration Guide | [FMT_MIGRATION_GUIDE.md](./guides/FMT_MIGRATION_GUIDE.md) | Released |
-| 71 | COM-MIGR-007 | C++20 모듈 마이그레이션 가이드 | [MODULE_MIGRATION.kr.md](./guides/MODULE_MIGRATION.kr.md) | Released |
-| 72 | COM-MIGR-008 | C++20 Module Migration Guide | [MODULE_MIGRATION.md](./guides/MODULE_MIGRATION.md) | Released |
-| 73 | COM-MIGR-009 | Result\<T\> 마이그레이션 가이드 | [RESULT_MIGRATION_GUIDE.kr.md](./guides/RESULT_MIGRATION_GUIDE.kr.md) | Released |
-| 74 | COM-MIGR-010 | Result\<T\> Migration Guide | [RESULT_MIGRATION_GUIDE.md](./guides/RESULT_MIGRATION_GUIDE.md) | Released |
-| 75 | COM-COOK-001 | Ecosystem Cookbook | [ECOSYSTEM_COOKBOOK.md](./cookbook/ECOSYSTEM_COOKBOOK.md) | Draft |
-| 76 | COM-INTR-001 | 크로스 시스템 통합 가이드 | [INTEGRATION_GUIDE.kr.md](./INTEGRATION_GUIDE.kr.md) | Released |
-| 77 | COM-INTR-002 | Cross-System Integration Guide | [INTEGRATION_GUIDE.md](./INTEGRATION_GUIDE.md) | Released |
-| 78 | COM-INTR-003 | 시스템 통합 가이드 | [INTEGRATION.kr.md](./guides/INTEGRATION.kr.md) | Released |
-| 79 | COM-INTR-004 | System Integration Guide | [INTEGRATION.md](./guides/INTEGRATION.md) | Released |
-| 80 | COM-INTR-005 | common_system 통합 정책 | [INTEGRATION_POLICY.kr.md](./guides/INTEGRATION_POLICY.kr.md) | Released |
-| 81 | COM-INTR-006 | common_system Integration Policy | [INTEGRATION_POLICY.md](./guides/INTEGRATION_POLICY.md) | Released |
-| 82 | COM-INTR-007 | Ecosystem Integration - common_system | [ECOSYSTEM.md](./ECOSYSTEM.md) | Released |
-| 83 | COM-INTR-008 | Cross-System Integration Guide - Dependency Map | [INTEGRATION_DEPENDENCY_MAP.md](./INTEGRATION_DEPENDENCY_MAP.md) | Released |
-| 84 | COM-INTR-009 | Cross-System Integration Guide - Patterns | [INTEGRATION_PATTERNS.md](./INTEGRATION_PATTERNS.md) | Released |
-| 85 | COM-INTR-010 | Cross-System Integration Guide - Lifecycle | [INTEGRATION_LIFECYCLE.md](./INTEGRATION_LIFECYCLE.md) | Released |
-| 86 | COM-TUT-001 | Ecosystem Integration Tutorial | [ECOSYSTEM_INTEGRATION_TUTORIAL.md](./tutorials/ECOSYSTEM_INTEGRATION_TUTORIAL.md) | Draft |
-| 87 | COM-QUAL-001 | Common System 프로덕션 품질 | [PRODUCTION_QUALITY.kr.md](./PRODUCTION_QUALITY.kr.md) | Released |
-| 88 | COM-QUAL-002 | Common System Production Quality | [PRODUCTION_QUALITY.md](./PRODUCTION_QUALITY.md) | Released |
-| 89 | COM-QUAL-003 | Feature-Test-Module Traceability Matrix | [TRACEABILITY.md](./TRACEABILITY.md) | Released |
-| 90 | COM-COMP-001 | ISO Standards Overview — kcenon ecosystem | [ISO_OVERVIEW.md](./compliance/ISO_OVERVIEW.md) | Released |
-| 91 | COM-SECU-001 | CVE Scanning and SBOM Generation Guide | [CVE-SCANNING.md](./guides/CVE-SCANNING.md) | Released |
-| 92 | COM-SECU-002 | Security Best Practices | [SECURITY_BEST_PRACTICES.md](./guides/SECURITY_BEST_PRACTICES.md) | Released |
-| 93 | COM-SECU-003 | Production Deployment Guide - Security, Upgrades, and Rollback | [PRODUCTION_SECURITY.md](./PRODUCTION_SECURITY.md) | Released |
-| 94 | COM-ADR-001 | ADR-001: Standardize on vcpkg as the sole package manager | [ADR-001-vcpkg-only.md](./advanced/ADR-001-vcpkg-only.md) | Released |
-| 95 | COM-ADR-002 | ADR-002: Header-Only Library Design | [ADR-002-header-only-library-design.md](./adr/ADR-002-header-only-library-design.md) | Accepted |
-| 96 | COM-ADR-003 | ADR-003: Result<T> Error Handling Pattern | [ADR-003-result-error-handling-pattern.md](./adr/ADR-003-result-error-handling-pattern.md) | Accepted |
-| 97 | COM-ADR-004 | ADR-004: Result / event_bus Dual-Representation Consolidation Roadmap | [ADR-004-result-eventbus-consolidation.md](./adr/ADR-004-result-eventbus-consolidation.md) | Draft |
-| 98 | COM-PROJ-001 | 변경 이력 | [CHANGELOG.kr.md](./CHANGELOG.kr.md) | Released |
-| 99 | COM-PROJ-003 | KCENON 에코시스템 호환성 매트릭스 | [COMPATIBILITY.kr.md](./COMPATIBILITY.kr.md) | Released |
-| 100 | COM-PROJ-004 | KCENON Ecosystem Compatibility Matrix | [COMPATIBILITY.md](./COMPATIBILITY.md) | Released |
-| 101 | COM-PROJ-005 | Deprecated APIs | [DEPRECATION.kr.md](./DEPRECATION.kr.md) | Released |
-| 102 | COM-PROJ-006 | Deprecated APIs | [DEPRECATION.md](./DEPRECATION.md) | Released |
-| 103 | COM-PROJ-008 | Common System - 프로젝트 구조 | [PROJECT_STRUCTURE.kr.md](./PROJECT_STRUCTURE.kr.md) | Released |
-| 104 | COM-PROJ-009 | Common System - Project Structure | [PROJECT_STRUCTURE.md](./PROJECT_STRUCTURE.md) | Released |
-| 105 | COM-PROJ-010 | Releasing common_system | [RELEASING.md](./RELEASING.md) | Released |
-| 106 | COM-PROJ-012 | SOUP Inventory — kcenon Ecosystem | [SOUP-LIST.md](./SOUP-LIST.md) | Released |
-| 107 | COM-PROJ-013 | SOUP List &mdash; common_system | [SOUP.md](./SOUP.md) | Released |
-| 108 | COM-PROJ-016 | CHANGELOG Template | [CHANGELOG_TEMPLATE.md](./contributing/CHANGELOG_TEMPLATE.md) | Released |
-| 109 | COM-PROJ-017 | Contributing to common_system | [CONTRIBUTING.md](./contributing/CONTRIBUTING.md) | Released |
-| 110 | COM-PROJ-018 | Documentation Structure Guidelines | [DOCUMENTATION_GUIDELINES.md](./contributing/DOCUMENTATION_GUIDELINES.md) | Released |
-| 111 | COM-PROJ-019 | [SYSTEM_NAME] Features | [FEATURE_TEMPLATE.md](./contributing/templates/FEATURE_TEMPLATE.md) | Released |
-| 112 | COM-PROJ-020 | vcpkg Features Documentation Template | [FEATURES_TEMPLATE.md](./FEATURES_TEMPLATE.md) | Released |
-| 113 | COM-PROJ-021 | kcenon System Layout Standard | [kcenon-system-layout.md](./kcenon-system-layout.md) | Released |
+| 65 | COM-PERF-008 | kcenon Ecosystem Performance Testing Standard | [kcenon-performance-standard.md](./kcenon-performance-standard.md) | Released |
+| 66 | COM-PERF-009 | kcenon 에코시스템 성능 테스트 표준 | [kcenon-performance-standard.kr.md](./kcenon-performance-standard.kr.md) | Released |
+| 67 | COM-PERF-010 | Performance Baseline Document Template | [BASELINE_TEMPLATE.md](./performance/BASELINE_TEMPLATE.md) | Released |
+| 68 | COM-MIGR-001 | IExecutor API Migration Guide | [IEXECUTOR_MIGRATION_GUIDE.md](./advanced/IEXECUTOR_MIGRATION_GUIDE.md) | Released |
+| 69 | COM-MIGR-002 | 마이그레이션 가이드 | [MIGRATION.kr.md](./advanced/MIGRATION.kr.md) | Released |
+| 70 | COM-MIGR-003 | Migration Guide | [MIGRATION.md](./advanced/MIGRATION.md) | Released |
+| 71 | COM-MIGR-004 | Namespace Migration Guide | [NAMESPACE_MIGRATION.md](./advanced/NAMESPACE_MIGRATION.md) | Released |
+| 72 | COM-MIGR-005 | DI Container Migration Guide | [DI_MIGRATION_GUIDE.md](./guides/DI_MIGRATION_GUIDE.md) | Released |
+| 73 | COM-MIGR-006 | fmt → std::format Migration Guide | [FMT_MIGRATION_GUIDE.md](./guides/FMT_MIGRATION_GUIDE.md) | Released |
+| 74 | COM-MIGR-007 | C++20 모듈 마이그레이션 가이드 | [MODULE_MIGRATION.kr.md](./guides/MODULE_MIGRATION.kr.md) | Released |
+| 75 | COM-MIGR-008 | C++20 Module Migration Guide | [MODULE_MIGRATION.md](./guides/MODULE_MIGRATION.md) | Released |
+| 76 | COM-MIGR-009 | Result\<T\> 마이그레이션 가이드 | [RESULT_MIGRATION_GUIDE.kr.md](./guides/RESULT_MIGRATION_GUIDE.kr.md) | Released |
+| 77 | COM-MIGR-010 | Result\<T\> Migration Guide | [RESULT_MIGRATION_GUIDE.md](./guides/RESULT_MIGRATION_GUIDE.md) | Released |
+| 78 | COM-COOK-001 | Ecosystem Cookbook | [ECOSYSTEM_COOKBOOK.md](./cookbook/ECOSYSTEM_COOKBOOK.md) | Draft |
+| 79 | COM-INTR-001 | 크로스 시스템 통합 가이드 | [INTEGRATION_GUIDE.kr.md](./INTEGRATION_GUIDE.kr.md) | Released |
+| 80 | COM-INTR-002 | Cross-System Integration Guide | [INTEGRATION_GUIDE.md](./INTEGRATION_GUIDE.md) | Released |
+| 81 | COM-INTR-003 | 시스템 통합 가이드 | [INTEGRATION.kr.md](./guides/INTEGRATION.kr.md) | Released |
+| 82 | COM-INTR-004 | System Integration Guide | [INTEGRATION.md](./guides/INTEGRATION.md) | Released |
+| 83 | COM-INTR-005 | common_system 통합 정책 | [INTEGRATION_POLICY.kr.md](./guides/INTEGRATION_POLICY.kr.md) | Released |
+| 84 | COM-INTR-006 | common_system Integration Policy | [INTEGRATION_POLICY.md](./guides/INTEGRATION_POLICY.md) | Released |
+| 85 | COM-INTR-007 | Ecosystem Integration - common_system | [ECOSYSTEM.md](./ECOSYSTEM.md) | Released |
+| 86 | COM-INTR-008 | Cross-System Integration Guide - Dependency Map | [INTEGRATION_DEPENDENCY_MAP.md](./INTEGRATION_DEPENDENCY_MAP.md) | Released |
+| 87 | COM-INTR-009 | Cross-System Integration Guide - Patterns | [INTEGRATION_PATTERNS.md](./INTEGRATION_PATTERNS.md) | Released |
+| 88 | COM-INTR-010 | Cross-System Integration Guide - Lifecycle | [INTEGRATION_LIFECYCLE.md](./INTEGRATION_LIFECYCLE.md) | Released |
+| 89 | COM-TUT-001 | Ecosystem Integration Tutorial | [ECOSYSTEM_INTEGRATION_TUTORIAL.md](./tutorials/ECOSYSTEM_INTEGRATION_TUTORIAL.md) | Draft |
+| 90 | COM-QUAL-001 | Common System 프로덕션 품질 | [PRODUCTION_QUALITY.kr.md](./PRODUCTION_QUALITY.kr.md) | Released |
+| 91 | COM-QUAL-002 | Common System Production Quality | [PRODUCTION_QUALITY.md](./PRODUCTION_QUALITY.md) | Released |
+| 92 | COM-QUAL-003 | Feature-Test-Module Traceability Matrix | [TRACEABILITY.md](./TRACEABILITY.md) | Released |
+| 93 | COM-COMP-001 | ISO Standards Overview — kcenon ecosystem | [ISO_OVERVIEW.md](./compliance/ISO_OVERVIEW.md) | Released |
+| 94 | COM-SECU-001 | CVE Scanning and SBOM Generation Guide | [CVE-SCANNING.md](./guides/CVE-SCANNING.md) | Released |
+| 95 | COM-SECU-002 | Security Best Practices | [SECURITY_BEST_PRACTICES.md](./guides/SECURITY_BEST_PRACTICES.md) | Released |
+| 96 | COM-SECU-003 | Production Deployment Guide - Security, Upgrades, and Rollback | [PRODUCTION_SECURITY.md](./PRODUCTION_SECURITY.md) | Released |
+| 97 | COM-ADR-001 | ADR-001: Standardize on vcpkg as the sole package manager | [ADR-001-vcpkg-only.md](./advanced/ADR-001-vcpkg-only.md) | Released |
+| 98 | COM-ADR-002 | ADR-002: Header-Only Library Design | [ADR-002-header-only-library-design.md](./adr/ADR-002-header-only-library-design.md) | Accepted |
+| 99 | COM-ADR-003 | ADR-003: Result<T> Error Handling Pattern | [ADR-003-result-error-handling-pattern.md](./adr/ADR-003-result-error-handling-pattern.md) | Accepted |
+| 100 | COM-ADR-004 | ADR-004: Result / event_bus Dual-Representation Consolidation Roadmap | [ADR-004-result-eventbus-consolidation.md](./adr/ADR-004-result-eventbus-consolidation.md) | Draft |
+| 101 | COM-PROJ-001 | 변경 이력 | [CHANGELOG.kr.md](./CHANGELOG.kr.md) | Released |
+| 102 | COM-PROJ-003 | KCENON 에코시스템 호환성 매트릭스 | [COMPATIBILITY.kr.md](./COMPATIBILITY.kr.md) | Released |
+| 103 | COM-PROJ-004 | KCENON Ecosystem Compatibility Matrix | [COMPATIBILITY.md](./COMPATIBILITY.md) | Released |
+| 104 | COM-PROJ-005 | Deprecated APIs | [DEPRECATION.kr.md](./DEPRECATION.kr.md) | Released |
+| 105 | COM-PROJ-006 | Deprecated APIs | [DEPRECATION.md](./DEPRECATION.md) | Released |
+| 106 | COM-PROJ-008 | Common System - 프로젝트 구조 | [PROJECT_STRUCTURE.kr.md](./PROJECT_STRUCTURE.kr.md) | Released |
+| 107 | COM-PROJ-009 | Common System - Project Structure | [PROJECT_STRUCTURE.md](./PROJECT_STRUCTURE.md) | Released |
+| 108 | COM-PROJ-010 | Releasing common_system | [RELEASING.md](./RELEASING.md) | Released |
+| 109 | COM-PROJ-012 | SOUP Inventory — kcenon Ecosystem | [SOUP-LIST.md](./SOUP-LIST.md) | Released |
+| 110 | COM-PROJ-013 | SOUP List &mdash; common_system | [SOUP.md](./SOUP.md) | Released |
+| 111 | COM-PROJ-016 | CHANGELOG Template | [CHANGELOG_TEMPLATE.md](./contributing/CHANGELOG_TEMPLATE.md) | Released |
+| 112 | COM-PROJ-017 | Contributing to common_system | [CONTRIBUTING.md](./contributing/CONTRIBUTING.md) | Released |
+| 113 | COM-PROJ-018 | Documentation Structure Guidelines | [DOCUMENTATION_GUIDELINES.md](./contributing/DOCUMENTATION_GUIDELINES.md) | Released |
+| 114 | COM-PROJ-019 | [SYSTEM_NAME] Features | [FEATURE_TEMPLATE.md](./contributing/templates/FEATURE_TEMPLATE.md) | Released |
+| 115 | COM-PROJ-020 | vcpkg Features Documentation Template | [FEATURES_TEMPLATE.md](./FEATURES_TEMPLATE.md) | Released |
+| 116 | COM-PROJ-021 | kcenon System Layout Standard | [kcenon-system-layout.md](./kcenon-system-layout.md) | Released |
 
 ## Documents by Category
 
@@ -211,7 +214,7 @@ Total documents: **113**
 | COM-GUID-039 | Production Deployment Guide - Production Configuration | [PRODUCTION_CONFIG.md](./PRODUCTION_CONFIG.md) | Released |
 | COM-GUID-040 | Production Deployment Guide - Monitoring, Alerting, and Troubleshooting | [PRODUCTION_OBSERVABILITY.md](./PRODUCTION_OBSERVABILITY.md) | Released |
 
-### Performance (7)
+### Performance (10)
 
 | doc_id | Topic | Document | Status |
 |--------|-------|----------|--------|
@@ -222,6 +225,9 @@ Total documents: **113**
 | COM-PERF-005 | Benchmark snapshot provenance - 2026-09-12 | [README.md](./benchmarks/2026-09-12-8558128/README.md) | Released |
 | COM-PERF-006 | Common System - Performance Baseline | [BASELINE.md](./performance/BASELINE.md) | Released |
 | COM-PERF-007 | Common System - 성능 베이스라인 | [BASELINE.kr.md](./performance/BASELINE.kr.md) | Released |
+| COM-PERF-008 | kcenon Ecosystem Performance Testing Standard | [kcenon-performance-standard.md](./kcenon-performance-standard.md) | Released |
+| COM-PERF-009 | kcenon 에코시스템 성능 테스트 표준 | [kcenon-performance-standard.kr.md](./kcenon-performance-standard.kr.md) | Released |
+| COM-PERF-010 | Performance Baseline Document Template | [BASELINE_TEMPLATE.md](./performance/BASELINE_TEMPLATE.md) | Released |
 
 ### Migration (10)
 

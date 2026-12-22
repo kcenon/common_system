@@ -2,6 +2,8 @@
 // Copyright (c) 2025, 🍀☀🌕🌥 🌊
 // See the LICENSE file in the project root for full license information.
 
+#include "common/alloc_counter.h"
+
 #include <benchmark/benchmark.h>
 #include <kcenon/common/patterns/result.h>
 #include <string>
@@ -11,6 +13,7 @@ using namespace kcenon::common;
 
 // Result creation benchmarks
 static void BM_ResultOkCreation(benchmark::State& state) {
+    kcenon::bench::scoped_alloc_counter alloc_guard(state, /*zero_alloc_expected=*/true);
     for (auto _ : state) {
         auto result = Result<int>::ok(42);
         benchmark::DoNotOptimize(result);
@@ -19,6 +22,7 @@ static void BM_ResultOkCreation(benchmark::State& state) {
 BENCHMARK(BM_ResultOkCreation);
 
 static void BM_ResultErrorCreation(benchmark::State& state) {
+    kcenon::bench::scoped_alloc_counter alloc_guard(state, /*zero_alloc_expected=*/false);
     for (auto _ : state) {
         auto result = Result<int>::err(error_info{1, "test error"});
         benchmark::DoNotOptimize(result);
@@ -29,6 +33,7 @@ BENCHMARK(BM_ResultErrorCreation);
 // Map operation benchmarks
 static void BM_ResultMapSingle(benchmark::State& state) {
     auto result = Result<int>::ok(10);
+    kcenon::bench::scoped_alloc_counter alloc_guard(state, /*zero_alloc_expected=*/true);
     for (auto _ : state) {
         auto mapped = result.map([](int x) { return x * 2; });
         benchmark::DoNotOptimize(mapped);

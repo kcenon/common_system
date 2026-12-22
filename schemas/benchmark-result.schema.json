@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kcenon.github.io/common_system/schemas/benchmark-result.schema.json",
+  "title": "kcenon Ecosystem Benchmark Result",
+  "description": "Canonical JSON schema for L0-L4 benchmark outputs across the kcenon ecosystem, backward-compatible with Google Benchmark --benchmark_format=json.",
+  "type": "object",
+  "required": ["benchmarks"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "description": "Schema revision (optional for raw Google Benchmark outputs)."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Execution environment and provenance metadata.",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "ISO 8601 timestamp of benchmark execution."
+        },
+        "host_name": {
+          "type": "string"
+        },
+        "executable": {
+          "type": "string"
+        },
+        "num_cpus": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mhz_per_cpu": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cpu_scaling_enabled": {
+          "type": "boolean"
+        },
+        "caches": {
+          "type": "array"
+        },
+        "load_avg": {
+          "type": "array"
+        },
+        "library_version": {
+          "type": "string"
+        },
+        "library_build_type": {
+          "type": "string"
+        },
+        "git_sha": {
+          "type": "string",
+          "description": "Source git commit SHA."
+        },
+        "compiler": {
+          "type": "string",
+          "description": "Compiler identifier (e.g., g++, clang++, MSVC)."
+        },
+        "compiler_version": {
+          "type": "string",
+          "description": "Compiler version string (e.g., 13.3.0)."
+        },
+        "build_flags": {
+          "type": "string",
+          "description": "Effective optimization and ABI flags (e.g., -O3 -DNDEBUG -fno-lto)."
+        },
+        "runner": {
+          "type": "string",
+          "description": "Execution runner profile (e.g., ubuntu-24.04)."
+        },
+        "layer": {
+          "type": "string",
+          "enum": ["L0", "L1", "L2", "L3a", "L3b", "L4"],
+          "description": "Performance testing taxonomy layer."
+        },
+        "system": {
+          "type": "string",
+          "description": "kcenon system repository name."
+        }
+      }
+    },
+    "benchmarks": {
+      "type": "array",
+      "description": "List of benchmark case measurements.",
+      "items": {
+        "type": "object",
+        "required": ["name", "real_time"],
+        "additionalProperties": true,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "run_name": {
+            "type": "string"
+          },
+          "run_type": {
+            "type": "string",
+            "enum": ["iteration", "aggregate"]
+          },
+          "aggregate_name": {
+            "type": "string"
+          },
+          "repetitions": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "repetition_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "threads": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "iterations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "real_time": {
+            "type": "number",
+            "minimum": 0
+          },
+          "cpu_time": {
+            "type": "number",
+            "minimum": 0
+          },
+          "time_unit": {
+            "type": "string",
+            "enum": ["ns", "us", "ms", "s"]
+          },
+          "items_per_second": {
+            "type": "number",
+            "minimum": 0
+          },
+          "bytes_per_second": {
+            "type": "number",
+            "minimum": 0
+          },
+          "p50_ns": {
+            "type": "number",
+            "minimum": 0
+          },
+          "p95_ns": {
+            "type": "number",
+            "minimum": 0
+          },
+          "p99_ns": {
+            "type": "number",
+            "minimum": 0
+          },
+          "allocs_per_op": {
+            "type": "number",
+            "minimum": 0
+          },
+          "bytes_per_op": {
+            "type": "number",
+            "minimum": 0
+          },
+          "cpu_instructions": {
+            "type": "number",
+            "minimum": 0
+          },
+          "syscalls_per_op": {
+            "type": "number",
+            "minimum": 0
+          },
+          "peak_rss_bytes": {
+            "type": "number",
+            "minimum": 0
+          },
+          "zero_alloc_expected": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "type": "number", "minimum": 0 }
+            ],
+            "description": "When true or > 0, any non-zero allocs_per_op triggers a deterministic Track A failure."
+          }
+        }
+      }
+    }
+  }
+}

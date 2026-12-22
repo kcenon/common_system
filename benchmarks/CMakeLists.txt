@@ -7,6 +7,7 @@ find_package(benchmark REQUIRED)
 
 # Common benchmark settings
 set(BENCHMARK_SOURCES
+    common/alloc_hooks.cpp
     result_benchmark.cpp
     event_bus_benchmark.cpp
     object_pool_benchmark.cpp
@@ -18,6 +19,10 @@ set(BENCHMARK_SOURCES
 
 # Create benchmark executable
 add_executable(common_benchmarks ${BENCHMARK_SOURCES})
+
+target_include_directories(common_benchmarks PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+)
 
 target_link_libraries(common_benchmarks PRIVATE
     kcenon::common

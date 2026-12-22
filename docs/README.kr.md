@@ -60,6 +60,8 @@ category: "GUID"
 
 ### 성능 및 품질
 
+- **[에코시스템 성능 테스트 표준](kcenon-performance-standard.kr.md)** / **[English](kcenon-performance-standard.md)**
+  - L0–L4 성능 테스트 계층, JSON Schema v1, 통계 회귀 판정 및 이원화 CI 게이트 표준
 - **[성능 베이스라인](performance/BASELINE.kr.md)** / **[English](performance/BASELINE.md)**
   - 보존된 CI 벤치마크 기준선 스냅샷 (`2026-09-12`)
 - **[벤치마크 근거](BENCHMARKS.kr.md)** / **[English](BENCHMARKS.md)**
