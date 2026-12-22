@@ -39,7 +39,7 @@ def run_audit(project_path: str, quick: bool = False) -> AuditReport:
     report.results.append(check_diagrams(project_dir))
 
     if not quick:
-        report.results.append(check_links(docs_dir))
+        report.results.append(check_links(project_dir))
         report.results.append(check_ssot(docs_dir))
 
     return report

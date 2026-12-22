@@ -76,6 +76,78 @@ class DocAuditTests(unittest.TestCase):
         self.assertFalse(any("Mermaid" in m for m in msgs))
         self.assertTrue(any("conflict marker" in m for m in msgs))
 
+    def test_github_slugify_and_duplicate_or_fenced_headings(self):
+        from doc_audit.utils import extract_headings, slugify
+
+        self.assertEqual(slugify("Standards × systems matrix"), "standards--systems-matrix")
+        self.assertEqual(slugify("map - Transform Success Value"), "map---transform-success-value")
+        self.assertEqual(slugify("2.1 Common Errors (-1 to -99)"), "21-common-errors--1-to--99")
+        self.assertEqual(slugify("Using Result<T>"), "using-result")
+        self.assertEqual(slugify("Using `Result<T>`"), "using-resultt")
+        self.assertEqual(slugify("std::unique_ptr<T> - Owner"), "stdunique_ptr---owner")
+        self.assertEqual(slugify("`std::unique_ptr<T>` - Owner"), "stdunique_ptrt---owner")
+
+        md = self.repo / "docs/HEADINGS.md"
+        md.write_text(
+            "# Title\n"
+            "```md\n"
+            "## Ignored Fenced Heading\n"
+            "```\n"
+            "## Section\n"
+            "## Section\n",
+            encoding="utf-8",
+        )
+        hs = extract_headings(md)
+        self.assertIn("section", hs)
+        self.assertIn("section-1", hs)
+        self.assertNotIn("ignored-fenced-heading", hs)
+
+    def test_full_repo_link_check_catches_escaping_and_root_and_example_links(self):
+        from doc_audit.checker_links import check_links
+
+        (self.repo / "README.md").write_text("# Demo\n", encoding="utf-8")
+        (self.repo / "CHANGELOG.md").write_text("[bad](docs/missing.md)\n", encoding="utf-8")
+        (self.repo / "examples/demo").mkdir(parents=True)
+        (self.repo / "examples/demo/README.md").write_text("[bad](../../docs/missing2.md)\n", encoding="utf-8")
+        (self.repo / "docs/SEC.md").write_text("[escape](../../sibling_repo/README.md)\n", encoding="utf-8")
+
+        res = check_links(self.repo)
+        files = {f.file for f in res.findings}
+        self.assertIn("CHANGELOG.md", files)
+        self.assertIn("examples/demo/README.md", files)
+        self.assertIn("docs/SEC.md", files)
+        self.assertEqual(res.critical_count, 3)
+
+    def test_structure_concise_parity_and_legacy_report_check(self):
+        from doc_audit.checker_structure import check_structure
+
+        (self.repo / "README.md").write_text("# Demo\n\nSee [docs](docs/README.md) and [LICENSE](LICENSE).\n", encoding="utf-8")
+        (self.repo / "README.kr.md").write_text("# Demo\n", encoding="utf-8")
+        (self.repo / "DOC_REVIEW_REPORT.md").write_text("old dump\n", encoding="utf-8")
+        res = check_structure(self.repo / "docs")
+        msgs = [f.message for f in res.findings]
+        self.assertEqual(res.critical_count, 0)
+        self.assertTrue(any("parity" in m.lower() for m in msgs))
+        self.assertTrue(any("DOC_REVIEW_REPORT.md" in m for m in msgs))
+
+    def test_ssot_detects_duplicate_claims(self):
+        from doc_audit.checker_ssot import check_ssot
+
+        (self.repo / "docs/README.md").write_text(
+            "| # | doc_id | Topic | Authority Document | Status |\n"
+            "|---|--------|-------|--------------------|--------|\n"
+            "| 1 | COM-API-001 | A | [A.md](./A.md) | Released |\n"
+            "| 2 | COM-API-002 | B | [B.md](./B.md) | Released |\n",
+            encoding="utf-8",
+        )
+        for name, did in (("A.md", "COM-API-001"), ("B.md", "COM-API-002")):
+            (self.repo / "docs" / name).write_text(
+                f"---\ndoc_id: {did}\n---\n\n> **SSOT**: This document is the single source of truth for **Shared Topic**.\n",
+                encoding="utf-8",
+            )
+        res = check_ssot(self.repo / "docs")
+        self.assertTrue(any("Duplicate SSOT claim" in f.message for f in res.findings))
+
 
 if __name__ == "__main__":
     unittest.main()

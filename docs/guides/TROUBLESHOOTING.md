@@ -660,7 +660,7 @@ target_include_directories(myapp PRIVATE ${COMMON_SYSTEM_INCLUDE_DIR})
 
 ---
 
-## Result<T> Usage Errors
+## `Result<T>` Usage Errors
 
 ### Error: Type mismatch - "no matching function for call to Result<T>::ok"
 

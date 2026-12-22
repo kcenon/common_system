@@ -22,7 +22,7 @@ if __package__ in (None, ""):
 from .layouts import render_spec
 from .lint import lint_repo_diagrams, lint_svg_file
 from .theme import THEMES
-from .topology import load_topology, render_ecosystem_svg
+from .topology import load_topology, render_ecosystem_markdown_table, render_ecosystem_svg
 
 
 def _write_pair(out_dir: Path, slug: str, spec: dict) -> List[Path]:
@@ -68,6 +68,17 @@ def main(argv: List[str] | None = None) -> int:
     p_lint.add_argument("--check-svg", action="append", type=Path, default=[])
     p_lint.add_argument("--allow-no-title", action="store_true")
 
+    p_table = sub.add_parser(
+        "ecosystem-table",
+        help="Render the canonical 14-repository Markdown catalog table from topology JSON",
+    )
+    p_table.add_argument(
+        "--topology",
+        type=Path,
+        default=Path(__file__).resolve().parent / "ecosystem-topology.json",
+    )
+    p_table.add_argument("--repo", type=str, default=None)
+
     args = parser.parse_args(argv)
 
     if args.cmd == "render":
@@ -108,6 +119,11 @@ def main(argv: List[str] | None = None) -> int:
             print(e, file=sys.stderr)
         print(f"diagram-gen lint: {len(errors)} error(s)")
         return 1 if errors else 0
+
+    if args.cmd == "ecosystem-table":
+        topo = load_topology(args.topology)
+        print(render_ecosystem_markdown_table(topo, current_repo=args.repo), end="")
+        return 0
 
     return 2
 

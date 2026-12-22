@@ -12,9 +12,9 @@ category: "API"
 
 # Error Code Registry
 
-> **SSOT**: This document is the single source of truth for **Error Code Registry**.
+> **Note**: The authoritative Error Code Registry (including `pacs_system`) is maintained at [ERROR_CODES.md](./ERROR_CODES.md) (`COM-API-003`). This document provides cause-and-resolution troubleshooting tables.
 
-This document provides a complete reference of all error codes used across the unified_system ecosystem.
+This document provides cause-and-resolution tables for error codes used across the kcenon ecosystem.
 
 ## Error Code Ranges
 

@@ -10,7 +10,7 @@ category: "ARCH"
 
 # Common System - Project Structure
 
-> **SSOT**: This document is the single source of truth for **Common System - Project Structure**.
+> **Note**: This document covers internal layout and header architecture; see [PROJECT_STRUCTURE.md](../PROJECT_STRUCTURE.md) (`COM-PROJ-009`) for the repository-wide project structure SSOT.
 
 **English**
 

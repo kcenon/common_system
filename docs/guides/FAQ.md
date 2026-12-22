@@ -304,7 +304,7 @@ Result<int> call_legacy_api() {
 
 ---
 
-## Result<T> Pattern
+## `Result<T>` Pattern
 
 ### Q9: How do I chain multiple operations with Result<T>?
 

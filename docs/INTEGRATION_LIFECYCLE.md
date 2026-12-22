@@ -638,7 +638,7 @@ cmake --build .
 - [Quick Start Guide](guides/QUICK_START.md) - Getting started with a single system
 - [Simple Integration Examples](guides/INTEGRATION.md) - Basic 2-3 system integrations
 - [Architecture Overview](ARCHITECTURE.md) - System design philosophy
-- [Dependency Matrix](advanced/DEPENDENCY_MATRIX.md) - Detailed dependency analysis
+- [Dependency Matrix](../DEPENDENCY_MATRIX.md) - Ecosystem dependency version matrix
 - [API Reference](API_REFERENCE.md) - Interface specifications
 - [Error Code Registry](ERROR_CODE_REGISTRY.md) - Complete error code reference
 
@@ -649,4 +649,4 @@ cmake --build .
 **Authors**: kcenon team
 **Related Issues**: kcenon/common_system#329, #334, #335, #336
 
-**Korean Translation**: A Korean translation of this complete guide will be provided in a separate document (`docs/ko/INTEGRATION_GUIDE.md`).
+**Korean Translation**: A Korean translation of this guide is available in [INTEGRATION_GUIDE.kr.md](INTEGRATION_GUIDE.kr.md).

@@ -74,7 +74,6 @@ common_system/
 │   │   └── ERROR_CODE_GUIDELINES.md
 │   │
 │   ├── advanced/              # Advanced topics
-│   │   ├── DEPENDENCY_MATRIX.md
 │   │   ├── MIGRATION.md
 │   │   ├── IEXECUTOR_MIGRATION_GUIDE.md
 │   │   ├── NAMESPACE_MIGRATION.md
@@ -543,7 +542,7 @@ Documentation is organized by audience and topic:
 
 **Advanced Topics:**
 - `docs/advanced/MIGRATION.md` - Migration from older versions
-- `docs/advanced/DEPENDENCY_MATRIX.md` - Dependency analysis
+- `DEPENDENCY_MATRIX.md` - Ecosystem dependency version matrix
 - `docs/advanced/STRUCTURE.md` - Detailed structure documentation
 
 **Reference:**

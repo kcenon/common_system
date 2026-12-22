@@ -2,15 +2,15 @@
 doc_id: "COM-PROJ-014"
 doc_title: "Dependency Matrix - 상세 분석"
 doc_version: "1.0.0"
-doc_date: "2026-04-04"
-doc_status: "Released"
+doc_date: "2026-12-22"
+doc_status: "Deprecated"
 project: "common_system"
 category: "PROJ"
 ---
 
-# Dependency Matrix - 상세 분석
+> **Deprecated**: 이 문서는 [DEPENDENCY_MATRIX.md](../../../DEPENDENCY_MATRIX.md) 및 [ECOSYSTEM_OVERVIEW.md](../../ECOSYSTEM_OVERVIEW.md)로 대체되었으며, 기록 보존용으로 아카이브되었습니다.
 
-> **SSOT**: This document is the single source of truth for **Dependency Matrix - 상세 분석**.
+# Dependency Matrix - 상세 분석
 
 > **Language:** [English](DEPENDENCY_MATRIX.md) | **한국어**
 

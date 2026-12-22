@@ -126,8 +126,7 @@ These files are strongly recommended:
     │
     ├── advanced/              # Internal implementation details
     │   ├── MIGRATION.md       # Migration guides
-    │   ├── STRUCTURE.md       # Internal structure details
-    │   └── DEPENDENCY_MATRIX.md # Dependency relationships
+    │   └── STRUCTURE.md       # Internal structure details
     │
     ├── architecture/          # Detailed architecture documents
     │   └── *.md               # Specific architecture topics

@@ -60,6 +60,7 @@ jobs:
 
       - name: Run full audit
         run: |
+          set -o pipefail
           python -m doc_audit "$GITHUB_WORKSPACE/${{ matrix.repo }}" --format json \
             | tee audit-report.json
         env:
@@ -86,20 +87,45 @@ jobs:
           path: reports
           pattern: audit-*
 
-      - name: Generate summary
+      - name: Generate summary and enforce zero critical findings
         run: |
-          echo "## Ecosystem Documentation Audit Summary" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Repository | Status |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|------------|--------|" >> "$GITHUB_STEP_SUMMARY"
-          for dir in reports/audit-*/; do
-            repo=$(basename "$dir" | sed 's/^audit-//')
-            if [ -f "$dir/audit-report.json" ]; then
-              echo "| $repo | Completed |" >> "$GITHUB_STEP_SUMMARY"
-            else
-              echo "| $repo | No report |" >> "$GITHUB_STEP_SUMMARY"
-            fi
-          done
+          python3 - <<'EOF'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          summary_path = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          reports_dir = Path("reports")
+          lines = [
+              "## Ecosystem Documentation Audit Summary",
+              "",
+              "| Repository | Critical | Warnings | Info | Result |",
+              "|------------|----------|----------|------|--------|",
+          ]
+          has_failure = False
+          for dir_path in sorted(reports_dir.glob("audit-*")):
+              repo = dir_path.name.removeprefix("audit-")
+              report_file = dir_path / "audit-report.json"
+              if not report_file.is_file():
+                  lines.append(f"| {repo} | - | - | - | Missing report |")
+                  has_failure = True
+                  continue
+              data = json.loads(report_file.read_text(encoding="utf-8"))
+              s = data.get("summary", {})
+              crit = int(s.get("critical", 0))
+              warn = int(s.get("warnings", 0))
+              info = int(s.get("info", 0))
+              status = "FAIL" if crit > 0 else ("PASS (warnings)" if warn > 0 else "PASS")
+              if crit > 0:
+                  has_failure = True
+              lines.append(f"| {repo} | {crit} | {warn} | {info} | {status} |")
+
+          summary_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("\n".join(lines))
+          if has_failure:
+              sys.exit(1)
+          EOF
 
   # Report once after all jobs, including matrices and summaries, finish.
   notify-scheduled-failure:

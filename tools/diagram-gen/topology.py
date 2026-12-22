@@ -248,3 +248,25 @@ def render_ecosystem_svg(
     ]
     canvas.add_legend(legend_y, legend_items)
     return canvas.to_svg()
+
+
+def render_ecosystem_markdown_table(
+    topo: Dict[str, Any],
+    current_repo: Optional[str] = None,
+) -> str:
+    """Render the canonical 14-repository Markdown catalog table from topology SSOT."""
+    lines = [
+        "| Tier | System | Status | Description | Repository |",
+        "|------|--------|--------|-------------|------------|",
+    ]
+    for r in topo["repos"]:
+        tier_label = "Infra" if r["tier"] == 7 else str(r["tier"])
+        name = r["name"]
+        sys_col = f"**{name}** *(Current)*" if name == current_repo else name
+        status = f"`{r['status']}`"
+        cpp = r.get("cpp", "")
+        summary = r["summary"]
+        desc = f"{cpp}: {summary}" if cpp else summary
+        url = f"https://github.com/kcenon/{name}"
+        lines.append(f"| {tier_label} | {sys_col} | {status} | {desc} | [Repo]({url}) |")
+    return "\n".join(lines) + "\n"

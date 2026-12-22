@@ -1,36 +1,34 @@
-"""Checker: README standard section compliance."""
+"""Checker: Concise README structure, bilingual parity, and root hygiene."""
 
 import re
 from pathlib import Path
 
-from .config import CRITICAL, WARNING, INFO, STANDARD_SECTIONS
-from .models import Finding, CheckResult
-from .utils import read_file_lines
+from .config import (
+    CRITICAL,
+    INFO,
+    LEGACY_ROOT_FILES,
+    README_MAX_LINES,
+    README_PARITY_MIN_RATIO,
+    WARNING,
+)
+from .models import CheckResult, Finding
+from .utils import iter_non_fenced_lines, read_file_lines
 
 
 def _extract_h2_sections(filepath: Path) -> list[str]:
-    """Extract all H2 section titles from a markdown file."""
+    """Extract all H2 section titles outside fenced blocks."""
     sections = []
-    lines = read_file_lines(filepath)
-    for line in lines:
+    for _, line in iter_non_fenced_lines(read_file_lines(filepath)):
         match = re.match(r"^##\s+(.+)$", line.strip())
         if match:
             sections.append(match.group(1).strip())
     return sections
 
 
-def _normalize_section(name: str) -> str:
-    """Normalize section name for comparison."""
-    # Remove emojis and special characters, lowercase
-    name = re.sub(r"[^\w\s]", "", name).strip().lower()
-    return name
-
-
 def check_structure(docs_dir: Path) -> CheckResult:
-    """Validate README.md compliance with the 13-section standard."""
+    """Validate concise README compliance, EN/KR parity, and root hygiene."""
     result = CheckResult(checker_name="Structure")
 
-    # Check the project root README.md (one level up from docs/)
     project_dir = docs_dir.parent
     readme_path = project_dir / "README.md"
 
@@ -43,30 +41,94 @@ def check_structure(docs_dir: Path) -> CheckResult:
         ))
         return result
 
-    actual_sections = _extract_h2_sections(readme_path)
-    actual_normalized = [_normalize_section(s) for s in actual_sections]
+    en_lines = read_file_lines(readme_path)
+    en_text = "".join(en_lines)
 
-    # Check for each standard section
-    for standard_section in STANDARD_SECTIONS:
-        norm = _normalize_section(standard_section)
-        found = False
-        for actual_norm in actual_normalized:
-            if norm in actual_norm or actual_norm in norm:
-                found = True
-                break
+    if not any(re.match(r"^#\s+\S", ln.strip()) for _, ln in iter_non_fenced_lines(en_lines[:25])):
+        result.findings.append(Finding(
+            checker="Structure",
+            severity=WARNING,
+            message="README.md missing top-level H1 heading in first 25 lines",
+            file="README.md",
+            line=1,
+        ))
 
-        if not found:
-            # Determine severity based on section importance
-            if standard_section in ("Overview", "Getting Started", "License"):
-                severity = WARNING
-            else:
-                severity = INFO
+    if len(en_lines) > README_MAX_LINES:
+        result.findings.append(Finding(
+            checker="Structure",
+            severity=WARNING,
+            message=f"README.md is {len(en_lines)} lines (limit: {README_MAX_LINES})",
+            file="README.md",
+            line=README_MAX_LINES + 1,
+        ))
 
+    if "docs/" not in en_text and "github.io" not in en_text:
+        result.findings.append(Finding(
+            checker="Structure",
+            severity=INFO,
+            message="README.md does not link to docs/ or API documentation",
+            file="README.md",
+        ))
+
+    if not re.search(r"\blicense\b", en_text, re.I):
+        result.findings.append(Finding(
+            checker="Structure",
+            severity=INFO,
+            message="README.md does not mention or link License",
+            file="README.md",
+        ))
+
+    # Check Korean README parity if present
+    kr_readme: Path | None = None
+    for candidate in ("README.kr.md", "README.ko.md"):
+        p = project_dir / candidate
+        if p.is_file():
+            kr_readme = p
+            break
+
+    if kr_readme is not None:
+        kr_lines = read_file_lines(kr_readme)
+        if len(kr_lines) > README_MAX_LINES:
             result.findings.append(Finding(
                 checker="Structure",
-                severity=severity,
-                message=f"Missing standard section: '## {standard_section}'",
-                file="README.md",
+                severity=WARNING,
+                message=f"{kr_readme.name} is {len(kr_lines)} lines "
+                        f"(limit: {README_MAX_LINES})",
+                file=kr_readme.name,
+                line=README_MAX_LINES + 1,
+            ))
+
+        max_len = max(len(en_lines), len(kr_lines))
+        min_len = min(len(en_lines), len(kr_lines))
+        if max_len > 0 and (min_len / max_len) < README_PARITY_MIN_RATIO:
+            result.findings.append(Finding(
+                checker="Structure",
+                severity=WARNING,
+                message=f"EN/KR README length parity drift: README.md has "
+                        f"{len(en_lines)} lines vs {kr_readme.name} {len(kr_lines)} lines",
+                file=kr_readme.name,
+            ))
+
+        en_h2 = len(_extract_h2_sections(readme_path))
+        kr_h2 = len(_extract_h2_sections(kr_readme))
+        if abs(en_h2 - kr_h2) > 1:
+            result.findings.append(Finding(
+                checker="Structure",
+                severity=INFO,
+                message=f"EN/KR README H2 section count differs "
+                        f"({en_h2} vs {kr_h2})",
+                file=kr_readme.name,
+            ))
+
+    # Flag leftover root review dumps
+    for legacy_name in LEGACY_ROOT_FILES:
+        if (project_dir / legacy_name).is_file():
+            result.findings.append(Finding(
+                checker="Structure",
+                severity=WARNING,
+                message=f"Legacy report '{legacy_name}' still at repository root; "
+                        f"remove or archive it",
+                file=legacy_name,
             ))
 
     return result

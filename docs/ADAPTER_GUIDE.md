@@ -375,7 +375,7 @@ if constexpr (std::is_base_of_v<Interface, Impl>) {
 
 ## 4. New Unified Adapter System
 
-### adapter<T>
+### `adapter<T>`
 
 The unified `adapter<T>` template works with values, shared_ptr, and unique_ptr:
 

@@ -36,15 +36,15 @@ Before you can develop for common_system, ensure you have the following installe
 
 ### Required
 
-- **C++17 Compiler**: Modern compiler with C++17 support
-  - GCC 7.0 or later
-  - Clang 5.0 or later
-  - MSVC 2017 or later
-  - Apple Clang 10.0 or later
+- **C++20 Compiler**: Modern compiler with C++20 support
+  - GCC 11.0 or later
+  - Clang 14.0 or later
+  - MSVC 2022 (19.30) or later
+  - Apple Clang 14.0 or later
 
-- **CMake**: Version 3.16 or later
+- **CMake**: Version 3.20 or later (3.28+ for experimental C++20 modules)
   ```bash
-  cmake --version  # Should be >= 3.16
+  cmake --version  # Should be >= 3.20
   ```
 
 ### Optional (for full feature support)
@@ -86,7 +86,7 @@ cd build
 
 # Configure with CMake (header-only, no library build required)
 cmake .. \
-  -DCMAKE_CXX_STANDARD=17 \
+  -DCMAKE_CXX_STANDARD=20 \
   -DCMAKE_BUILD_TYPE=Release \
   -DCOMMON_BUILD_TESTS=ON \
   -DCOMMON_BUILD_EXAMPLES=ON
@@ -966,7 +966,7 @@ All submissions are reviewed based on:
 
 1. **Correctness**: Code works as intended, no undefined behavior
 2. **Header-Only Compliance**: All template code in headers, no .cpp implementations
-3. **C++17 Compatibility**: Works with C++17, C++20 support is optional
+3. **C++20 Standard**: Compiles cleanly with C++20 (`CMAKE_CXX_EXTENSIONS OFF`) across GCC, Clang, Apple Clang, and MSVC
 4. **Documentation**: Complete Doxygen comments with examples
 5. **Testing**: Comprehensive tests with good coverage
 6. **Performance**: No unnecessary runtime overhead
