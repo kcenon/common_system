@@ -295,6 +295,7 @@ Each system's `README.md` MUST link to this document near the top (under an
 
 ## References
 
+- Performance standard: [kcenon Ecosystem Performance Testing Standard](kcenon-performance-standard.md) (`COM-PERF-008`)
 - Master EPIC: [kcenon/common_system#657](https://github.com/kcenon/common_system/issues/657)
 - Sub-EPIC for this document: [kcenon/common_system#656](https://github.com/kcenon/common_system/issues/656)
 - CMake template: [kcenon/common_system#659](https://github.com/kcenon/common_system/issues/659)
