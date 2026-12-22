@@ -2,15 +2,15 @@
 doc_id: "COM-PROJ-015"
 doc_title: "Dependency Matrix - Detailed Analysis"
 doc_version: "1.0.0"
-doc_date: "2026-04-04"
-doc_status: "Released"
+doc_date: "2026-12-22"
+doc_status: "Deprecated"
 project: "common_system"
 category: "PROJ"
 ---
 
-# Dependency Matrix - Detailed Analysis
+> **Deprecated**: Superseded by [../../DEPENDENCY_MATRIX.md](../../../DEPENDENCY_MATRIX.md) (authoritative root Dependency Version Matrix) and [../../ECOSYSTEM_OVERVIEW.md](../../ECOSYSTEM_OVERVIEW.md). Kept for historical reference.
 
-> **SSOT**: This document is the single source of truth for **Dependency Matrix - Detailed Analysis**.
+# Dependency Matrix - Detailed Analysis
 
 > **Language:** **English** | [한국어](DEPENDENCY_MATRIX.kr.md)
 

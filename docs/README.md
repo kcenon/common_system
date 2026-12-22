@@ -12,7 +12,7 @@ category: "GUID"
 
 > **SSOT**: This file is the single source of truth for the documentation index of **common_system**.
 
-Total documents: **115**
+Total documents: **113**
 
 ## Document Index
 
@@ -125,14 +125,12 @@ Total documents: **115**
 | 105 | COM-PROJ-010 | Releasing common_system | [RELEASING.md](./RELEASING.md) | Released |
 | 106 | COM-PROJ-012 | SOUP Inventory — kcenon Ecosystem | [SOUP-LIST.md](./SOUP-LIST.md) | Released |
 | 107 | COM-PROJ-013 | SOUP List &mdash; common_system | [SOUP.md](./SOUP.md) | Released |
-| 108 | COM-PROJ-014 | Dependency Matrix - 상세 분석 | [DEPENDENCY_MATRIX.kr.md](./advanced/DEPENDENCY_MATRIX.kr.md) | Released |
-| 109 | COM-PROJ-015 | Dependency Matrix - Detailed Analysis | [DEPENDENCY_MATRIX.md](./advanced/DEPENDENCY_MATRIX.md) | Released |
-| 110 | COM-PROJ-016 | CHANGELOG Template | [CHANGELOG_TEMPLATE.md](./contributing/CHANGELOG_TEMPLATE.md) | Released |
-| 111 | COM-PROJ-017 | Contributing to common_system | [CONTRIBUTING.md](./contributing/CONTRIBUTING.md) | Released |
-| 112 | COM-PROJ-018 | Documentation Structure Guidelines | [DOCUMENTATION_GUIDELINES.md](./contributing/DOCUMENTATION_GUIDELINES.md) | Released |
-| 113 | COM-PROJ-019 | [SYSTEM_NAME] Features | [FEATURE_TEMPLATE.md](./contributing/templates/FEATURE_TEMPLATE.md) | Released |
-| 114 | COM-PROJ-020 | vcpkg Features Documentation Template | [FEATURES_TEMPLATE.md](./FEATURES_TEMPLATE.md) | Released |
-| 115 | COM-PROJ-021 | kcenon System Layout Standard | [kcenon-system-layout.md](./kcenon-system-layout.md) | Released |
+| 108 | COM-PROJ-016 | CHANGELOG Template | [CHANGELOG_TEMPLATE.md](./contributing/CHANGELOG_TEMPLATE.md) | Released |
+| 109 | COM-PROJ-017 | Contributing to common_system | [CONTRIBUTING.md](./contributing/CONTRIBUTING.md) | Released |
+| 110 | COM-PROJ-018 | Documentation Structure Guidelines | [DOCUMENTATION_GUIDELINES.md](./contributing/DOCUMENTATION_GUIDELINES.md) | Released |
+| 111 | COM-PROJ-019 | [SYSTEM_NAME] Features | [FEATURE_TEMPLATE.md](./contributing/templates/FEATURE_TEMPLATE.md) | Released |
+| 112 | COM-PROJ-020 | vcpkg Features Documentation Template | [FEATURES_TEMPLATE.md](./FEATURES_TEMPLATE.md) | Released |
+| 113 | COM-PROJ-021 | kcenon System Layout Standard | [kcenon-system-layout.md](./kcenon-system-layout.md) | Released |
 
 ## Documents by Category
 
@@ -283,7 +281,7 @@ Total documents: **115**
 | COM-ADR-003 | ADR-003: Result<T> Error Handling Pattern | [ADR-003-result-error-handling-pattern.md](./adr/ADR-003-result-error-handling-pattern.md) | Accepted |
 | COM-ADR-004 | ADR-004: Result / event_bus Dual-Representation Consolidation Roadmap | [ADR-004-result-eventbus-consolidation.md](./adr/ADR-004-result-eventbus-consolidation.md) | Draft |
 
-### Project (18)
+### Project (16)
 
 | doc_id | Topic | Document | Status |
 |--------|-------|----------|--------|
@@ -297,8 +295,6 @@ Total documents: **115**
 | COM-PROJ-010 | Releasing common_system | [RELEASING.md](./RELEASING.md) | Released |
 | COM-PROJ-012 | SOUP Inventory — kcenon Ecosystem | [SOUP-LIST.md](./SOUP-LIST.md) | Released |
 | COM-PROJ-013 | SOUP List &mdash; common_system | [SOUP.md](./SOUP.md) | Released |
-| COM-PROJ-014 | Dependency Matrix - 상세 분석 | [DEPENDENCY_MATRIX.kr.md](./advanced/DEPENDENCY_MATRIX.kr.md) | Released |
-| COM-PROJ-015 | Dependency Matrix - Detailed Analysis | [DEPENDENCY_MATRIX.md](./advanced/DEPENDENCY_MATRIX.md) | Released |
 | COM-PROJ-016 | CHANGELOG Template | [CHANGELOG_TEMPLATE.md](./contributing/CHANGELOG_TEMPLATE.md) | Released |
 | COM-PROJ-017 | Contributing to common_system | [CONTRIBUTING.md](./contributing/CONTRIBUTING.md) | Released |
 | COM-PROJ-018 | Documentation Structure Guidelines | [DOCUMENTATION_GUIDELINES.md](./contributing/DOCUMENTATION_GUIDELINES.md) | Released |

@@ -18,26 +18,26 @@ category: "GUID"
 ## Table of Contents
 
 - [Decision Tree: Which Smart Pointer to Use?](#decision-tree-which-smart-pointer-to-use)
-- [std::unique_ptr<T> - Exclusive Ownership](#stdunique_ptrt-exclusive-ownership)
+- [std::unique_ptr<T> - Exclusive Ownership](#stdunique_ptrt---exclusive-ownership)
   - [When to Use](#when-to-use)
   - [Basic Usage](#basic-usage)
   - [Function Parameters](#function-parameters)
   - [Return Values](#return-values)
   - [Custom Deleters](#custom-deleters)
   - [Common Patterns](#common-patterns)
-- [std::shared_ptr<T> - Shared Ownership](#stdshared_ptrt-shared-ownership)
+- [std::shared_ptr<T> - Shared Ownership](#stdshared_ptrt---shared-ownership)
   - [When to Use](#when-to-use)
   - [Basic Usage](#basic-usage)
   - [std::enable_shared_from_this](#stdenable_shared_from_this)
   - [Reference Counting](#reference-counting)
   - [Circular References (Danger!)](#circular-references-danger)
   - [Thread Safety](#thread-safety)
-- [std::weak_ptr<T> - Non-Owning Reference](#stdweak_ptrt-non-owning-reference)
+- [std::weak_ptr<T> - Non-Owning Reference](#stdweak_ptrt---non-owning-reference)
   - [When to Use](#when-to-use)
   - [Basic Usage](#basic-usage)
   - [Observer Pattern](#observer-pattern)
   - [Cache Pattern](#cache-pattern)
-- [Raw Pointers - Non-Owning Access](#raw-pointers-non-owning-access)
+- [Raw Pointers - Non-Owning Access](#raw-pointers---non-owning-access)
   - [When to Use Raw Pointers](#when-to-use-raw-pointers)
   - [Examples](#examples)
 - [Ownership Documentation](#ownership-documentation)
@@ -89,7 +89,7 @@ category: "GUID"
 
 ---
 
-## std::unique_ptr<T> - Exclusive Ownership
+## `std::unique_ptr<T>` - Exclusive Ownership
 
 ### When to Use
 
@@ -258,7 +258,7 @@ public:
 
 ---
 
-## std::shared_ptr<T> - Shared Ownership
+## `std::shared_ptr<T>` - Shared Ownership
 
 ### When to Use
 
@@ -429,7 +429,7 @@ public:
 
 ---
 
-## std::weak_ptr<T> - Non-Owning Reference
+## `std::weak_ptr<T>` - Non-Owning Reference
 
 ### When to Use
 

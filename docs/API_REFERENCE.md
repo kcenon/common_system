@@ -41,7 +41,7 @@ All public APIs of common_system are contained in this namespace
 
 ---
 
-## Result<T> Pattern (Recommended)
+## `Result<T>` Pattern (Recommended)
 
 ### `result<T>`
 

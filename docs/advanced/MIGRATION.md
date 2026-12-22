@@ -143,7 +143,7 @@ private:
 };
 ```
 
-## Migrating to Result<T> Pattern
+## Migrating to `Result<T>` Pattern
 
 ### From bool Return Values
 

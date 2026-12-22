@@ -20,6 +20,7 @@ VALID_STATUSES = {"Draft", "Review", "Released", "Deprecated", "Accepted"}
 VALID_CATEGORIES = {
     "ARCH", "API", "GUID", "PERF", "PROJ", "MIGR",
     "FEAT", "QUAL", "SECU", "INTR", "ADR",
+    "COMP", "COOK", "TUT",
 }
 
 # doc_id format: PREFIX-CATEGORY-NNN
@@ -34,22 +35,22 @@ DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # Markdown link pattern: [text](url)
 LINK_PATTERN = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
 
-# Standard README sections (from issue #561)
-STANDARD_SECTIONS = [
-    "Overview",
-    "Architecture",
-    "Getting Started",
-    "API Reference",
-    "Features",
-    "Configuration",
-    "Integration",
-    "Performance",
-    "Testing",
-    "Troubleshooting",
-    "Contributing",
-    "Changelog",
-    "License",
-]
+# Concise README limits and parity thresholds
+README_MAX_LINES = 300
+README_PARITY_MIN_RATIO = 0.70
+
+# Subdirectories whose README*.md files are audited for link integrity
+ACTIVE_SUBDIR_README_ROOTS = ("examples", "benchmarks", "tests", "samples")
+
+# Build/dependency directory exclusions for recursive discovery
+EXCLUDED_DIRS = {
+    ".git", "build", "cmake-build-debug", "cmake-build-release",
+    "_deps", "vcpkg_installed", "third_party", "extern", "external",
+    "node_modules", ".venv", "venv", "fixtures", "archive", "templates",
+}
+
+# Legacy root files that should not linger once superseded
+LEGACY_ROOT_FILES = ("DOC_REVIEW_REPORT.md",)
 
 # Project prefixes for all 14 ecosystem repositories
 PROJECT_PREFIXES = {

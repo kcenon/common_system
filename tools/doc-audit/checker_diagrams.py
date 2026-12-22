@@ -99,7 +99,7 @@ def check_diagrams(project_dir: Path) -> CheckResult:
 
     # Check all markdown files (including archive/) for committed Git conflict markers
     all_md: list[Path] = []
-    for name in ("README.md", "README.kr.md"):
+    for name in ("README.md", "README.kr.md", "README.ko.md"):
         p = project_dir / name
         if p.is_file():
             all_md.append(p)

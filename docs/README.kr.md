@@ -66,7 +66,7 @@ category: "GUID"
   - 측정 환경, 명령, 원본 결과 및 해석 한계
 - **[프로덕션 품질](PRODUCTION_QUALITY.kr.md)** / **[English](PRODUCTION_QUALITY.md)**
   - 테스트, 정적 분석, 커버리지 및 품질 기준
-- **[의존성 매트릭스](advanced/DEPENDENCY_MATRIX.kr.md)** / **[English](advanced/DEPENDENCY_MATRIX.md)**
+- **[의존성 매트릭스](../DEPENDENCY_MATRIX.md)** / **[생태계 개요](ECOSYSTEM_OVERVIEW.md)**
 - **[변경 이력](CHANGELOG.kr.md)** / **[English](../CHANGELOG.md)**
 
 ---

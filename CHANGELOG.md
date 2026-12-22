@@ -15,11 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Add pure Python standard-library declarative SVG generator and linter (`tools/diagram-gen/`), 14-repository `ecosystem-topology.json` SSOT, and expand `doc-audit-ecosystem.yml` and `tools/doc-audit/` to all 14 repositories.
+- Add pure Python standard-library declarative SVG generator and linter (`tools/diagram-gen/`), 14-repository `ecosystem-topology.json` SSOT, `ecosystem-table` Markdown table generator, and `.github/workflows/reusable-doc-audit.yml`.
 
 ### Changed
 
-- Modernize documentation across `common_system`, replace all active Mermaid blocks and core ASCII diagrams with Light/Dark SVG pairs, and archive superseded snapshots under `docs/archive/`.
+- Enforce full documentation audit gates in `doc-audit.yml` and `doc-audit-ecosystem.yml` (remove `--quick` and `| tee` status masking), fix GitHub heading slugging and escaping-path checks in `tools/doc-audit/`, align `checker_structure.py` with concise README parity rules, and add tool-neutral `AGENTS.md`.
+- Modernize documentation across `common_system` (`VCPKG_DEPLOYMENT.md`, `VERSIONING.md`, `docs/PRODUCTION_SECURITY.md`, `docs/ECOSYSTEM.md`, `docs/contributing/CONTRIBUTING.md`, template heading anchors), archive `docs/advanced/DEPENDENCY_MATRIX.{md,kr.md}`, and replace active Mermaid blocks with Light/Dark SVG pairs.
 
 ## [1.0.0] - 2026-12-15
 

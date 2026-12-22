@@ -2,7 +2,7 @@
 doc_id: "COM-ARCH-007"
 doc_title: "kcenon Ecosystem Overview"
 doc_version: "2.0.0"
-doc_date: "2026-12-20"
+doc_date: "2026-12-22"
 doc_status: "Released"
 project: "common_system"
 category: "ARCH"
@@ -13,7 +13,7 @@ category: "ARCH"
 Single source of truth for the **14-repository kcenon ecosystem** -- tier hierarchy, dependency graph, lifecycle status, documentation links, and `kcenon/vcpkg-registry` baseline.
 
 > **Maintained in:** `common_system` (Tier 0, ecosystem foundation)  
-> **Last verified:** 2026-12-20 against repository `CMakeLists.txt`, `vcpkg.json`, GitHub releases/tags, and `kcenon/vcpkg-registry` (`86fafa5116`).
+> **Last verified:** 2026-12-22 against repository `CMakeLists.txt`, `vcpkg.json`, GitHub releases/tags, and `kcenon/vcpkg-registry` (`b864873e5f`).
 
 ## Tier Hierarchy & System Map
 
@@ -110,7 +110,7 @@ The Core 8 C++20 libraries are packaged through [`kcenon/vcpkg-registry`](https:
 
 ### Version matrix
 
-| Tier | Repository | Source Version (`main`) | Latest Git Tag | `vcpkg-registry` Port (`86fafa5116`) | Required Ecosystem Deps (Source) |
+| Tier | Repository | Source Version (`main`) | Latest Git Tag | `vcpkg-registry` Port (`b864873e5f`) | Required Ecosystem Deps (Source) |
 |------|------------|-------------------------|----------------|--------------------------------------|----------------------------------|
 | 0 | `common_system` | `1.0.0` *(untagged)* | `v0.2.0` | `kcenon-common-system` `0.2.0#3` | -- |
 | 1 | `thread_system` | `1.0.0` | `v1.0.0` | `kcenon-thread-system` `0.3.2#3` | `common_system` |
@@ -130,7 +130,7 @@ The Core 8 C++20 libraries are packaged through [`kcenon/vcpkg-registry`](https:
 
 ### Baseline SHA
 
-Pin the registry to commit [`86fafa5116`](https://github.com/kcenon/vcpkg-registry/commit/86fafa51165f250e71865d3d876ad2cce894a00e) (2026-12-20) for the published Core 8 port versions above (`kcenon-container-system` `1.0.0#2`, `kcenon-logger-system` `0.1.3#11`).
+Pin the registry to commit [`b864873e5f`](https://github.com/kcenon/vcpkg-registry/commit/b864873e5f82e0dc1ac4df34929e171f849b531a) (2026-12-21) for the published Core 8 port versions above (`kcenon-container-system` `1.0.0#2`, `kcenon-logger-system` `0.1.3#11`, `kcenon-pacs-system` `0.1.0#12`).
 
 ### Reproducing the ecosystem baseline
 
@@ -147,7 +147,7 @@ Add the registry and pin it in your `vcpkg-configuration.json`:
     {
       "kind": "git",
       "repository": "https://github.com/kcenon/vcpkg-registry",
-      "baseline": "86fafa51165f250e71865d3d876ad2cce894a00e",
+      "baseline": "b864873e5f82e0dc1ac4df34929e171f849b531a",
       "packages": [
         "kcenon-*"
       ]

@@ -34,7 +34,7 @@ A comprehensive guide to building reliable, maintainable code using common_syste
 
 ---
 
-## 1. Result<T> Pattern
+## 1. `Result<T>` Pattern
 
 The `Result<T>` type provides exception-free, explicit error handling throughout the codebase.
 

@@ -144,4 +144,30 @@ def check_ssot(docs_dir: Path) -> CheckResult:
                 file=rel_path,
             ))
 
+    # Detect duplicate SSOT declarations for the same topic across English active docs
+    ssot_re = re.compile(
+        r">\s*\*\*SSOT\*\*\s*:\s*This document is the single source of truth for\s+\*\*(.+?)\*\*",
+        re.I,
+    )
+    ssot_topics: dict[str, list[str]] = {}
+    for md_file in all_md_files:
+        rel = str(md_file.relative_to(docs_dir))
+        if rel.endswith((".kr.md", ".ko.md", "_KO.md")) or "templates/" in rel:
+            continue
+        for line in read_file_lines(md_file)[:30]:
+            m = ssot_re.search(line)
+            if m:
+                topic = re.sub(r"\s+", " ", m.group(1).strip().lower())
+                ssot_topics.setdefault(topic, []).append(rel)
+                break
+
+    for topic, files in sorted(ssot_topics.items()):
+        if len(files) > 1:
+            result.findings.append(Finding(
+                checker="SSOT",
+                severity=WARNING,
+                message=f"Duplicate SSOT claim for '{topic}' in {', '.join(files)}",
+                file=files[1],
+            ))
+
     return result

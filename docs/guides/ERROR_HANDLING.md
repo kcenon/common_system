@@ -28,9 +28,9 @@ category: "GUID"
   - [Checking Results](#checking-results)
   - [Unwrapping Results](#unwrapping-results)
 - [Monadic Operations](#monadic-operations)
-  - [map - Transform Success Value](#map-transform-success-value)
-  - [and_then - Chain Operations](#and_then-chain-operations)
-  - [or_else - Handle Errors](#or_else-handle-errors)
+  - [map - Transform Success Value](#map---transform-success-value)
+  - [and_then - Chain Operations](#and_then---chain-operations)
+  - [or_else - Handle Errors](#or_else---handle-errors)
 - [Error Propagation Patterns](#error-propagation-patterns)
   - [Pattern 1: Early Return](#pattern-1-early-return)
   - [Pattern 2: RETURN_IF_ERROR Macro](#pattern-2-return_if_error-macro)
@@ -116,7 +116,7 @@ Use monadic operations (`map`, `and_then`, `or_else`) for composing error-handli
 
 ---
 
-## Using Result<T>
+## Using `Result<T>`
 
 ### Basic Usage
 
@@ -401,7 +401,7 @@ std::string_view category = error::get_category_name(code);
 
 ## Best Practices
 
-### 1. Use Result<T> at Module Boundaries
+### 1. Use `Result<T>` at Module Boundaries
 
 ```cpp
 // Good: Public API returns Result
@@ -631,7 +631,7 @@ TEST(MyTest, ErrorPropagation) {
 
 ## Performance Considerations
 
-### Result<T> Performance
+### `Result<T>` Performance
 
 - **Size**: `sizeof(Result<T>) ≈ sizeof(T) + sizeof(error_info) + alignment`
 - **Copy cost**: Same as copying T or error_info
@@ -733,7 +733,7 @@ The Common System provides two primary mechanisms for error propagation and inte
 | Logging errors for monitoring | `event_bus` | Decoupled from call stack |
 | Cross-module error notification | Both | `Result<T>` for caller, event for observers |
 
-### Result<T>: Synchronous Error Handling
+### `Result<T>`: Synchronous Error Handling
 
 **Use `Result<T>` when:**
 

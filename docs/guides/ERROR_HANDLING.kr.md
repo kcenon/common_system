@@ -110,7 +110,7 @@ category: "GUID"
 
 ---
 
-## Result<T> 사용법
+## `Result<T>` 사용법
 
 ### 기본 사용법
 
@@ -395,7 +395,7 @@ std::string_view category = error::get_category_name(code);
 
 ## 모범 사례
 
-### 1. 모듈 경계에서 Result<T> 사용
+### 1. 모듈 경계에서 `Result<T>` 사용
 
 ```cpp
 // 좋은 예: 공개 API가 Result 반환
@@ -625,7 +625,7 @@ TEST(MyTest, ErrorPropagation) {
 
 ## 성능 고려사항
 
-### Result<T> 성능
+### `Result<T>` 성능
 
 - **크기**: `sizeof(Result<T>) ≈ sizeof(T) + sizeof(error_info) + alignment`
 - **복사 비용**: T 또는 error_info 복사와 동일

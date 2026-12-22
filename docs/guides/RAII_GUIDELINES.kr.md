@@ -491,7 +491,7 @@ auto w = std::make_unique<Widget>();
 
 ---
 
-## Result<T>와의 통합
+## `Result<T>`와의 통합
 
 RAII는 예외 없는 에러 처리를 위해 `common::Result<T>`와 완벽하게 작동합니다.
 

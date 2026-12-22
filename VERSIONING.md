@@ -1,7 +1,7 @@
 # Versioning Policy
 
 This document defines the semantic versioning policy, release process, and consumer
-guidance for the kcenon unified_system ecosystem.
+guidance for the kcenon ecosystem.
 
 > **Maintained in**: `common_system` (Tier 0, ecosystem root)
 > **Applies to**: Core 8 (`common_system`, `thread_system`, `container_system`,
