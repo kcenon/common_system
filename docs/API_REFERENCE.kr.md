@@ -41,7 +41,7 @@ common_system의 모든 공개 API는 이 네임스페이스에 포함됩니다.
 
 ---
 
-## Result<T> 패턴 (권장)
+## `Result<T>` 패턴 (권장)
 
 ### `Result<T>`
 

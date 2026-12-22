@@ -34,45 +34,45 @@ Tier 2 (Logging)
 
 Tier 3 (Observability & Data)
   monitoring_system ............. Metrics, distributed tracing, health monitoring
-  database_system ............... Multi-backend DAL, ORM, connection pooling
+  database_system ............... Multi-backend DAL (PostgreSQL, SQLite, MongoDB, Redis), ORM, connection pooling
 
 Tier 4 (Networking)
   network_system ................ Zero-Asio C++20 async networking (TCP/TLS/UDP/DTLS/QUIC/HTTP/gRPC)
 
 Tier 5 (Domain Services & Messaging)
-  messaging_system .............. [experimental] Pub/sub, request/reply, event streaming
+  messaging_system .............. [experimental] Pub/sub, task queues, topic routing
   file_trans_system ............. Chunked streaming file transfer (LZ4, AES-256-GCM)
   pacs_system ................... Native C++20 DICOM PACS
 
 Tier 6 (Medical Applications & Bridges)
-  pacs_bridge ................... HIS/RIS HL7 v2 / FHIR R4 gateway
-  dicom_viewer .................. Headless DICOM server + web viewer (3D/MPR)
+  pacs_bridge ................... C++23 HIS/RIS HL7 v2 / FHIR R4 gateway
+  dicom_viewer .................. C++23 Headless Crow server + React 18 web viewer (3D/MPR)
 
 Supporting Infrastructure
   vcpkg-registry ................ Public vcpkg custom registry for Core 8 packages
-  dcmtk-docker .................. Dockerized DCMTK PACS integration test peer
+  dcmtk-docker .................. Dockerized DCMTK 3.6.9 PACS integration test peer
 ```
 
 ### Project Directory
 
-| Tier | Project | Status | Registry Package (`6ad6c4bb7d`) | Description |
+| Tier | Project | Status | Registry Package (`b864873e5f`) | Description |
 |------|---------|--------|---------------------------------|-------------|
 | 0 | common_system | `active` | `kcenon-common-system` `0.2.0#3` | Foundation library |
 | 1 | thread_system | `active` | `kcenon-thread-system` `0.3.2#3` | Multithreading framework |
-| 1 | container_system | `active` | `kcenon-container-system` `1.0.0#1` | Type-safe containers |
-| 2 | logger_system | `active` | `kcenon-logger-system` `0.1.3#10` | Async logging library |
+| 1 | container_system | `active` | `kcenon-container-system` `1.0.0#2` | Type-safe containers |
+| 2 | logger_system | `active` | `kcenon-logger-system` `0.1.3#11` | Async logging library |
 | 3 | monitoring_system | `active` | `kcenon-monitoring-system` `0.1.0#8` | Monitoring and tracing |
 | 3 | database_system | `active` | `kcenon-database-system` `0.1.1#4` | Database abstraction |
 | 4 | network_system | `active` | `kcenon-network-system` `0.1.1#10` | Zero-Asio networking (`1.0.0` on `main`) |
 | 5 | messaging_system | `experimental` | *(not yet in registry; build via CMake)* | Messaging infrastructure |
 | 5 | file_trans_system | `active` | *(not yet in registry; build via CMake)* | Streaming file transfer |
-| 5 | pacs_system | `active` | `kcenon-pacs-system` `0.1.0#11` | DICOM PACS |
-| 6 | pacs_bridge | `active` | *(not yet in registry; build via CMake)* | HL7/FHIR-DICOM bridge |
-| 6 | dicom_viewer | `active` | *(not yet in registry; build via CMake)* | Headless DICOM server + web viewer |
+| 5 | pacs_system | `active` | `kcenon-pacs-system` `0.1.0#12` | DICOM PACS |
+| 6 | pacs_bridge | `active` | *(not yet in registry; build via CMake)* | C++23 HL7/FHIR-DICOM bridge |
+| 6 | dicom_viewer | `active` | *(not yet in registry; build via CMake)* | C++23 Headless Crow server + React web viewer |
 
 ### Dependency Graph
 
-See [docs/ECOSYSTEM_OVERVIEW.md](docs/ECOSYSTEM_OVERVIEW.md) for the complete Mermaid dependency graph (required vs. optional edges). Core build order:
+See [docs/ECOSYSTEM_OVERVIEW.md](docs/ECOSYSTEM_OVERVIEW.md) for the complete dependency topology diagram (required vs. optional edges). Core build order:
 
 ```
 Tier 0: common_system
@@ -105,7 +105,7 @@ Every project in the ecosystem MUST use the following `vcpkg-configuration.json`
     {
       "kind": "git",
       "repository": "https://github.com/kcenon/vcpkg-registry.git",
-      "baseline": "6ad6c4bb7dcd0007036c9569ad92c80f82b161c5",
+      "baseline": "b864873e5f82e0dc1ac4df34929e171f849b531a",
       "packages": [
         "kcenon-*"
       ]
@@ -143,9 +143,9 @@ All projects MUST share the same two baselines:
 | Registry | Baseline | Purpose |
 |----------|----------|---------|
 | `builtin` (microsoft/vcpkg) | `d90a9b159c08169f39adcd1b0f1ac0ca12c4b96c` | Pins third-party package versions |
-| `kcenon/vcpkg-registry` | `6ad6c4bb7dcd0007036c9569ad92c80f82b161c5` | Pins ecosystem package versions (Core 8) |
+| `kcenon/vcpkg-registry` | `b864873e5f82e0dc1ac4df34929e171f849b531a` | Pins ecosystem package versions (Core 8) |
 
-Mismatched baselines across projects will cause version conflicts in CI and local builds.
+Mismatched baselines across projects will cause version conflicts in CI and local builds. (`pacs_system` uses builtin baseline `33f8517b96502c15c69b22512bbd7797195f24fc` for OpenJPH.)
 
 ### Port-Version Convention
 
@@ -193,7 +193,7 @@ The table below shows every overridden package and which projects use it.
 | opentelemetry-cpp | 1.18.0 | | | x | | | | | | | |
 | sqlite3 | 3.45.3 | | | | | | | x | | x | |
 | libpq | 16.2 | | | | | | | x | | | |
-| libpqxx | 7.9.0 | | | | | | | x | | | |
+| libpqxx | 7.9.2 | | | | | | | x | | | |
 | mongo-cxx-driver | 3.10.1 | | | | | | | x | | | |
 | hiredis | 1.2.0 | | | | | | | x | | | |
 | libjpeg-turbo | 3.0.2 | | | | | | | | | x | |
@@ -282,7 +282,7 @@ This action bootstraps vcpkg pinned to the ecosystem baseline with intelligent c
 
 ```yaml
 steps:
-  - uses: actions/checkout@v4
+  - uses: actions/checkout@v7
   - uses: kcenon/common_system/.github/actions/setup-vcpkg@main
   - run: cmake -B build -DCMAKE_TOOLCHAIN_FILE=$CMAKE_TOOLCHAIN_FILE
 ```

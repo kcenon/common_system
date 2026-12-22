@@ -1,0 +1,120 @@
+name: Reusable Documentation Audit
+
+on:
+  workflow_call:
+    inputs:
+      readme-files:
+        description: 'Space-separated README files to lint with scripts/readme_lint.py'
+        required: false
+        type: string
+        default: 'README.md README.kr.md'
+      run-readme-lint:
+        description: 'Run repository readme_lint.py and unit tests when present'
+        required: false
+        type: boolean
+        default: true
+      run-diagram-lint:
+        description: 'Run common_system diagram-gen SVG lint when docs/assets/diagrams exists'
+        required: false
+        type: boolean
+        default: true
+      run-doc-audit:
+        description: 'Run full common_system doc-audit (links, SSOT, metadata, structure, diagrams)'
+        required: false
+        type: boolean
+        default: true
+      common-system-ref:
+        description: 'Git ref of kcenon/common_system to checkout audit tooling from'
+        required: false
+        type: string
+        default: 'main'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  audit:
+    name: Documentation Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout target repository
+        uses: actions/checkout@v7
+        with:
+          path: target
+
+      - name: Checkout common_system documentation tooling
+        uses: actions/checkout@v7
+        with:
+          repository: kcenon/common_system
+          ref: ${{ inputs.common-system-ref }}
+          path: common_system_tools
+          sparse-checkout: |
+            tools/doc-audit
+            tools/diagram-gen
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install pyyaml
+
+      - name: Test and lint READMEs
+        if: ${{ inputs.run-readme-lint }}
+        working-directory: target
+        env:
+          README_FILES: ${{ inputs.readme-files }}
+        run: |
+          if [ -d scripts/tests ] && ls scripts/tests/test_readme_lint*.py >/dev/null 2>&1; then
+            python3 -m unittest discover -s scripts/tests -p 'test_readme_lint.py'
+          fi
+          if [ -f scripts/readme_lint.py ]; then
+            read -r -a files <<< "$README_FILES"
+            python3 scripts/readme_lint.py "${files[@]}"
+          fi
+
+      - name: Lint SVG diagrams
+        if: ${{ inputs.run-diagram-lint }}
+        run: |
+          if [ -d target/docs/assets/diagrams ]; then
+            python3 common_system_tools/tools/diagram-gen/cli.py lint target
+          fi
+
+      - name: Run full documentation audit
+        if: ${{ inputs.run-doc-audit }}
+        id: audit
+        run: |
+          set +e
+          set -o pipefail
+          cp -r common_system_tools/tools/doc-audit "$RUNNER_TEMP/doc_audit"
+          PYTHONPATH="$RUNNER_TEMP" python3 -m doc_audit target --format markdown | tee audit-report.md
+          EXIT_CODE=${PIPESTATUS[0]}
+          echo "exit_code=$EXIT_CODE" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Comment on PR on critical failure
+        if: ${{ github.event_name == 'pull_request' && steps.audit.outputs.exit_code != '0' }}
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require('fs');
+            const reportPath = 'audit-report.md';
+            if (!fs.existsSync(reportPath)) return;
+            const report = fs.readFileSync(reportPath, 'utf8');
+            if (!report.trim()) return;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `## Documentation Audit Report\n\n${report}`
+            });
+
+      - name: Fail on critical findings
+        if: ${{ inputs.run-doc-audit && steps.audit.outputs.exit_code != '0' }}
+        run: |
+          echo "::error::Documentation audit found critical issues. See PR comment or summary for details."
+          exit 1

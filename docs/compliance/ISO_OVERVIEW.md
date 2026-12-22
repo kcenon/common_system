@@ -2,10 +2,10 @@
 doc_id: "COM-COMP-001"
 doc_title: "ISO Standards Overview — kcenon ecosystem"
 doc_version: "1.0.0"
-doc_date: "2026-04-21"
+doc_date: "2026-12-22"
 doc_status: "Released"
 project: "common_system"
-category: "Compliance"
+category: "COMP"
 ---
 
 # ISO Standards Overview — kcenon ecosystem

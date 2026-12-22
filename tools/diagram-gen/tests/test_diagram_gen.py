@@ -157,6 +157,12 @@ class DiagramGenTests(unittest.TestCase):
                 svg = topology.render_ecosystem_svg(topo, theme.THEMES[mode], highlight_repo=name)
                 self._write_and_lint(f"{name}_{mode}.svg", svg)
 
+        table = topology.render_ecosystem_markdown_table(topo, current_repo="common_system")
+        self.assertIn("**common_system** *(Current)*", table)
+        self.assertIn("pacs_bridge", table)
+        self.assertIn("C++23", table)
+        self.assertNotIn("MySQL", table)
+
     def test_linter_catches_defects(self):
         bad_xml = self.root / "bad.svg"
         bad_xml.write_text("<svg>", encoding="utf-8")

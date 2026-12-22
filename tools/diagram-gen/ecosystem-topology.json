@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "verified_date": "2026-12-20",
-  "vcpkg_registry_sha": "86fafa51165f250e71865d3d876ad2cce894a00e",
+  "verified_date": "2026-12-22",
+  "vcpkg_registry_sha": "b864873e5f82e0dc1ac4df34929e171f849b531a",
   "tiers": [
     {"id": 0, "label": "Tier 0: Foundation", "palette": "indigo"},
     {"id": 1, "label": "Tier 1: Core", "palette": "blue"},

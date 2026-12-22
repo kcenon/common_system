@@ -580,11 +580,11 @@ if (feature_flags->is_enabled("new_algorithm", user_id)) {
 - [ERROR_CODES.md](ERROR_CODES.md) - Error handling and codes
 
 **System-Specific Documentation**:
-- [thread_system/README.md](../../thread_system/README.md) - Thread pool configuration
-- [logger_system/README.md](../../logger_system/README.md) - Logging configuration
-- [database_system/README.md](../../database_system/README.md) - Database connection pooling
-- [network_system/README.md](../../network_system/README.md) - Network server configuration
-- [monitoring_system/README.md](../../monitoring_system/README.md) - Metrics and health checks
+- [thread_system/README.md](https://github.com/kcenon/thread_system/blob/main/README.md) - Thread pool configuration
+- [logger_system/README.md](https://github.com/kcenon/logger_system/blob/main/README.md) - Logging configuration
+- [database_system/README.md](https://github.com/kcenon/database_system/blob/main/README.md) - Database connection pooling
+- [network_system/README.md](https://github.com/kcenon/network_system/blob/main/README.md) - Network server configuration
+- [monitoring_system/README.md](https://github.com/kcenon/monitoring_system/blob/main/README.md) - Metrics and health checks
 
 ---
 

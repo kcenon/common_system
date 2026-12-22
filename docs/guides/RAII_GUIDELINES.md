@@ -491,7 +491,7 @@ auto w = std::make_unique<Widget>();
 
 ---
 
-## Integration with Result<T>
+## Integration with `Result<T>`
 
 RAII works seamlessly with `common::Result<T>` for exception-free error handling.
 

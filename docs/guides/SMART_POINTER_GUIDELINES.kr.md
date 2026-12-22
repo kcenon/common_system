@@ -89,7 +89,7 @@ category: "GUID"
 
 ---
 
-## std::unique_ptr<T> - 배타적 소유권
+## `std::unique_ptr<T>` - 배타적 소유권
 
 ### 사용 시점 (When to Use)
 
@@ -258,7 +258,7 @@ public:
 
 ---
 
-## std::shared_ptr<T> - 공유 소유권
+## `std::shared_ptr<T>` - 공유 소유권
 
 ### 사용 시점 (When to Use)
 
@@ -429,7 +429,7 @@ public:
 
 ---
 
-## std::weak_ptr<T> - 비소유 참조
+## `std::weak_ptr<T>` - 비소유 참조
 
 ### 사용 시점 (When to Use)
 

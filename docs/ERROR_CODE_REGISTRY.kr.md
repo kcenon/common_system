@@ -12,9 +12,9 @@ category: "API"
 
 # 에러 코드 레지스트리
 
-> **SSOT**: This document is the single source of truth for **에러 코드 레지스트리**.
+> **참고**: 공식 에러 코드 레지스트리(`pacs_system` 포함)는 [ERROR_CODES.md](./ERROR_CODES.md) (`COM-API-003`)에서 관리되며, 이 문서는 원인 및 해결 방법 표를 제공합니다.
 
-이 문서는 unified_system 생태계 전체에서 사용되는 모든 에러 코드의 완전한 참조를 제공합니다.
+이 문서는 kcenon 생태계 전체에서 사용되는 에러 코드의 원인 및 해결 참조를 제공합니다.
 
 ## 에러 코드 범위
 

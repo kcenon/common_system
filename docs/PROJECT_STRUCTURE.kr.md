@@ -74,7 +74,6 @@ common_system/
 │   │   └── ERROR_CODE_GUIDELINES.md
 │   │
 │   ├── advanced/              # 고급 주제
-│   │   ├── DEPENDENCY_MATRIX.md
 │   │   ├── MIGRATION.md
 │   │   ├── IEXECUTOR_MIGRATION_GUIDE.md
 │   │   ├── NAMESPACE_MIGRATION.md
@@ -486,7 +485,7 @@ open build/coverage/index.html
 
 **고급 주제:**
 - `docs/advanced/MIGRATION.md` - 이전 버전에서 마이그레이션
-- `docs/advanced/DEPENDENCY_MATRIX.md` - 의존성 분석
+- `DEPENDENCY_MATRIX.md` - 생태계 의존성 버전 매트릭스
 - `docs/advanced/STRUCTURE.md` - 상세 구조 문서
 
 **레퍼런스:**

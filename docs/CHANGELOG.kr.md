@@ -25,11 +25,12 @@ Common System 프로젝트의 모든 주요 변경 사항이 이 파일에 문�
 
 ### 추가됨
 
-- Python 표준 라이브러리 기반 선언적 SVG 생성기·린터(`tools/diagram-gen/`), 14개 저장소 `ecosystem-topology.json` SSOT 추가 및 `doc-audit-ecosystem.yml`·`tools/doc-audit/`를 전체 14개 저장소로 확장.
+- Python 표준 라이브러리 기반 선언적 SVG 생성기·린터(`tools/diagram-gen/`), 14개 저장소 `ecosystem-topology.json` SSOT, `ecosystem-table` 생성기 및 재사용 가능한 `.github/workflows/reusable-doc-audit.yml` 추가.
 
 ### 변경됨
 
-- `common_system` 전체 문서를 최신 코드 기준으로 현행화하고 활성 Mermaid 블록 및 핵심 아키텍처 다이어그램을 Light/Dark SVG로 전환하며 구형 스냅샷 문서를 `docs/archive/`로 정리.
+- `doc-audit.yml` 및 `doc-audit-ecosystem.yml`에서 `--quick`·`tee` 종료코드 마스킹을 제거해 전체 감사 게이트를 강제하고, `tools/doc-audit/`의 GitHub 헤딩 슬러그·경로 이탈 검증 및 간결한 README 일관성 검사를 고도화하며 루트 `AGENTS.md` 추가.
+- `common_system` 문서(`VCPKG_DEPLOYMENT.md`, `VERSIONING.md`, `docs/PRODUCTION_SECURITY.md`, `docs/ECOSYSTEM.md`, `docs/contributing/CONTRIBUTING.md`, 템플릿 앵커)를 최신 코드·생태계 기준으로 현행화하고 구형 `DEPENDENCY_MATRIX` 문서를 `docs/archive/`로 아카이브.
 
 ## [1.0.0] - 2026-12-15
 
