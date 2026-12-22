@@ -22,7 +22,7 @@ on:
         required: true
         type: string
       repetitions:
-        description: 'Number of interleaved A/B rounds'
+        description: 'Number of interleaved A/B rounds (recommended >= 7, minimum 5)'
         required: false
         type: number
         default: 5
@@ -36,6 +36,16 @@ on:
         required: false
         type: number
         default: 2
+      rss-threshold-pct:
+        description: 'Peak RSS regression threshold percentage'
+        required: false
+        type: number
+        default: 5
+      p99-threshold-pct:
+        description: 'Tail P99 latency regression threshold percentage'
+        required: false
+        type: number
+        default: 25
       noise-cv-pct:
         description: 'Coefficient of variation (%) above which a benchmark is marked noisy'
         required: false
@@ -62,10 +72,35 @@ on:
         type: string
         default: 'false'
       fail-on-regression:
-        description: 'Fail the job when a performance regression or A/B harness failure occurs (hard gate)'
+        description: 'Fail the job when any performance regression or A/B harness failure occurs (legacy hard gate)'
         required: false
         type: boolean
         default: false
+      det-fail-on-regression:
+        description: 'Fail the job on deterministic Track A regressions (allocs_per_op, bytes_per_op, peak_rss_bytes)'
+        required: false
+        type: boolean
+        default: false
+      wall-fail-on-regression:
+        description: 'Fail the job on wall-clock Track B regressions'
+        required: false
+        type: boolean
+        default: false
+      confirmation-rerun:
+        description: 'Run a targeted second interleaved A/B pass on wall-clock regressions'
+        required: false
+        type: boolean
+        default: false
+      allow-label-bypass:
+        description: 'Allow PR label perf-regression-accepted to bypass hard gate failures'
+        required: false
+        type: boolean
+        default: true
+      validate-schema:
+        description: 'Validate benchmark JSON payloads against canonical schema constraints'
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -176,6 +211,7 @@ jobs:
             (
               export BUILD_DIR="$WORKSPACE_ROOT/build-$side"
               export PERF_OUT="$out"
+              unset PERF_FILTER || true
               cd "$WORKSPACE_ROOT/work-$side"
               bash -euo pipefail -c "$RUN_CMD"
             )
@@ -216,6 +252,7 @@ jobs:
             (
               export BUILD_DIR="$WORKSPACE_ROOT/build-head"
               export PERF_OUT="$out"
+              unset PERF_FILTER || true
               cd "$WORKSPACE_ROOT/work-head"
               bash -euo pipefail -c "$RUN_CMD"
             )
@@ -237,38 +274,210 @@ jobs:
         env:
           PERF_HARNESS_DIR: ${{ steps.harness.outputs.dir }}
           WORKSPACE_ROOT: ${{ github.workspace }}
+          LEGACY_HARD: ${{ inputs.fail-on-regression }}
+          DET_HARD: ${{ inputs.det-fail-on-regression }}
+          WALL_HARD: ${{ inputs.wall-fail-on-regression }}
+          VALIDATE_SCHEMA: ${{ inputs.validate-schema }}
         run: |
           set -euo pipefail
+          GATE_LABEL="soft gate"
+          if [ "$LEGACY_HARD" = "true" ] || { [ "$DET_HARD" = "true" ] && [ "$WALL_HARD" = "true" ]; }; then
+            GATE_LABEL="hard gate"
+          elif [ "$DET_HARD" = "true" ]; then
+            GATE_LABEL="Track A hard / Track B soft gate"
+          elif [ "$WALL_HARD" = "true" ]; then
+            GATE_LABEL="Track A soft / Track B hard gate"
+          fi
+
+          EXTRA_ARGS=()
+          if [ "$VALIDATE_SCHEMA" = "true" ]; then
+            EXTRA_ARGS+=("--validate-schema")
+          fi
+
           python3 "$PERF_HARNESS_DIR/compare_benchmarks.py" \
             --base "$WORKSPACE_ROOT/perf-results/base_*.json" \
             --head "$WORKSPACE_ROOT/perf-results/head_*.json" \
             --threshold-pct "${{ inputs.threshold-pct }}" \
             --det-threshold-pct "${{ inputs.det-threshold-pct }}" \
+            --rss-threshold-pct "${{ inputs.rss-threshold-pct }}" \
+            --p99-threshold-pct "${{ inputs.p99-threshold-pct }}" \
             --noise-cv-pct "${{ inputs.noise-cv-pct }}" \
             --repetitions "${{ inputs.repetitions }}" \
             --runner "${{ inputs.runner }}" \
             --title "${{ inputs.comment-title }}" \
+            --gate-label "$GATE_LABEL" \
             --markdown-out "$WORKSPACE_ROOT/perf-results/perf-report.md" \
             --json-out "$WORKSPACE_ROOT/perf-results/perf-summary.json" \
-            --github-output "$GITHUB_OUTPUT"
+            --github-output "$GITHUB_OUTPUT" \
+            "${EXTRA_ARGS[@]}"
 
+      - name: Run confirmation rerun for wall-clock regressions (PR)
+        if: >-
+          github.event_name == 'pull_request' &&
+          inputs.confirmation-rerun == true &&
+          steps.build_base.outcome == 'success' &&
+          steps.run_ab.outcome == 'success' &&
+          steps.compare.outputs.wall_regression_count != '' &&
+          steps.compare.outputs.wall_regression_count != '0' &&
+          steps.compare.outputs.regressed_filter != ''
+        id: confirm_run
+        continue-on-error: true
+        shell: bash
+        env:
+          WORKSPACE_ROOT: ${{ github.workspace }}
+          REPS: ${{ inputs.repetitions }}
+          RUN_CMD: ${{ inputs.run-cmd }}
+          PERF_FILTER: ${{ steps.compare.outputs.regressed_filter }}
+        run: |
+          set -euo pipefail
+          CONFIRM_DIR="$WORKSPACE_ROOT/perf-results/confirm"
+          mkdir -p "$CONFIRM_DIR"
+
+          run_side() {
+            local side="$1"
+            local out="$2"
+            (
+              export BUILD_DIR="$WORKSPACE_ROOT/build-$side"
+              export PERF_OUT="$out"
+              export PERF_FILTER
+              cd "$WORKSPACE_ROOT/work-$side"
+              bash -euo pipefail -c "$RUN_CMD"
+            )
+          }
+
+          echo "=== Confirmation warmup (discarded) for filter: $PERF_FILTER ==="
+          run_side head "$CONFIRM_DIR/warmup_head.json"
+          run_side base "$CONFIRM_DIR/warmup_base.json"
+          rm -f "$CONFIRM_DIR/warmup_head.json" "$CONFIRM_DIR/warmup_base.json"
+
+          for i in $(seq 1 "$REPS"); do
+            echo "=== Confirmation round $i / $REPS ==="
+            if [ $((i % 2)) -eq 1 ]; then
+              run_side head "$CONFIRM_DIR/head_${i}.json"
+              run_side base "$CONFIRM_DIR/base_${i}.json"
+            else
+              run_side base "$CONFIRM_DIR/base_${i}.json"
+              run_side head "$CONFIRM_DIR/head_${i}.json"
+            fi
+          done
+
+      - name: Reconcile confirmation rerun (PR)
+        if: steps.confirm_run.outcome == 'success'
+        id: confirm_compare
+        shell: bash
+        env:
+          PERF_HARNESS_DIR: ${{ steps.harness.outputs.dir }}
+          WORKSPACE_ROOT: ${{ github.workspace }}
+          LEGACY_HARD: ${{ inputs.fail-on-regression }}
+          DET_HARD: ${{ inputs.det-fail-on-regression }}
+          WALL_HARD: ${{ inputs.wall-fail-on-regression }}
+          VALIDATE_SCHEMA: ${{ inputs.validate-schema }}
+        run: |
+          set -euo pipefail
+          GATE_LABEL="soft gate"
+          if [ "$LEGACY_HARD" = "true" ] || { [ "$DET_HARD" = "true" ] && [ "$WALL_HARD" = "true" ]; }; then
+            GATE_LABEL="hard gate"
+          elif [ "$DET_HARD" = "true" ]; then
+            GATE_LABEL="Track A hard / Track B soft gate"
+          elif [ "$WALL_HARD" = "true" ]; then
+            GATE_LABEL="Track A soft / Track B hard gate"
+          fi
+
+          EXTRA_ARGS=()
+          if [ "$VALIDATE_SCHEMA" = "true" ]; then
+            EXTRA_ARGS+=("--validate-schema")
+          fi
+
+          python3 "$PERF_HARNESS_DIR/compare_benchmarks.py" \
+            --base "$WORKSPACE_ROOT/perf-results/confirm/base_*.json" \
+            --head "$WORKSPACE_ROOT/perf-results/confirm/head_*.json" \
+            --prior-summary "$WORKSPACE_ROOT/perf-results/perf-summary.json" \
+            --threshold-pct "${{ inputs.threshold-pct }}" \
+            --det-threshold-pct "${{ inputs.det-threshold-pct }}" \
+            --rss-threshold-pct "${{ inputs.rss-threshold-pct }}" \
+            --p99-threshold-pct "${{ inputs.p99-threshold-pct }}" \
+            --noise-cv-pct "${{ inputs.noise-cv-pct }}" \
+            --repetitions "${{ inputs.repetitions }}" \
+            --runner "${{ inputs.runner }}" \
+            --title "${{ inputs.comment-title }}" \
+            --gate-label "$GATE_LABEL" \
+            --markdown-out "$WORKSPACE_ROOT/perf-results/perf-report.md" \
+            --json-out "$WORKSPACE_ROOT/perf-results/perf-summary.json" \
+            --github-output "$GITHUB_OUTPUT" \
+            "${EXTRA_ARGS[@]}"
+
+      - name: Write PR A/B step summary
+        if: github.event_name == 'pull_request' && steps.build_base.outcome == 'success' && steps.run_ab.outcome == 'success'
+        shell: bash
+        env:
+          WORKSPACE_ROOT: ${{ github.workspace }}
+        run: |
           cat "$WORKSPACE_ROOT/perf-results/perf-report.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Evaluate regression gate
-        if: github.event_name == 'pull_request' && steps.compare.outputs.regression_count != '' && steps.compare.outputs.regression_count != '0'
+        if: github.event_name == 'pull_request' && steps.compare.outputs.total_count != ''
         shell: bash
+        env:
+          INIT_REG: ${{ steps.compare.outputs.regression_count }}
+          INIT_DET: ${{ steps.compare.outputs.det_regression_count }}
+          INIT_WALL: ${{ steps.compare.outputs.wall_regression_count }}
+          CONF_REG: ${{ steps.confirm_compare.outputs.regression_count }}
+          CONF_DET: ${{ steps.confirm_compare.outputs.det_regression_count }}
+          CONF_WALL: ${{ steps.confirm_compare.outputs.wall_regression_count }}
+          CONF_OUTCOME: ${{ steps.confirm_compare.outcome }}
+          LEGACY_HARD: ${{ inputs.fail-on-regression }}
+          DET_HARD: ${{ inputs.det-fail-on-regression }}
+          WALL_HARD: ${{ inputs.wall-fail-on-regression }}
+          LABEL_BYPASS: ${{ inputs.allow-label-bypass && contains(github.event.pull_request.labels.*.name, 'perf-regression-accepted') }}
         run: |
-          if [ "${{ inputs.fail-on-regression }}" = "true" ]; then
-            echo "::error title=Performance Regression Gate Failed::Detected ${{ steps.compare.outputs.regression_count }} performance regression(s) (hard gate)."
+          if [ "$CONF_OUTCOME" = "success" ]; then
+            REG="${CONF_REG:-0}"
+            DET="${CONF_DET:-0}"
+            WALL="${CONF_WALL:-0}"
+          else
+            REG="${INIT_REG:-0}"
+            DET="${INIT_DET:-0}"
+            WALL="${INIT_WALL:-0}"
+          fi
+
+          SHOULD_FAIL=false
+          if [ "$LEGACY_HARD" = "true" ] && [ "$REG" -gt 0 ]; then
+            SHOULD_FAIL=true
+          fi
+          if [ "$DET_HARD" = "true" ] && [ "$DET" -gt 0 ]; then
+            SHOULD_FAIL=true
+          fi
+          if [ "$WALL_HARD" = "true" ] && [ "$WALL" -gt 0 ]; then
+            SHOULD_FAIL=true
+          fi
+
+          if [ "$SHOULD_FAIL" = "true" ]; then
+            if [ "$LABEL_BYPASS" = "true" ]; then
+              echo "::warning title=Performance Regression Accepted::Bypassed hard gate via 'perf-regression-accepted' label (det=$DET, wall=$WALL)."
+              exit 0
+            fi
+            echo "::error title=Performance Regression Gate Failed::Detected regression(s) under hard gate (total=$REG, det=$DET, wall=$WALL)."
             exit 1
           fi
-          echo "::warning title=Performance Regression Warning::Detected ${{ steps.compare.outputs.regression_count }} potential performance regression(s). Merge is not blocked (soft gate)."
+
+          if [ "$REG" -gt 0 ]; then
+            echo "::warning title=Performance Regression Warning::Detected $REG potential performance regression(s) (det=$DET, wall=$WALL). Merge is not blocked (soft gate)."
+          fi
 
       - name: Fail if A/B harness failed under hard gate
-        if: github.event_name == 'pull_request' && inputs.fail-on-regression == true && (steps.build_base.outcome != 'success' || steps.run_ab.outcome != 'success')
+        if: >-
+          github.event_name == 'pull_request' &&
+          (inputs.fail-on-regression == true || inputs.det-fail-on-regression == true || inputs.wall-fail-on-regression == true) &&
+          (steps.build_base.outcome != 'success' || steps.run_ab.outcome != 'success')
         shell: bash
+        env:
+          LABEL_BYPASS: ${{ inputs.allow-label-bypass && contains(github.event.pull_request.labels.*.name, 'perf-regression-accepted') }}
         run: |
-          echo "::error title=Performance A/B Harness Failed::Base build or interleaved A/B execution failed under fail-on-regression=true."
+          if [ "$LABEL_BYPASS" = "true" ]; then
+            echo "::warning title=Performance Harness Bypassed::Base build or interleaved A/B execution failed, bypassed via 'perf-regression-accepted' label."
+            exit 0
+          fi
+          echo "::error title=Performance A/B Harness Failed::Base build or interleaved A/B execution failed under hard gate."
           exit 1
 
       - name: Summarize baseline snapshot (non-PR or base unavailable)
@@ -277,14 +486,21 @@ jobs:
         env:
           PERF_HARNESS_DIR: ${{ steps.harness.outputs.dir }}
           WORKSPACE_ROOT: ${{ github.workspace }}
+          VALIDATE_SCHEMA: ${{ inputs.validate-schema }}
         run: |
           set -euo pipefail
+          EXTRA_ARGS=()
+          if [ "$VALIDATE_SCHEMA" = "true" ]; then
+            EXTRA_ARGS+=("--validate-schema")
+          fi
+
           python3 "$PERF_HARNESS_DIR/compare_benchmarks.py" \
             --summarize "$WORKSPACE_ROOT/perf-results/head_*.json" \
             --repetitions "${{ inputs.repetitions }}" \
             --runner "${{ inputs.runner }}" \
             --title "${{ inputs.comment-title }}" \
-            --markdown-out "$WORKSPACE_ROOT/perf-results/perf-report.md"
+            --markdown-out "$WORKSPACE_ROOT/perf-results/perf-report.md" \
+            "${EXTRA_ARGS[@]}"
 
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             sed -i '1i <!-- kcenon-perf-report -->\n> [!NOTE]\n> Base branch could not run this benchmark suite (e.g. newly added benchmark). Showing head baseline snapshot; subsequent PRs will run full interleaved A/B comparison.\n' "$WORKSPACE_ROOT/perf-results/perf-report.md"

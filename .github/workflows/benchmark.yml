@@ -2,9 +2,9 @@ name: Performance Benchmark
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
 permissions:
@@ -17,20 +17,27 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      - name: Run compare_benchmarks.py unit tests
+      - name: Run compare_benchmarks.py & sync_baseline_doc.py unit tests
         run: python3 -m unittest discover -s ci/perf -v
+      - name: Run conformance_lint.py unit tests
+        run: python3 -m unittest discover -s scripts/tests -p 'test_conformance_lint.py' -v
 
   benchmark:
     uses: ./.github/workflows/reusable-perf-regression.yml
     with:
       apt-packages: 'cmake ninja-build g++ libgtest-dev libgmock-dev libbenchmark-dev'
       submodules: 'recursive'
-      repetitions: 5
+      repetitions: 7
       threshold-pct: 10
+      det-threshold-pct: 2
+      det-fail-on-regression: true
+      wall-fail-on-regression: false
+      confirmation-rerun: true
       comment-title: 'common_system Performance A/B Report'
       build-cmd: |
         cmake -B "$BUILD_DIR" -G Ninja \
           -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_CXX_COMPILER=g++ \
           -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
           -DCOMMON_BUILD_TESTS=OFF \
           -DCOMMON_BUILD_EXAMPLES=OFF \
@@ -39,6 +46,7 @@ jobs:
         cmake --build "$BUILD_DIR" --config Release --target common_benchmarks -j
       run-cmd: |
         "$BUILD_DIR/benchmarks/common_benchmarks" \
+          ${PERF_FILTER:+--benchmark_filter="$PERF_FILTER"} \
           --benchmark_format=json \
           --benchmark_out="$PERF_OUT" \
           --benchmark_min_time=0.2s
