@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" PROJECT_VERSION_RAW)
-string(STRIP "${PROJECT_VERSION_RAW}" PROJECT_VERSION)
+string(STRIP "${PROJECT_VERSION_RAW}" PROJECT_VERSION_FULL)
+string(REGEX REPLACE "[-+].*$" "" PROJECT_VERSION "${PROJECT_VERSION_FULL}")
 project(common_system VERSION ${PROJECT_VERSION} LANGUAGES CXX)
 
 # =============================================================================

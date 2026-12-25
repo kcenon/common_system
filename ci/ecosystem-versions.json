@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "train_version": "2.0.0",
+  "policy": "minor-lockstep-patch-independent",
+  "openssl_floor": "3.5",
+  "repositories": {
+    "common_system": {
+      "tier": 0,
+      "version": "2.0.0",
+      "policy": "lockstep",
+      "status": "active",
+      "cpp_standard": 20,
+      "vcpkg_port": "kcenon-common-system"
+    },
+    "thread_system": {
+      "tier": 1,
+      "version": "2.0.0",
+      "policy": "lockstep",
+      "status": "active",
+      "cpp_standard": 20,
+      "vcpkg_port": "kcenon-thread-system"
+    },
+    "container_system": {
+      "tier": 1,
+      "version": "2.0.0",
+      "policy": "lockstep",
+      "status": "active",
+      "cpp_standard": 20,
+      "vcpkg_port": "kcenon-container-system"
+    },
+    "logger_system": {
+      "tier": 2,
+      "version": "2.0.0",
+      "policy": "lockstep",
+      "status": "active",
+      "cpp_standard": 20,
+      "vcpkg_port": "kcenon-logger-system"
+    },
+    "monitoring_system": {
+      "tier": 3,
+      "version": "2.0.0",
+      "policy": "lockstep",
+      "status": "active",
+      "cpp_standard": 20,
+      "vcpkg_port": "kcenon-monitoring-system"
+    },
+    "database_system": {
+      "tier": 3,
+      "version": "2.0.0",
+      "policy": "lockstep",
+      "status": "active",
+      "cpp_standard": 20,
+      "vcpkg_port": "kcenon-database-system"
+    },
+    "network_system": {
+      "tier": 4,
+      "version": "2.0.0",
+      "policy": "lockstep",
+      "status": "active",
+      "cpp_standard": 20,
+      "vcpkg_port": "kcenon-network-system"
+    },
+    "pacs_system": {
+      "tier": 5,
+      "version": "2.0.0-rc.1",
+      "policy": "lockstep",
+      "status": "active",
+      "cpp_standard": 20,
+      "vcpkg_port": "kcenon-pacs-system"
+    },
+    "file_trans_system": {
+      "tier": 5,
+      "version": "2.0.0-beta.1",
+      "policy": "lockstep",
+      "status": "active",
+      "cpp_standard": 20,
+      "vcpkg_port": null
+    },
+    "messaging_system": {
+      "tier": 5,
+      "version": "2.0.0-alpha.1",
+      "policy": "lockstep",
+      "status": "experimental",
+      "cpp_standard": 20,
+      "vcpkg_port": null
+    },
+    "pacs_bridge": {
+      "tier": 6,
+      "version": "2.0.0-beta.1",
+      "policy": "lockstep",
+      "status": "active",
+      "cpp_standard": 23,
+      "vcpkg_port": null
+    },
+    "dicom_viewer": {
+      "tier": 6,
+      "version": "2.0.0-beta.1",
+      "policy": "lockstep",
+      "status": "active",
+      "cpp_standard": 23,
+      "vcpkg_port": null
+    },
+    "vcpkg-registry": {
+      "tier": "infra",
+      "version": "2.0.0",
+      "policy": "snapshot",
+      "status": "active",
+      "cpp_standard": null,
+      "vcpkg_port": null
+    },
+    "dcmtk-docker": {
+      "tier": "infra",
+      "version": "0.3.0",
+      "policy": "independent",
+      "status": "active",
+      "cpp_standard": 17,
+      "vcpkg_port": null
+    }
+  }
+}
