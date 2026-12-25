@@ -77,26 +77,70 @@ jobs:
 
       - name: Verify version consistency
         shell: bash
+        env:
+          RAW_REF: ${{ github.ref_name }}
+          PROJECT_NAME: ${{ inputs.project-name }}
         run: |
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
-          CMAKE_VERSION=$(grep -m1 "project(${{ inputs.project-name }}" CMakeLists.txt | \
-            sed -E 's/.*VERSION ([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
-          VCPKG_VERSION=$(grep '"version"' vcpkg.json | head -1 | \
-            sed -E 's/.*"version": "([^"]+)".*/\1/')
+          python3 - <<'PY'
+          import json, os, pathlib, re, sys
 
-          echo "Tag version:    $TAG_VERSION"
-          echo "CMake version:  $CMAKE_VERSION"
-          echo "vcpkg version:  $VCPKG_VERSION"
+          tag_version = os.environ["RAW_REF"].removeprefix("v")
+          tag_core = re.sub(r"[-+].*$", "", tag_version)
+          project_name = os.environ["PROJECT_NAME"]
 
-          if [[ "$TAG_VERSION" != "$CMAKE_VERSION" ]]; then
-            echo "ERROR: Tag version ($TAG_VERSION) does not match CMakeLists.txt ($CMAKE_VERSION)"
-            exit 1
-          fi
-          if [[ "$TAG_VERSION" != "$VCPKG_VERSION" ]]; then
-            echo "ERROR: Tag version ($TAG_VERSION) does not match vcpkg.json ($VCPKG_VERSION)"
-            exit 1
-          fi
-          echo "Version consistency check passed: $TAG_VERSION"
+          if not re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?", tag_version):
+              print(f"ERROR: Invalid SemVer tag version: {tag_version}", file=sys.stderr)
+              sys.exit(1)
+
+          print(f"Tag version:    {tag_version} (core: {tag_core})")
+
+          version_file = pathlib.Path("VERSION")
+          if version_file.is_file():
+              file_version = version_file.read_text(encoding="utf-8").strip()
+              print(f"VERSION file:   {file_version}")
+              if file_version != tag_version:
+                  print(f"ERROR: Tag version ({tag_version}) does not match VERSION file ({file_version})", file=sys.stderr)
+                  sys.exit(1)
+
+          cmake_path = pathlib.Path("CMakeLists.txt")
+          if cmake_path.is_file():
+              cmake_text = re.sub(r"#[^\n]*", "", cmake_path.read_text(encoding="utf-8"))
+              proj_match = re.search(
+                  r"\bproject\s*\(\s*" + re.escape(project_name) + r"\b([^)]*)\)",
+                  cmake_text,
+                  re.I | re.S,
+              )
+              if not proj_match:
+                  print(f"ERROR: project({project_name} ...) not found in CMakeLists.txt", file=sys.stderr)
+                  sys.exit(1)
+              ver_match = re.search(r"\bVERSION\s+([^\s)]+)", proj_match.group(1), re.I)
+              if not ver_match:
+                  print(f"ERROR: VERSION missing in project({project_name} ...) in CMakeLists.txt", file=sys.stderr)
+                  sys.exit(1)
+              cmake_ver = ver_match.group(1).strip('"')
+              print(f"CMake version:  {cmake_ver}")
+              if cmake_ver.startswith("${"):
+                  if not version_file.is_file() or not re.search(r"\bfile\s*\(\s*(?:READ|STRINGS)\b[^)]*\bVERSION\b", cmake_text, re.I | re.S):
+                      print("ERROR: CMakeLists.txt uses variable VERSION without reading root VERSION file", file=sys.stderr)
+                      sys.exit(1)
+              elif cmake_ver != tag_core:
+                  print(f"ERROR: Tag core ({tag_core}) does not match CMakeLists.txt ({cmake_ver})", file=sys.stderr)
+                  sys.exit(1)
+
+          vcpkg_path = pathlib.Path("vcpkg.json")
+          if vcpkg_path.is_file():
+              manifest = json.loads(vcpkg_path.read_text(encoding="utf-8"))
+              vcpkg_ver = next(
+                  (str(manifest[k]) for k in ("version-semver", "version", "version-string") if k in manifest),
+                  None,
+              )
+              print(f"vcpkg version:  {vcpkg_ver}")
+              if vcpkg_ver != tag_version:
+                  print(f"ERROR: Tag version ({tag_version}) does not match vcpkg.json ({vcpkg_ver})", file=sys.stderr)
+                  sys.exit(1)
+
+          print(f"Version consistency check passed: {tag_version}")
+          PY
 
       - name: Install Ninja (Linux)
         if: runner.os == 'Linux'
