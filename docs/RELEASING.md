@@ -38,13 +38,15 @@ MAJOR.MINOR.PATCH
 
 ## Version Sources
 
-All version numbers **must** be consistent across these files:
+All version numbers **must** be consistent across these files, with root `VERSION` as the single source of truth (SSOT):
 
 | File | Field | Format | Example |
 |------|-------|--------|---------|
-| `CMakeLists.txt` | `project(... VERSION x.y.z.0)` | 4-part (CMake standard, tweak=0) | `VERSION 0.1.0.0` |
-| `vcpkg.json` | `"version": "x.y.z"` | 3-part semver | `"version": "0.1.0"` |
-| Git tag | `vx.y.z` | `v`-prefixed semver | `v0.1.0` |
+| `VERSION` | Single-line root file | 3-part SemVer (with optional `-pre`) | `2.0.0` |
+| `CMakeLists.txt` | Reads `VERSION` and strips `[-+].*$` before `project(... VERSION ...)` | Variable `${PROJECT_VERSION}` | `VERSION ${PROJECT_VERSION}` |
+| `vcpkg.json` | `"version-semver": "x.y.z"` | 3-part SemVer (with optional `-pre`) | `"version-semver": "2.0.0"` |
+| `Doxyfile` | `PROJECT_NUMBER` | `"x.y.z"` or `@PROJECT_VERSION@` | `"2.0.0"` |
+| Git tag | `vx.y.z` | `v`-prefixed SemVer | `v2.0.0` |
 
 The `abi_version.h.in` template automatically picks up `PROJECT_VERSION_MAJOR`,
 `PROJECT_VERSION_MINOR`, and `PROJECT_VERSION_PATCH` from CMake — no manual
@@ -55,23 +57,23 @@ update needed.
 ### 1. Prepare the Release
 
 ```bash
-# Ensure main is up to date
-git checkout main && git pull origin main
+# Ensure develop/main are synchronized per Decision D2
+git checkout develop && git pull --ff-only origin develop
 
 # Verify version consistency
-grep "VERSION" CMakeLists.txt | head -1
-grep '"version"' vcpkg.json
+python3 scripts/check_version_consistency.py --root . --require-semver-key --require-changelog
 ```
 
 ### 2. Update Version Numbers
 
-When bumping the version, update both files:
+When bumping the version, update `VERSION`, `vcpkg.json`, and `Doxyfile`:
 
 ```bash
-# Example: bumping from 0.1.0 to 0.2.0
+# Example: bumping to 2.0.0
 
-# CMakeLists.txt: project(common_system VERSION 0.2.0.0 LANGUAGES CXX)
-# vcpkg.json:     "version": "0.2.0"
+# VERSION:   2.0.0
+# vcpkg.json: "version-semver": "2.0.0", "port-version": 0
+# Doxyfile:  PROJECT_NUMBER = "2.0.0"
 ```
 
 ### 3. Update CHANGELOG.md
@@ -79,7 +81,7 @@ When bumping the version, update both files:
 Move items from `[Unreleased]` to a versioned section:
 
 ```markdown
-## [0.2.0] - 2026-03-15
+## [2.0.0] - 2026-12-26
 
 ### Added
 - ...
@@ -108,13 +110,13 @@ git config --global tag.gpgSign true
 
 # Create signed annotated tag on the verified release-merge HEAD of main
 git checkout main && git pull --ff-only origin main
-git tag -s -a v1.0.0 -m "Release v1.0.0"
+git tag -s -a v2.0.0 -m "Release v2.0.0"
 
 # Verify signature locally before pushing (requires allowed_signers entry)
-git verify-tag v1.0.0
+git verify-tag v2.0.0
 
 # Push tag
-git push origin v1.0.0
+git push origin v2.0.0
 ```
 
 #### Public-Key Verification and Key Backup

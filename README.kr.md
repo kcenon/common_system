@@ -2,7 +2,7 @@
 
 **Status: active** | **최신 공개 릴리스:** [v0.2.0](https://github.com/kcenon/common_system/releases/tag/v0.2.0)
 
-[VERSION](VERSION)에 기록된 `1.0.0`은 준비 중인 버전이며 아직 태그나 릴리스로 공개되지 않았습니다.
+[VERSION](VERSION)에 기록된 `2.0.0`은 준비 중인 버전이며 아직 태그나 릴리스로 공개되지 않았습니다.
 [변경 이력](CHANGELOG.md)과 [버전 관리 정책](VERSIONING.md)을 참고하세요.
 
 **언어:** [English](README.md) | **한국어**
@@ -229,7 +229,7 @@ sanitizer로 테스트를 실행합니다. [워크플로 정의](.github/workflo
 
 [CHANGELOG.md](CHANGELOG.md)는 저장소 변경 사항을 기록하며,
 공개된 버전은 [GitHub Releases](https://github.com/kcenon/common_system/releases)에 표시됩니다.
-준비 중인 v1.0.0의 API 정책은 해당 릴리스가 태그된 후 적용됩니다.
+준비 중인 v2.0.0의 API 정책은 해당 릴리스가 태그된 후 적용됩니다.
 [VERSIONING.md](VERSIONING.md)를 참고하세요.
 
 ## 라이선스
