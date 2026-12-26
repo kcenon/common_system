@@ -13,14 +13,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-26
+
 ### Added
 
+- Add unified `2.0.0` ecosystem versioning manifest (`ci/ecosystem-versions.json`), SSOT consistency validator (`scripts/check_version_consistency.py`), and unit tests (`scripts/tests/test_version_consistency.py`) under the Minor-Lockstep / Patch-Independent policy.
 - Add pure Python standard-library declarative SVG generator and linter (`tools/diagram-gen/`), 14-repository `ecosystem-topology.json` SSOT, `ecosystem-table` Markdown table generator, and `.github/workflows/reusable-doc-audit.yml`.
 
 ### Changed
 
 - Enforce full documentation audit gates in `doc-audit.yml` and `doc-audit-ecosystem.yml` (remove `--quick` and `| tee` status masking), fix GitHub heading slugging and escaping-path checks in `tools/doc-audit/`, align `checker_structure.py` with concise README parity rules, and add tool-neutral `AGENTS.md`.
-- Modernize documentation across `common_system` (`VCPKG_DEPLOYMENT.md`, `VERSIONING.md`, `docs/PRODUCTION_SECURITY.md`, `docs/ECOSYSTEM.md`, `docs/contributing/CONTRIBUTING.md`, template heading anchors), archive `docs/advanced/DEPENDENCY_MATRIX.{md,kr.md}`, and replace active Mermaid blocks with Light/Dark SVG pairs.
+- Modernize documentation across `common_system` (`VCPKG_DEPLOYMENT.md`, `VERSIONING.md`, `docs/RELEASING.md`, `docs/PRODUCTION_SECURITY.md`, `docs/ECOSYSTEM.md`, `docs/contributing/CONTRIBUTING.md`, template heading anchors), archive `docs/advanced/DEPENDENCY_MATRIX.{md,kr.md}`, and replace active Mermaid blocks with Light/Dark SVG pairs.
+- Strip SemVer pre-release and build suffixes before `project(common_system VERSION ...)` in `CMakeLists.txt` and update `release-template.yml` to validate `VERSION`, multiline `CMakeLists.txt`, and `vcpkg.json` (`version-semver` / `version`).
+- Pin `on-release-sync-registry.yml` and `sync-vcpkg-registry.yml` defaults to the unified `2.0.0` tooling revision.
+
+### Fixed
+
+- Run `ecosystem-vcpkg-integration.yml` across all 8 topological layers per OS runner (`ubuntu-24.04` and `macos-latest`) and update consumer `vcpkg-configuration.json` baseline to `69cab97d` and `container_system::container_system` ([#755](https://github.com/kcenon/common_system/issues/755)).
 
 ## [1.0.0] - 2026-12-15
 
