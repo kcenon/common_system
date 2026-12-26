@@ -2,7 +2,7 @@
 
 **Status: active** | **Latest published release:** [v0.2.0](https://github.com/kcenon/common_system/releases/tag/v0.2.0)
 
-Version `1.0.0` is staged in [VERSION](VERSION), but has not been tagged or published.
+Version `2.0.0` is staged in [VERSION](VERSION), but has not been tagged or published.
 See the [release history](CHANGELOG.md) and [versioning policy](VERSIONING.md).
 
 **Language:** **English** | [한국어](README.kr.md)
@@ -231,7 +231,7 @@ Use the [error-code guidelines](docs/guides/ERROR_CODE_GUIDELINES.md) when addin
 
 [CHANGELOG.md](CHANGELOG.md) records repository changes; published versions appear
 in [GitHub Releases](https://github.com/kcenon/common_system/releases).
-The API policy for staged v1.0.0 takes effect when that release is tagged;
+The API policy for staged v2.0.0 takes effect when that release is tagged;
 see [VERSIONING.md](VERSIONING.md).
 
 ## License
