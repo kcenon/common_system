@@ -8,9 +8,10 @@ import subprocess
 import sys
 
 FILES = {f"scripts/{name}": f"scripts/{name}" for name in (
-    "conformance_lint.py", "check_version_drift.py", "run_coherence.py", "check_tag_reality.py", "coherence_dispatch.py",
-    "tests/test_version_drift.py", "tests/test_gate_policy.py", "tests/test_tag_reality.py",
-    "tests/test_dependency_options.py", "tests/test_coherence_dispatch.py")}
+    "conformance_lint.py", "check_version_drift.py", "check_version_consistency.py", "run_coherence.py",
+    "check_tag_reality.py", "coherence_dispatch.py",
+    "tests/test_version_drift.py", "tests/test_version_consistency.py", "tests/test_gate_policy.py",
+    "tests/test_tag_reality.py", "tests/test_dependency_options.py", "tests/test_coherence_dispatch.py")}
 FILES["cmake/template/dependency_options.cmake"] = "cmake/KcenonDependencyOptions.cmake"
 
 
