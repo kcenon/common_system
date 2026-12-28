@@ -38,8 +38,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Keep GCC/gcov and lcov on the verified Ubuntu 24.04 toolchain.
-        os: [ubuntu-24.04, macos-15]
+        # Keep GCC/gcov and lcov on the verified Ubuntu 24.04 toolchain; run macos-15 only on main targets.
+        os: ${{ fromJSON(((github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'workflow_dispatch') && '["ubuntu-24.04","macos-15"]') || '["ubuntu-24.04"]') }}
         build_type: [Debug, Release]
         exclude:
           - os: macos-15
