@@ -29,7 +29,7 @@ on:
         type: string
       coherence-tools-ref:
         description: 'Reviewed immutable common commit containing coherence validators'
-        default: 'c7d9462bd1dec383368205e1dbbd2c470c72d8fc'
+        default: 'ddd690782e53f5a30f47fb80aa7818c6630547cd'
         required: false
         type: string
       tag-reality-mode:
@@ -267,6 +267,13 @@ jobs:
         name: release-coherence-evidence
         path: release-evidence/
 
+    - name: Checkout vcpkg-registry
+      uses: actions/checkout@v7
+      with:
+        repository: kcenon/vcpkg-registry
+        token: ${{ secrets.REGISTRY_PAT }}
+        path: vcpkg-registry
+
     - name: Verify port installs correctly
       env:
         PORT_NAME: ${{ inputs.port-name }}
@@ -275,20 +282,15 @@ jobs:
         git clone --depth 1 https://github.com/microsoft/vcpkg.git /tmp/vcpkg
         /tmp/vcpkg/bootstrap-vcpkg.sh -disableMetrics
 
-        # Install the port using overlay-ports with updated portfile/vcpkg.json
+        # Install the port using source/vcpkg-ports first (updated port wins)
+        # followed by vcpkg-registry/ports so Tier 1-5 upstream kcenon-* ports resolve.
         echo "Verifying: vcpkg install ${PORT_NAME} with overlay-ports..."
         /tmp/vcpkg/vcpkg install "${PORT_NAME}" \
           --overlay-ports=source/vcpkg-ports \
+          --overlay-ports=vcpkg-registry/ports \
           --x-install-root=/tmp/vcpkg-packages
 
         echo "Port installation verification passed"
-
-    - name: Checkout vcpkg-registry
-      uses: actions/checkout@v7
-      with:
-        repository: kcenon/vcpkg-registry
-        token: ${{ secrets.REGISTRY_PAT }}
-        path: vcpkg-registry
 
     - name: Copy port files to registry
       env:
@@ -297,6 +299,7 @@ jobs:
         SRC="source/vcpkg-ports/${PORT_NAME}"
         DST="vcpkg-registry/ports/${PORT_NAME}"
 
+        rm -rf "${DST}"
         mkdir -p "${DST}"
         cp -r "${SRC}/"* "${DST}/"
 
@@ -406,9 +409,9 @@ jobs:
 
         cd vcpkg-registry
 
-        # Create and push branch
+        # Create and force-push branch so reruns are idempotent
         git checkout -b "${BRANCH}"
-        git push origin "${BRANCH}"
+        git push --force origin "${BRANCH}"
 
         # Write PR body to file to avoid YAML/heredoc quoting issues
         {
@@ -433,10 +436,23 @@ jobs:
           echo "- [ ] Verify \`vcpkg install ${PORT_NAME}\` resolves correctly"
         } > /tmp/pr-body.md
 
-        # Create pull request
-        gh pr create \
+        # Create or update pull request
+        EXISTING_PR=$(gh pr list \
           --repo kcenon/vcpkg-registry \
-          --title "chore(ports): update ${PORT_NAME} to ${VERSION}" \
-          --body-file /tmp/pr-body.md \
-          --base main \
-          --head "${BRANCH}"
+          --head "${BRANCH}" \
+          --state open \
+          --json number \
+          --jq '.[0].number // empty')
+        if [[ -n "${EXISTING_PR}" ]]; then
+          gh pr edit "${EXISTING_PR}" \
+            --repo kcenon/vcpkg-registry \
+            --title "chore(ports): update ${PORT_NAME} to ${VERSION}" \
+            --body-file /tmp/pr-body.md
+        else
+          gh pr create \
+            --repo kcenon/vcpkg-registry \
+            --title "chore(ports): update ${PORT_NAME} to ${VERSION}" \
+            --body-file /tmp/pr-body.md \
+            --base main \
+            --head "${BRANCH}"
+        fi
