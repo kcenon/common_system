@@ -1,0 +1,40 @@
+# Reviewed shell steps for isolated local macOS arm64 verification.
+jobs:
+  regression:
+    steps:
+      - name: Record macOS arm64 toolchain metadata
+        run: |
+          set -euo pipefail
+          sw_vers
+          clang++ --version | head -n 1
+          cmake --version | head -n 1
+          ninja --version
+
+      - name: Configure and build Debug unit tests and examples
+        run: |
+          set -euo pipefail
+          cmake -B build-debug -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_COMPILER=/usr/bin/clang \
+            -DCMAKE_CXX_COMPILER=/usr/bin/clang++ \
+            -DCOMMON_BUILD_TESTS=ON \
+            -DCOMMON_BUILD_EXAMPLES=ON \
+            -DCOMMON_HEADER_ONLY=ON
+          cmake --build build-debug --config Debug -j"$(sysctl -n hw.ncpu)"
+
+      - name: Run unit tests
+        run: |
+          set -euo pipefail
+          ctest --test-dir build-debug -C Debug --output-on-failure --no-tests=error
+
+      - name: Configure, build, and run Release integration tests
+        run: |
+          set -euo pipefail
+          cmake -B build-int -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=/usr/bin/clang \
+            -DCMAKE_CXX_COMPILER=/usr/bin/clang++ \
+            -DCOMMON_BUILD_TESTS=ON \
+            -DCOMMON_BUILD_INTEGRATION_TESTS=ON
+          cmake --build build-int --target common_integration_tests -j"$(sysctl -n hw.ncpu)"
+          ctest --test-dir build-int/integration_tests --output-on-failure --no-tests=error --verbose

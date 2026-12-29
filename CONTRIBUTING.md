@@ -159,6 +159,18 @@ Before submitting a PR, ensure:
 3. Address review comments
 4. Approved PR is merged (squash merge preferred)
 
+### Local macOS Verification
+
+Ready same-repository PRs into `develop` and `develop -> main` promotions verify macOS arm64 suites locally via the trusted controller (`kcenon-ci`) outside this checkout:
+
+```bash
+kcenon-ci plan --repo common_system --pr <number>
+kcenon-ci run --repo common_system --pr <number> --merge-sha <reviewed-merge-sha> --publish
+kcenon-ci verify-cleanup
+```
+
+The read-only Linux workflow `.github/workflows/local-macos.yml` validates the owner-issued `kcenon/macos-isolated` commit status against the PR number, full merge commit SHA, and verified runner removal. Hosted macOS runners are reserved for `v*` release tags.
+
 ## Getting Help
 
 - Check [existing issues](https://github.com/kcenon/common_system/issues) or open a new issue for questions
