@@ -38,12 +38,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Keep GCC/gcov and lcov on the verified Ubuntu 24.04 toolchain.
-        os: [ubuntu-24.04, macos-15]
+        # macOS arm64 integration tests run via local-macos.yml and scripts/ci/macos-arm64.yml.
+        os: [ubuntu-24.04]
         build_type: [Debug, Release]
-        exclude:
-          - os: macos-15
-            build_type: Debug
 
     steps:
       - name: Checkout code
@@ -59,11 +56,6 @@ jobs:
             ninja-build \
             libgtest-dev \
             lcov
-
-      - name: Install dependencies (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          brew install cmake ninja googletest lcov
 
       - name: Configure CMake
         run: |
