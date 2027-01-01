@@ -1,7 +1,7 @@
 {
   "name": "kcenon-common-system",
-  "version-semver": "0.2.0",
-  "port-version": 1,
+  "version-semver": "2.0.0",
+  "port-version": 0,
   "description": "High-performance C++20 foundation library providing Result<T> pattern, interfaces, and common utilities",
   "homepage": "https://github.com/kcenon/common_system",
   "license": "Apache-2.0 WITH LLVM-exception",
