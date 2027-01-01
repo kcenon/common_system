@@ -15,6 +15,6 @@ jobs:
       port-name: kcenon-common-system
       version: ${{ github.event.release.tag_name }}
       coherence-tools-ref: ddd690782e53f5a30f47fb80aa7818c6630547cd
-      tag-reality-mode: advisory
+      tag-reality-mode: enforcing
     secrets:
       REGISTRY_PAT: ${{ secrets.VCPKG_REGISTRY_PAT }}
